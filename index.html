@@ -101,6 +101,19 @@
   .board-scroll.overview .board { zoom: .52; }
   @media (max-width: 860px) { .board-scroll { max-height: 54vh; } }
   .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; padding: 4px; }
+  /* ---- 3D盤面（Canvas疑似3D） ---- */
+  .board-stage { position: relative; }
+  #board3d { display: none; width: 100%; height: min(68vh, 620px); border-radius: 12px; touch-action: none;
+    background: linear-gradient(180deg, #bfe3ff 0%, #e8f6ff 34%, #ffe9c4 100%);
+    box-shadow: inset 0 2px 14px rgba(60,90,140,.35); cursor: grab; }
+  #board3d:active { cursor: grabbing; }
+  @media (max-width: 860px) { #board3d { height: 54vh; min-height: 340px; } }
+  .board3d-controls { position: absolute; right: 8px; top: 8px; z-index: 6; display: none; flex-direction: column; gap: 6px; }
+  .board3d-controls button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid rgba(122,74,18,.65);
+    background: rgba(255,248,227,.94); font-size: 19px; font-weight: 900; color: #7a4a12; box-shadow: 0 3px 8px rgba(60,35,10,.3); }
+  .board3d-hint { position: absolute; left: 8px; bottom: 8px; z-index: 6; display: none; pointer-events: none;
+    font-size: 11.5px; font-weight: 800; color: #5d4120; background: rgba(255,248,227,.9);
+    border: 1.5px solid rgba(122,74,18,.45); border-radius: 999px; padding: 4px 10px; }
   .cell {
     position: relative; min-height: 74px; border-radius: 12px; padding: 3px 3px 22px; text-align: center;
     border: 2px solid rgba(93,58,14,.5); font-size: 10.5px; line-height: 1.25; overflow: hidden;
@@ -277,6 +290,7 @@
       <div class="board-box" id="boardBox">
         <div class="board-tools">
           <span class="tool-label">🗺️ 盤面</span>
+          <button class="board-tool-btn" id="view3dBtn">🎲 3D盤面</button>
           <button class="board-tool-btn" id="viewFollowBtn">🔍 追従表示</button>
           <button class="board-tool-btn" id="viewOverviewBtn">🗺️ 全体マップ</button>
           <button class="board-tool-btn" id="fxSpeedBtn">⏩ 演出：標準</button>
@@ -284,7 +298,16 @@
         <div class="stage-legend" id="stageLegend"></div>
         <div class="kind-legend" id="kindLegend"></div>
         <div class="fx-hint" id="fxHint"></div>
-        <div class="board-scroll follow" id="boardScroll"><div class="board" id="board"></div></div>
+        <div class="board-stage">
+          <div class="board-scroll follow" id="boardScroll"><div class="board" id="board"></div></div>
+          <canvas id="board3d" aria-label="3D盤面。ドラッグで回転、ピンチで拡大縮小できます"></canvas>
+          <div class="board3d-controls" id="board3dControls">
+            <button id="camZoomInBtn" aria-label="拡大">＋</button>
+            <button id="camZoomOutBtn" aria-label="縮小">－</button>
+            <button id="camResetBtn" aria-label="カメラを戻す">🧭</button>
+          </div>
+          <div class="board3d-hint" id="board3dHint">👆 ドラッグで回転 ・ ピンチで拡大縮小</div>
+        </div>
         <div class="dark-flash" id="darkFlash"></div>
         <div class="confetti-box" id="confettiBox"></div>
         <div class="fx-popup" id="fxPopup"></div>
@@ -2302,14 +2325,454 @@ if (typeof document !== "undefined") {
       }
     }
     if (syncRole === "host") { syncBroadcastSoon(); syncRenderPanel(); }
+    board3dOnRender();
   }
   function setBanner(text) {
     $("eventBanner").textContent = text;
     if (syncRole === "host") syncBroadcastSoon();
   }
   function scrollToPlayer(p) {
+    if (!p) return;
+    if (board3dOn) { board3dFocusPlayer(p); return; }
     var el = $("cell" + p.pos), box = $("boardScroll");
     if (el && box && box.scrollTo) { try { box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2), behavior: "smooth" }); } catch (e) {} }
+  }
+
+  /* ============================================================
+     3D盤面（Canvas疑似3D・外部ライブラリなし＝オフライン可）
+     マスは厚みのあるタイル、コマは跳ねて移動、カメラは追従／回転／ズーム。
+     Canvasが使えない環境では従来の2D盤面にフォールバックする。
+     ============================================================ */
+  var board3dOn = true, board3dOk = null, board3dCtx = null, board3dRaf = 0, board3dLastDraw = 0;
+  var cam3d = { yaw: -0.42, pitch: 0.86, zoom: 1, tx: 0, tz: 0, gx: 0, gz: 0, init: false };
+  var pawnAnim = {}; // idx -> {name, from, to, start, dur, disp}
+  var KIND_COLOR3D = { good: "#f9a825", bad: "#c62828", challenge: "#1e88e5", payday: "#43a047",
+                       shop: "#8e24aa", life: "#ec407a", stop: "#d84315", neutral: "#bcaaa4" };
+  function tileCoord(idx) {
+    idx = Math.max(0, Math.min(GOAL, idx));
+    var row = Math.floor(idx / 10), c = idx % 10;
+    return { x: row % 2 === 0 ? c : 9 - c, z: row };
+  }
+  function fracCoord(f) {
+    f = Math.max(0, Math.min(GOAL, f));
+    var a = tileCoord(Math.floor(f)), b = tileCoord(Math.min(GOAL, Math.floor(f) + 1)), t = f - Math.floor(f);
+    return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+  }
+  function shade(hex, f) { // f<1 暗く / f>1 明るく
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+    var g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+    var b = Math.min(255, Math.round((n & 255) * f));
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function mixHex(h1, h2, t) {
+    var a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+    var r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+    var g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+    var bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+    return "rgb(" + r + "," + g + "," + bl + ")";
+  }
+  function board3dSupported() {
+    if (board3dOk !== null) return board3dOk;
+    try {
+      var cv = $("board3d");
+      board3dCtx = cv && cv.getContext ? cv.getContext("2d") : null;
+      board3dOk = !!board3dCtx;
+    } catch (e) { board3dOk = false; board3dCtx = null; }
+    return board3dOk;
+  }
+  function board3dApplyVisibility() {
+    var on = board3dOn && board3dSupported();
+    var cv = $("board3d");
+    if (cv) cv.style.display = on ? "block" : "none";
+    $("boardScroll").style.display = on ? "none" : "";
+    $("board3dControls").style.display = on ? "flex" : "none";
+    $("board3dHint").style.display = on ? "block" : "none";
+    var btn = $("view3dBtn");
+    if (btn) {
+      btn.classList.toggle("active", on);
+      btn.textContent = board3dSupported() ? (on ? "🎲 3D盤面" : "🗺️ 2D盤面") : "🗺️ 2D盤面（3D不可）";
+    }
+    if (on) board3dEnsureLoop();
+  }
+  function board3dFocusPlayer(p) {
+    if (!p || boardViewMode !== "follow") return;
+    var c = fracCoord(pawnAnim[G ? G.players.indexOf(p) : -1] ? pawnAnim[G.players.indexOf(p)].disp : p.pos);
+    cam3d.gx = c.x; cam3d.gz = c.z;
+    if (!cam3d.init) { cam3d.tx = c.x; cam3d.tz = c.z; cam3d.init = true; }
+  }
+  function board3dOnRender() {
+    if (!G) return;
+    var allZero = G.players.every(function (p) { return p.pos === 0; });
+    G.players.forEach(function (p, idx) {
+      var a = pawnAnim[idx];
+      if (!a || a.name !== p.name || allZero) {
+        pawnAnim[idx] = { name: p.name, from: p.pos, to: p.pos, start: 0, dur: 0, disp: p.pos };
+        return;
+      }
+      if (a.to !== p.pos) {
+        var dist = Math.abs(p.pos - a.disp);
+        var base = fxSpeedMode === 1 ? 170 : fxSpeedMode === 2 ? 60 : 300;
+        a.from = a.disp; a.to = p.pos; a.start = performance.now();
+        a.dur = dist <= 1.01 ? base : Math.min(900, base * (1 + dist * 0.35));
+      }
+    });
+    if (board3dOn && board3dSupported()) board3dEnsureLoop();
+  }
+  function board3dEnsureLoop() {
+    if (board3dRaf) return;
+    var step = function (now) {
+      board3dRaf = 0;
+      if (!board3dOn || $("gameView").style.display !== "block") return;
+      if (now - board3dLastDraw >= 33) { board3dLastDraw = now; board3dDraw(now); }
+      board3dRaf = requestAnimationFrame(step);
+    };
+    board3dRaf = requestAnimationFrame(step);
+  }
+  function board3dDraw(now) {
+    var cv = $("board3d"); if (!cv || !board3dCtx) return;
+    var rect = cv.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = Math.round(rect.width), H = Math.round(rect.height);
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    var ctx = board3dCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 背景（空→草原）
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#a8d8ff"); bg.addColorStop(0.45, "#e3f4ff"); bg.addColorStop(1, "#cdeac0");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // カメラ目標（追従／全体）
+    if (boardViewMode === "overview") { cam3d.gx = 4.5; cam3d.gz = 5.5; }
+    else if (G && currentPlayer()) {
+      var ci = G.turn, ca = pawnAnim[ci];
+      var cc = fracCoord(ca ? ca.disp : currentPlayer().pos);
+      cam3d.gx = cc.x; cam3d.gz = cc.z;
+    }
+    if (!cam3d.init) { cam3d.tx = cam3d.gx; cam3d.tz = cam3d.gz; cam3d.init = true; }
+    cam3d.tx += (cam3d.gx - cam3d.tx) * 0.09;
+    cam3d.tz += (cam3d.gz - cam3d.tz) * 0.09;
+    var baseScale = boardViewMode === "overview" ? Math.min(W / 19.5, H / 15.5) : Math.min(W / 9.8, H / 7.2);
+    var scale = baseScale * cam3d.zoom;
+    var cy = boardViewMode === "overview" ? H * 0.52 : H * 0.56;
+    var cosY = Math.cos(cam3d.yaw), sinY = Math.sin(cam3d.yaw);
+    var sinP = Math.sin(cam3d.pitch), cosP = Math.cos(cam3d.pitch);
+    function proj(x, z, h) {
+      var dx = x - cam3d.tx, dz = z - cam3d.tz;
+      var rx = dx * cosY - dz * sinY;
+      var depth = dx * sinY + dz * cosY;
+      return { x: W / 2 + rx * scale, y: cy + (depth * sinP - (h || 0) * cosP) * scale, depth: depth };
+    }
+    function poly(points, fill, stroke, lineW) {
+      ctx.beginPath();
+      points.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 1.5; ctx.stroke(); }
+    }
+    // 地面（ジオラマの台）
+    poly([proj(-2.6, -1.7, -0.24), proj(11.6, -1.7, -0.24), proj(11.6, 12.7, -0.24), proj(-2.6, 12.7, -0.24)], "#8bc98a");
+    poly([proj(-2.6, 12.7, -0.24), proj(11.6, 12.7, -0.24), proj(11.6, 12.7, -0.85), proj(-2.6, 12.7, -0.85)], "#7a4a21");
+    poly([proj(11.6, -1.7, -0.24), proj(11.6, 12.7, -0.24), proj(11.6, 12.7, -0.85), proj(11.6, -1.7, -0.85)], "#96602c");
+    // ステージごとの地面の色帯
+    STAGES.forEach(function (st) {
+      var r1 = Math.floor(st.from / 10), r2 = Math.floor(st.to / 10);
+      poly([proj(-1.1, r1 - 0.62, -0.2), proj(10.1, r1 - 0.62, -0.2), proj(10.1, r2 + 0.62, -0.2), proj(-1.1, r2 + 0.62, -0.2)],
+           mixHex(st.color, "#8bc98a", 0.45));
+    });
+    var rangeSet = {};
+    if (G && !busy && !G.over && currentPlayer() && !currentPlayer().finished) {
+      var cp = currentPlayer();
+      for (var ri = cp.pos + 1; ri <= Math.min(GOAL, cp.pos + 10); ri++) {
+        rangeSet[ri] = true;
+        if (isStopCell(cp, BOARD[ri])) break;
+      }
+    }
+    var trailSet = {};
+    (fx.trail || []).forEach(function (pos) { trailSet[pos] = true; });
+    var drawList = [];
+    // タイル
+    for (var idx = 0; idx < BOARD_SIZE; idx++) {
+      (function (idx) {
+        var c = tileCoord(idx), cell = BOARD[idx], kind = cellKind(cell);
+        var lift = 0;
+        if (fx.target === idx) lift = 0.16 + 0.07 * Math.sin(now / 160);
+        else if (G && currentPlayer() && currentPlayer().pos === idx && !G.over) lift = 0.05;
+        var hgt = (cell.stop ? 0.34 : 0.2) + lift;
+        var center = proj(c.x, c.z, hgt);
+        drawList.push({ depth: center.depth, fn: function () {
+          var half = 0.46;
+          var corners = [[-half, -half], [half, -half], [half, half], [-half, half]];
+          var top = corners.map(function (o) { return proj(c.x + o[0], c.z + o[1], hgt); });
+          var bot = corners.map(function (o) { return proj(c.x + o[0], c.z + o[1], 0); });
+          var topColor = mixHex(stageOf(idx).color, KIND_COLOR3D[kind], kind === "neutral" ? 0.06 : 0.34);
+          // 側面（手前側だけ）
+          for (var e = 0; e < 4; e++) {
+            var e2 = (e + 1) % 4;
+            var midDepth = (top[e].depth + top[e2].depth) / 2;
+            if (midDepth >= center.depth - 0.01) {
+              poly([top[e], top[e2], bot[e2], bot[e]], shade(stageOf(idx).color, e % 2 ? 0.55 : 0.68));
+            }
+          }
+          var stroke = null, lw = 1.5;
+          if (fx.target === idx) { stroke = "#ff6f00"; lw = 4; }
+          else if (trailSet[idx]) { stroke = "#ffb300"; lw = 3.5; }
+          else if (rangeSet[idx]) { stroke = "rgba(249,168,37,.95)"; lw = 2.5; }
+          else if (G && currentPlayer() && currentPlayer().pos === idx && !G.over) { stroke = "#ffffff"; lw = 3; }
+          poly(top, topColor, stroke || "rgba(93,58,14,.55)", lw);
+          // 種類の色の縁取り
+          ctx.save();
+          ctx.beginPath();
+          top.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.closePath(); ctx.clip();
+          ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = Math.max(3, scale * 0.09);
+          ctx.stroke();
+          ctx.restore();
+          if (fx.target === idx) { // 光の柱
+            var beam = ctx.createLinearGradient(0, center.y - scale * 1.7, 0, center.y);
+            beam.addColorStop(0, "rgba(255,183,0,0)"); beam.addColorStop(1, "rgba(255,183,0,.5)");
+            ctx.fillStyle = beam;
+            ctx.fillRect(center.x - scale * 0.34, center.y - scale * 1.7, scale * 0.68, scale * 1.7);
+          }
+          // アイコン・ラベル・バッジ
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          var iconSize = Math.max(11, Math.min(30, scale * 0.42));
+          ctx.font = iconSize + "px sans-serif";
+          ctx.fillText(cell.icon, center.x, center.y - scale * 0.16);
+          if (boardViewMode === "follow" ? scale > 31 : scale > 48) {
+            ctx.font = "800 " + Math.max(9, Math.min(14, scale * 0.18)) + "px sans-serif";
+            ctx.fillStyle = "#3d2c1e";
+            var maxLbl = scale < 46 ? 5 : 6;
+            var lbl = cell.label.length > maxLbl ? cell.label.slice(0, maxLbl) : cell.label;
+            ctx.fillText(lbl, center.x, center.y + scale * 0.1);
+            if ((cell.type === "event" || cell.type === "oldEvent") && cell.amt) {
+              ctx.font = "900 " + Math.max(8, Math.min(12, scale * 0.16)) + "px sans-serif";
+              ctx.fillStyle = cell.amt > 0 ? "#1e7d32" : "#c62828";
+              ctx.fillText((cell.amt > 0 ? "+" : "") + cell.amt + "万", center.x, center.y + scale * 0.28);
+            }
+          }
+          if (KIND_BADGE[kind]) {
+            var bp = proj(c.x + 0.34, c.z - 0.34, hgt);
+            ctx.font = "900 " + Math.max(9, Math.min(16, scale * 0.24)) + "px sans-serif";
+            if (kind === "stop") {
+              ctx.fillStyle = "#d84315";
+              var tw = ctx.measureText("STOP").width + 8;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(bp.x - tw / 2, bp.y - 9, tw, 18, 5); else ctx.rect(bp.x - tw / 2, bp.y - 9, tw, 18);
+              ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText("STOP", bp.x, bp.y + 1);
+            } else {
+              ctx.fillText(KIND_BADGE[kind], bp.x, bp.y);
+            }
+          }
+          if (trailSet[idx]) {
+            ctx.font = Math.max(10, scale * 0.26) + "px sans-serif";
+            ctx.fillText("👣", center.x - scale * 0.28, center.y + scale * 0.3);
+          }
+          if (idx === stageOf(idx).from && idx > 0 && scale > 40 && boardViewMode === "follow") {
+            ctx.font = "900 " + Math.max(9, Math.min(14, scale * 0.19)) + "px sans-serif";
+            ctx.fillStyle = "rgba(93,58,14,.92)";
+            var stTxt = (stageOf(idx).icon || "") + stageOf(idx).name;
+            var stw = ctx.measureText(stTxt).width + 12;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(center.x - stw / 2, center.y - scale * 0.62 - 10, stw, 20, 10);
+            else ctx.rect(center.x - stw / 2, center.y - scale * 0.62 - 10, stw, 20);
+            ctx.fill(); ctx.fillStyle = "#fff";
+            ctx.fillText(stTxt, center.x, center.y - scale * 0.62);
+          }
+        } });
+      })(idx);
+    }
+    // 装飾（ステージの建物・木）
+    var decoDefs = [
+      { at: 2, kind: "house", label: "🏠" }, { at: 8, kind: "tree", label: "🌳" },
+      { at: 14, kind: "school", label: "🏫" }, { at: 22, kind: "school", label: "🎓" },
+      { at: 33, kind: "building", label: "🏢" }, { at: 48, kind: "building", label: "🏙️" },
+      { at: 64, kind: "house", label: "💒" }, { at: 80, kind: "house", label: "🏡" },
+      { at: 97, kind: "sakura", label: "🌸" }, { at: 112, kind: "hospital", label: "🏥" },
+      { at: 119, kind: "goal", label: "🎂" }
+    ];
+    decoDefs.forEach(function (d, di) {
+      var tc = tileCoord(d.at);
+      var side = di % 2 === 0 ? -1 : 1;
+      var dx = tc.x + side * 1.55, dz = tc.z;
+      if (dx < -2 || dx > 11) dx = tc.x - side * 1.55;
+      var center = proj(dx, dz, 0);
+      drawList.push({ depth: center.depth + 0.01, fn: function () {
+        var base = proj(dx, dz, 0);
+        var s = scale * 0.66;
+        ctx.fillStyle = "rgba(0,0,0,.22)";
+        ctx.beginPath(); ctx.ellipse(base.x, base.y, s * 0.55, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+        if (d.kind === "tree" || d.kind === "sakura") {
+          ctx.fillStyle = "#7a4a21";
+          ctx.fillRect(base.x - s * 0.07, base.y - s * 0.75, s * 0.14, s * 0.75);
+          var leaf = d.kind === "sakura" ? "#f8bbd0" : "#66bb6a";
+          [[0, -1.15, 0.52], [-0.38, -0.9, 0.38], [0.38, -0.9, 0.38]].forEach(function (o) {
+            var g = ctx.createRadialGradient(base.x + o[0] * s - s * 0.12, base.y + o[1] * s - s * 0.12, s * 0.05,
+                                             base.x + o[0] * s, base.y + o[1] * s, s * o[2]);
+            g.addColorStop(0, "#ffffff"); g.addColorStop(0.35, leaf); g.addColorStop(1, shade(d.kind === "sakura" ? "#ec407a" : "#2e7d32", 0.9));
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(base.x + o[0] * s, base.y + o[1] * s, s * o[2], 0, Math.PI * 2); ctx.fill();
+          });
+        } else {
+          var bw = s * (d.kind === "building" ? 0.85 : 1.0), bh = s * (d.kind === "building" ? 1.7 : 0.95);
+          var wall = d.kind === "hospital" ? "#ffffff" : d.kind === "school" ? "#fff3e0" : d.kind === "goal" ? "#fff8e1" : "#ffe0b2";
+          // 側面
+          poly([{ x: base.x + bw / 2, y: base.y - bh }, { x: base.x + bw / 2 + s * 0.3, y: base.y - bh - s * 0.18 },
+                { x: base.x + bw / 2 + s * 0.3, y: base.y - s * 0.18 }, { x: base.x + bw / 2, y: base.y }],
+               shade(d.kind === "hospital" ? "#cfd8dc" : "#d7a05a", 0.95));
+          ctx.fillStyle = wall;
+          ctx.fillRect(base.x - bw / 2, base.y - bh, bw, bh);
+          ctx.strokeStyle = "rgba(93,58,14,.6)"; ctx.lineWidth = 1.5;
+          ctx.strokeRect(base.x - bw / 2, base.y - bh, bw, bh);
+          // 屋根
+          poly([{ x: base.x - bw / 2 - s * 0.14, y: base.y - bh }, { x: base.x, y: base.y - bh - s * 0.5 },
+                { x: base.x + bw / 2 + s * 0.14, y: base.y - bh }],
+               d.kind === "goal" ? "#f9a825" : "#c62828");
+          // 窓
+          ctx.fillStyle = "#90caf9";
+          var rowsW = d.kind === "building" ? 4 : 2;
+          for (var wy = 0; wy < rowsW; wy++) for (var wx = 0; wx < 3; wx++) {
+            ctx.fillRect(base.x - bw / 2 + bw * (0.14 + wx * 0.3), base.y - bh + bh * (0.16 + wy * (0.72 / rowsW)), bw * 0.17, bh * 0.13);
+          }
+          if (d.kind === "hospital") {
+            ctx.fillStyle = "#e53935";
+            ctx.fillRect(base.x - s * 0.06, base.y - bh - s * 0.42, s * 0.12, s * 0.36);
+            ctx.fillRect(base.x - s * 0.18, base.y - bh - s * 0.3, s * 0.36, s * 0.12);
+          }
+        }
+        ctx.font = Math.max(12, Math.min(24, scale * 0.34)) + "px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(d.label, base.x, base.y - s * (d.kind === "building" ? 2.15 : 1.65));
+      } });
+    });
+    // コマ
+    if (G) {
+      var posCount = {};
+      G.players.forEach(function (p) { posCount[p.pos] = (posCount[p.pos] || 0) + 1; });
+      var posSeen = {};
+      G.players.forEach(function (p, pidx) {
+        var a = pawnAnim[pidx] || { disp: p.pos, from: p.pos, to: p.pos, start: 0, dur: 0 };
+        var t = a.dur > 0 ? Math.min(1, (now - a.start) / a.dur) : 1;
+        var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        a.disp = a.from + (a.to - a.from) * ease;
+        var hop = (t < 1 && a.from !== a.to) ? Math.sin(t * Math.PI) * 0.55 : 0;
+        var idle = (!G.over && G.turn === pidx && t >= 1) ? Math.abs(Math.sin(now / 420)) * 0.08 : 0;
+        var fc = fracCoord(a.disp);
+        var seen = posSeen[p.pos] || 0; posSeen[p.pos] = seen + 1;
+        var total = posCount[p.pos] || 1;
+        var offX = total > 1 ? (seen - (total - 1) / 2) * 0.34 : 0;
+        var offZ = total > 1 ? ((seen % 2) - 0.5) * 0.3 : 0;
+        var center = proj(fc.x + offX, fc.z + offZ, 0.2);
+        drawList.push({ depth: center.depth + 0.02, fn: function () {
+          // 進行方向（家族ピンを後ろに付けるため）
+          var ahead = fracCoord(Math.min(GOAL, a.disp + 0.5)), behind = fracCoord(Math.max(0, a.disp - 0.5));
+          var vx = ahead.x - behind.x, vz = ahead.z - behind.z;
+          var vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;
+          var family = [];
+          if (p.married) family.push({ color: "#ec407a", label: "💗", size: 0.62 });
+          (p.kids || []).slice(0, 4).forEach(function (k) { family.push({ color: "#fdd835", label: k.name.charAt(0), size: 0.5 }); });
+          family.forEach(function (f, fi) {
+            var d = 0.42 + fi * 0.34;
+            drawPawn3d(proj(fc.x + offX - vx * d, fc.z + offZ - vz * d, 0.2), scale * f.size, f.color, f.label, hop * (1 - fi * 0.18), false);
+          });
+          drawPawn3d(center, scale, p.color, p.name.charAt(0), hop + idle, !G.over && G.turn === pidx);
+          // 名前ラベル
+          var labelY = center.y - scale * (1.32 + hop + idle) - (total > 1 ? seen * 24 : 0);
+          ctx.font = "900 " + Math.max(11, Math.min(17, scale * 0.26)) + "px sans-serif";
+          var nw = ctx.measureText(p.name).width + 14;
+          ctx.fillStyle = (!G.over && G.turn === pidx) ? "rgba(255,179,0,.96)" : "rgba(255,253,247,.94)";
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(center.x - nw / 2, labelY - 11, nw, 22, 11); else ctx.rect(center.x - nw / 2, labelY - 11, nw, 22);
+          ctx.fill();
+          ctx.strokeStyle = p.color; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = "#3d2c1e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(p.name, center.x, labelY + 1);
+        } });
+      });
+    }
+    function drawPawn3d(base, s, color, label, hopH, isCurrent) {
+      var liftPx = hopH * s * 0.9;
+      ctx.fillStyle = "rgba(0,0,0," + (0.3 - Math.min(0.18, hopH * 0.25)) + ")";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y, s * (0.3 - hopH * 0.06), s * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (isCurrent) {
+        ctx.strokeStyle = "rgba(255,179,0,.95)"; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y, s * (0.42 + 0.05 * Math.sin(now / 200)), s * 0.15, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      var by = base.y - liftPx;
+      // 本体（ピン型）
+      var grad = ctx.createLinearGradient(base.x - s * 0.3, by - s, base.x + s * 0.3, by);
+      grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.3, color); grad.addColorStop(1, shade(color.length === 7 ? color : "#888888", 0.55));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(base.x, by);
+      ctx.bezierCurveTo(base.x - s * 0.34, by - s * 0.34, base.x - s * 0.3, by - s * 0.78, base.x, by - s * 0.82);
+      ctx.bezierCurveTo(base.x + s * 0.3, by - s * 0.78, base.x + s * 0.34, by - s * 0.34, base.x, by);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2; ctx.stroke();
+      // 頭
+      var hg = ctx.createRadialGradient(base.x - s * 0.1, by - s * 1.02, s * 0.04, base.x, by - s * 0.95, s * 0.3);
+      hg.addColorStop(0, "#ffffff"); hg.addColorStop(0.4, color); hg.addColorStop(1, shade(color.length === 7 ? color : "#888888", 0.6));
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(base.x, by - s * 0.95, s * 0.27, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 " + Math.max(10, s * 0.3) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 3;
+      ctx.fillText(label, base.x, by - s * 0.94);
+      ctx.shadowBlur = 0;
+    }
+    drawList.sort(function (a, b) { return a.depth - b.depth; });
+    drawList.forEach(function (d) { d.fn(); });
+  }
+  function board3dInitControls() {
+    var cv = $("board3d"); if (!cv) return;
+    var pointers = {}, pinchDist = 0, lastX = 0, lastY = 0;
+    cv.addEventListener("pointerdown", function (e) {
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      lastX = e.clientX; lastY = e.clientY;
+      if (Object.keys(pointers).length === 2) {
+        var pts = Object.values(pointers);
+        pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (!pointers[e.pointerId]) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var pts = Object.values(pointers);
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0) cam3d.zoom = Math.max(0.45, Math.min(2.6, cam3d.zoom * d / pinchDist));
+        pinchDist = d;
+      } else if (pts.length === 1) {
+        cam3d.yaw += (e.clientX - lastX) * 0.008;
+        cam3d.pitch = Math.max(0.42, Math.min(1.28, cam3d.pitch + (e.clientY - lastY) * 0.005));
+      }
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    function endPointer(e) { delete pointers[e.pointerId]; pinchDist = 0; }
+    cv.addEventListener("pointerup", endPointer);
+    cv.addEventListener("pointercancel", endPointer);
+    cv.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      cam3d.zoom = Math.max(0.45, Math.min(2.6, cam3d.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    }, { passive: false });
+    $("camZoomInBtn").addEventListener("click", function () { cam3d.zoom = Math.min(2.6, cam3d.zoom * 1.25); });
+    $("camZoomOutBtn").addEventListener("click", function () { cam3d.zoom = Math.max(0.45, cam3d.zoom * 0.8); });
+    $("camResetBtn").addEventListener("click", function () {
+      cam3d.yaw = -0.42; cam3d.pitch = 0.86; cam3d.zoom = 1; cam3d.init = false;
+    });
+    $("view3dBtn").addEventListener("click", function () {
+      if (!board3dSupported()) { board3dOn = false; board3dApplyVisibility(); return; }
+      board3dOn = !board3dOn;
+      board3dApplyVisibility();
+      if (!board3dOn && G && currentPlayer()) scrollToPlayer(currentPlayer());
+    });
   }
   function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
@@ -3088,7 +3551,8 @@ if (typeof document !== "undefined") {
       "・全員が100歳ゴールしたら精算し、総合人生ポイントが一番多い人の優勝です。\n" +
       "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。\n" +
       "・マスの見方：★金色＝良いマス、⚠️赤＝危ないマス、🎯青＝チャレンジマス、💴緑＝給料日（通過でも給料）、🛒紫＝ショップ、💗ピンク＝結婚・子ども等の人生イベント、STOP＝必ず止まるマス。盤面の上にも凡例があります。\n" +
-      "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追従表示／全体マップ」と演出速度は盤面の上のボタンで切り替えられます。" },
+      "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追従表示／全体マップ」と演出速度は盤面の上のボタンで切り替えられます。\n" +
+      "・盤面は3D表示です。指でドラッグすると回転、ピンチ（2本指）や＋／－ボタンで拡大縮小、🧭でカメラが戻ります。「🎲 3D盤面」ボタンで従来の2D盤面にも切り替えられます。結婚すると配偶者、子どもが増えると小さいコマが後ろについて一緒に移動します。" },
     { title: "📖 ルール（2/9）進路・職業・給料", body:
       "・大人になる進路選択で「大学へ進む」「専門学校へ進む」「すぐ就職」かを選びます。\n" +
       "・大学：費用300万円（専門学校は150万円）を払います（足りなければ借金）。就職マスで医師・弁護士など給料の高い職業に就けます。\n" +
@@ -3965,7 +4429,7 @@ if (typeof document !== "undefined") {
     if (!btn) return;
     // ローカル表示（ルール・図鑑・音・家族詳細・アイテム一覧・同期パネル）は自分の端末で完結
     if (btn.closest("#syncPanel")) return;
-    if (["rulesBtn1", "rulesBtn2", "zukanBtn", "soundBtn1", "soundBtn2", "quitBtn", "viewFollowBtn", "viewOverviewBtn", "fxSpeedBtn"].indexOf(btn.id) >= 0) return;
+    if (["rulesBtn1", "rulesBtn2", "zukanBtn", "soundBtn1", "soundBtn2", "quitBtn", "viewFollowBtn", "viewOverviewBtn", "fxSpeedBtn", "view3dBtn", "camZoomInBtn", "camZoomOutBtn", "camResetBtn"].indexOf(btn.id) >= 0) return;
     if (btn.hasAttribute("data-family") || btn.hasAttribute("data-items")) return;
     if (syncLocalModal && $("modalBox").contains(btn)) {
       if (btn.hasAttribute("data-use")) {
@@ -4040,6 +4504,7 @@ if (typeof document !== "undefined") {
     box.classList.toggle("overview", boardViewMode === "overview");
     $("viewFollowBtn").classList.toggle("active", boardViewMode === "follow");
     $("viewOverviewBtn").classList.toggle("active", boardViewMode === "overview");
+    board3dApplyVisibility();
     if (G && currentPlayer()) scrollToPlayer(currentPlayer());
   }
   $("viewFollowBtn").addEventListener("click", function () { boardViewMode = "follow"; applyBoardView(); });
@@ -4048,6 +4513,7 @@ if (typeof document !== "undefined") {
     fxSpeedMode = (fxSpeedMode + 1) % 3;
     $("fxSpeedBtn").textContent = "⏩ 演出：" + ["標準", "速い", "スキップ気味"][fxSpeedMode];
   });
+  board3dInitControls();
   applyBoardView();
   $("zukanBtn").addEventListener("click", showZukan);
   buildSetup();
