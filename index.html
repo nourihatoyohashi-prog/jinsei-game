@@ -439,8 +439,8 @@
    人生ゲーム（オリジナル盤面・文章）
    コアロジックは DOM 非依存にし、Node でのシミュレーション確認にも使える
    ============================================================ */
-var BOARD_SIZE = 120;
-var ADULT_START = 30; // 30マス目から大人（19歳）
+var BOARD_SIZE = 144;
+var ADULT_START = 54; // 54マス目から大人（19歳）
 var GOAL = BOARD_SIZE - 1;
 var START_CASH = 200;
 var UNI_COST = 300;
@@ -454,18 +454,18 @@ var GOAL_BONUS = [500, 300, 150, 50];
 var INS_AUTO_PRICE = 50, INS_FIRE_PRICE = 50, INS_BOTH_PRICE = 90;
 
 var STAGES = [
-  { name: "赤ちゃん", icon: "👶",       from: 0,   to: 5,   color: "#fce4ec" },
-  { name: "幼稚園・保育園", icon: "🎒", from: 6,   to: 9,   color: "#fff9c4" },
-  { name: "小学校", icon: "🏫",         from: 10,  to: 17,  color: "#c8e6c9" },
-  { name: "中学校・高校", icon: "🎓",   from: 18,  to: 25,  color: "#bbdefb" },
-  { name: "大学・専門・若手", icon: "📚", from: 26, to: 39, color: "#d1c4e9" },
-  { name: "社会人", icon: "💼",         from: 40,  to: 57,  color: "#b3e5fc" },
-  { name: "結婚・家庭", icon: "💒",     from: 58,  to: 71,  color: "#f8bbd0" },
-  { name: "中年", icon: "🏡",           from: 72,  to: 89,  color: "#ffe0b2" },
-  { name: "円熟期・退職", icon: "🌸",   from: 90,  to: 104, color: "#d7ccc8" },
-  { name: "老後・100歳へ", icon: "🎂",  from: 105, to: 119, color: "#cfd8dc" }
+  { name: "赤ちゃん", icon: "👶",       from: 0,   to: 20,  color: "#fce4ec" },
+  { name: "幼稚園・保育園", icon: "🎒", from: 21,  to: 30,  color: "#fff9c4" },
+  { name: "小学校", icon: "🏫",         from: 31,  to: 41,  color: "#c8e6c9" },
+  { name: "中学校・高校", icon: "🎓",   from: 42,  to: 53,  color: "#bbdefb" },
+  { name: "大学・専門・若手", icon: "📚", from: 54,  to: 63, color: "#d1c4e9" },
+  { name: "社会人", icon: "💼",         from: 64,  to: 81,  color: "#b3e5fc" },
+  { name: "結婚・家庭", icon: "💒",     from: 82,  to: 95,  color: "#f8bbd0" },
+  { name: "中年", icon: "🏡",           from: 96,  to: 113, color: "#ffe0b2" },
+  { name: "円熟期・退職", icon: "🌸",   from: 114, to: 128, color: "#d7ccc8" },
+  { name: "老後・100歳へ", icon: "🎂",  from: 129, to: 143, color: "#cfd8dc" }
 ];
-var AGE_ANCHORS = [[0,0],[5,3],[9,6],[17,12],[25,18],[29,19],[30,19],[40,24],[58,35],[72,45],[90,60],[105,78],[119,100]];
+var AGE_ANCHORS = [[0,0],[20,3],[30,6],[41,12],[53,18],[54,19],[64,24],[82,35],[96,45],[114,60],[129,78],[143,100]];
 function ageOf(pos) {
   if (pos <= 0) return 0;
   for (var i = 1; i < AGE_ANCHORS.length; i++) {
@@ -531,6 +531,104 @@ var EVENT_POOL = [
   { icon: "🎸", label: "ライブ出演", amt: 35, text: "趣味のバンドで出演料をもらった！" }
 ];
 
+/* 時期ごとの具体的な人生イベント。amt=お金、effect=才能・幸福度・思い出・フラグ等 */
+var LIFE_EVENT_POOLS = {
+  uni: [
+    ["🏕️","サークル合宿","サークルの合宿で一生の友達ができた。",-30,{happiness:2,friend:true,memory:"サークル合宿"}],
+    ["🎓","資格試験合格","資格試験に合格した！自信がついた。",30,{study:1,happiness:2,memory:"資格試験合格"}],
+    ["📄","資格試験不合格","資格試験に落ちてしまった。次こそ合格しよう。",-20,{happiness:-1,study:1}],
+    ["💼","就活で手応え","第一志望の面接で手応えがあった！",0,{charm:1,happiness:2,flag:"career"}],
+    ["✉️","お祈りメール","就活でお祈りメールが届いた…切り替えていこう。",0,{happiness:-2,luck:1}],
+    ["🍳","自炊失敗","一人暮らしの自炊で鍋を焦がしてしまった。",-20,{happiness:-1,study:1,memory:"自炊大失敗"}],
+    ["🍔","バイトリーダー","バイトリーダーに任命され、頼られる存在になった。",50,{charm:1,happiness:1,flag:"career"}],
+    ["✈️","留学・大冒険","留学・旅行で大冒険！世界が広がった。",-80,{charm:1,luck:1,happiness:3,memory:"留学・大冒険"}],
+    ["🌙","レポート徹夜","レポートを徹夜で仕上げた。眠いけど達成感。",0,{study:1,happiness:-1,challengePenalty:1}],
+    ["🍲","友達と鍋パーティー","友達と鍋を囲んで大笑いした。",-20,{happiness:2,friend:true}],
+    ["🎸","学園祭ライブ","学園祭のステージで拍手喝采！",20,{charm:2,happiness:2,flag:"entertainment",memory:"学園祭ライブ"}],
+    ["🚲","自転車がパンク","自転車がパンクして修理代がかかった。",-20,{happiness:-1,body:1}]
+  ],
+  social: [
+    ["🎁","初任給で親にプレゼント","初任給で親にプレゼントを贈った。とても喜んでくれた。",-50,{happiness:3,memory:"初任給で親にプレゼント"}],
+    ["📌","大きな仕事を任される","大きな仕事を任され、見事にやり遂げた！",80,{study:1,happiness:2,salary:5,flag:"career"}],
+    ["😵","残業続きでへとへと","残業続きでへとへと…体を休めよう。",30,{happiness:-2,challengePenalty:1}],
+    ["🧳","同期と旅行","同期と旅行へ行ってリフレッシュした。",-60,{happiness:3,friend:true,memory:"同期との旅行"}],
+    ["🍽️","ボーナスで贅沢","ボーナスでちょっと贅沢な食事を楽しんだ。",-50,{happiness:2}],
+    ["📞","転職の誘い","他社から転職の誘いが来た。自分の価値を実感。",0,{charm:1,happiness:1,flag:"career"}],
+    ["🎓","資格取得で昇進","資格を取って昇進した！給料もアップ。",50,{study:1,salary:10,happiness:2}],
+    ["👏","上司に褒められる","仕事ぶりを上司に褒められた。",30,{happiness:2,flag:"career"}],
+    ["🍻","飲み会で散財","飲み会が続いて出費がかさんだ。",-40,{happiness:1,friend:true}],
+    ["🙇","仕事でミス","仕事でミスをして謝罪回り。勉強になった。",-30,{happiness:-2,study:1}],
+    ["🏃","マラソン完走","市民マラソンを完走した！",0,{body:2,happiness:2,flag:"sports",memory:"マラソン完走"}],
+    ["💰","副業が好調","副業が好調で臨時収入が入った。",70,{happiness:1,flag:"career"}],
+    ["🤒","風邪で寝込む","風邪をこじらせて寝込んでしまった。",-40,{happiness:-1,challengePenalty:1}],
+    ["🏠","引っ越し","新しい部屋へ引っ越して気分一新。",-60,{happiness:2,memory:"引っ越し"}]
+  ],
+  family: [
+    ["💍","プロポーズ大成功","プロポーズが大成功！二人の絆が深まった。",0,{happiness:3,charm:1,memory:"プロポーズ大成功"}],
+    ["😅","プロポーズがすべる","プロポーズの演出が少しすべったけど、笑って許してくれた。",-20,{happiness:1,memory:"すべったプロポーズ"}],
+    ["🎤","結婚式スピーチ","結婚式のスピーチで会場が感動に包まれた。",0,{charm:1,happiness:3,memory:"感動のスピーチ"}],
+    ["🏃","子どもの運動会","子どもの運動会で張り切りすぎて筋肉痛になった。",0,{happiness:2,body:1,challengePenalty:1,memory:"子どもの運動会"}],
+    ["🌧️","家族旅行で大雨","家族旅行は大雨だったけど、それも良い思い出。",-60,{happiness:1,memory:"大雨の家族旅行"}],
+    ["💢","夫婦げんかして仲直り","夫婦げんかをしたけど、話し合って仲直りした。",-20,{happiness:1,lean:"kind"}],
+    ["😭","子どもの発表会で号泣","子どもの発表会を見て感動で号泣した。",0,{happiness:3,memory:"子どもの発表会"}],
+    ["🍖","庭でバーベキュー","マイホームの庭でバーベキューを楽しんだ。",-30,{happiness:3,friend:true,memory:"庭でバーベキュー"}],
+    ["🎂","配偶者の誕生日を忘れる","配偶者の誕生日を忘れてしまい、お詫びのプレゼント。",-40,{happiness:-1}],
+    ["📸","家族写真","家族みんなで記念写真を撮った。",-20,{happiness:2,memory:"家族写真"}],
+    ["🧸","子どものおもちゃ修理","子どものおもちゃを直してヒーローになった。",0,{happiness:2,study:1}],
+    ["🌙","夜泣き対応","子どもの夜泣き対応で寝不足になった。",0,{happiness:-1,challengePenalty:1}]
+  ],
+  middle: [
+    ["🩺","健康診断で再検査","健康診断で再検査になった。生活を見直そう。",-40,{happiness:-1,flag:"health"}],
+    ["🏆","趣味の大会で入賞","趣味の大会で入賞した！",40,{happiness:3,charm:1,memory:"趣味の大会入賞"}],
+    ["🎓","子どもの受験合格","子どもの受験合格が決まって家族でお祝いした。",-50,{happiness:4,memory:"子どもの受験合格"}],
+    ["🤝","親の介護と仕事の両立","親の介護と仕事を両立してがんばった。",-50,{happiness:1,lean:"kind",memory:"介護と仕事の両立"}],
+    ["🍻","昔の友達と再会","昔の友達と再会して昔話に花が咲いた。",-30,{happiness:3,friend:true,memory:"昔の友達と再会"}],
+    ["🌱","庭いじりにハマる","庭いじりにハマって野菜がたくさん採れた。",20,{happiness:2,body:1}],
+    ["💥","腰を痛める","腰を痛めてしまった。無理は禁物。",-40,{happiness:-2,challengePenalty:1}],
+    ["📌","仕事のベテラン","若手に頼られるベテランになった。",50,{charm:1,salary:5,flag:"career"}],
+    ["🎒","子どもが独立","子どもが独立して少し寂しいけど誇らしい。",0,{happiness:2,memory:"子どもの独立"}],
+    ["🌹","夫婦でデート","久しぶりに夫婦でデートを楽しんだ。",-40,{happiness:3,memory:"夫婦デート"}],
+    ["📈","投資の勉強","投資の勉強をして知識が増えた。",0,{study:1,luck:1}],
+    ["🚗","車の買い替え","車を買い替えてドライブが楽しくなった。",-100,{happiness:2}]
+  ],
+  retire: [
+    ["💐","退職祝いで花束","退職祝いに花束をもらって感動した。",50,{happiness:3,memory:"退職祝い"}],
+    ["🎨","趣味が第二の仕事","趣味が第二の仕事になって収入が入った。",80,{happiness:2,charm:1,flag:"career"}],
+    ["🧸","孫が生まれる","孫が生まれて家族がにぎやかになった。",-50,{happiness:4,memory:"孫の誕生"}],
+    ["🎓","同窓会で昔話","同窓会で昔話に花が咲いた。",-30,{happiness:3,friend:true,memory:"同窓会"}],
+    ["♨️","夫婦で温泉旅行","夫婦で温泉旅行を楽しんだ。",-70,{happiness:4,memory:"夫婦で温泉旅行"}],
+    ["🧠","物忘れが増える","物忘れが増えてメモが手放せない。",0,{happiness:-1,challengePenalty:1}],
+    ["🤝","地域ボランティア","地域のボランティアで感謝された。",0,{happiness:3,lean:"kind",friend:true}],
+    ["🥕","家庭菜園が豊作","家庭菜園が豊作で近所におすそ分けした。",30,{happiness:2,body:1}],
+    ["📷","写真の整理","昔の写真を整理して思い出に浸った。",0,{happiness:2,memory:"写真の整理"}],
+    ["🏥","健康相談","健康相談を受けて生活習慣を改善した。",-20,{body:1,flag:"health"}],
+    ["🎤","カラオケ大会","カラオケ大会で高得点を出した！",0,{charm:1,happiness:2,flag:"entertainment"}],
+    ["💰","年金ボーナス","年金に上乗せボーナスが出た。",80,{happiness:1}]
+  ],
+  old: [
+    ["🧸","孫と遊んで元気","孫と遊んで元気をもらった。",-10,{happiness:3,memory:"孫と遊んだ日"}],
+    ["🏆","グラウンドゴルフ優勝","ゲートボール／グラウンドゴルフで優勝した！",30,{body:1,happiness:3,trophy:1,memory:"グラウンドゴルフ優勝"}],
+    ["👶","ひ孫が生まれる","ひ孫が生まれて四世代が集まった。",-50,{happiness:5,memory:"ひ孫の誕生"}],
+    ["🏅","長寿の表彰","長寿のお祝いで表彰された。",50,{happiness:3,memory:"長寿の表彰"}],
+    ["📔","昔の写真で思い出話","昔の写真を見ながら家族で思い出話をした。",0,{happiness:3,memory:"思い出話"}],
+    ["🎤","健康長寿を取材される","健康長寿の秘訣を取材された！",30,{charm:1,happiness:3,flag:"entertainment",memory:"長寿の取材"}],
+    ["🚶","散歩友達","毎朝の散歩友達ができた。",0,{body:1,happiness:2,friend:true}],
+    ["😴","昼寝で寝過ごす","昼寝で寝過ごして約束に遅れてしまった。",0,{happiness:-1}],
+    ["🦯","新しい杖","歩きやすい新しい杖を買った。",-20,{body:1,happiness:1}],
+    ["👨‍👩‍👧‍👦","家族大集合","家族が大集合してにぎやかな一日になった。",-40,{happiness:4,memory:"家族大集合"}],
+    ["🌸","桜の下でお花見","桜の下でお花見を楽しんだ。",-20,{happiness:3,memory:"お花見"}],
+    ["🍵","お茶会","近所のお茶会で楽しくおしゃべりした。",0,{happiness:2,friend:true}]
+  ]
+};
+function lifeEventPoolForAdult(i) {
+  if (i < 10) return LIFE_EVENT_POOLS.uni;
+  if (i < 28) return LIFE_EVENT_POOLS.social;
+  if (i < 42) return LIFE_EVENT_POOLS.family;
+  if (i < 60) return LIFE_EVENT_POOLS.middle;
+  if (i < 75) return LIFE_EVENT_POOLS.retire;
+  return LIFE_EVENT_POOLS.old;
+}
+
 function buildAdultBoard() {
   var cells = [];
   var poolIdx = 0;
@@ -594,40 +692,98 @@ function buildAdultBoard() {
     cells[i] = { i: i, type: "itemget", icon: "🎁", label: "アイテム発見", amt: 0, kind: null, text: "アイテムを拾った！", stop: false };
   });
   cells[71] = { i: 71, type: "event", icon: "🦹", label: "宝石泥棒", amt: 0, kind: "theft", text: "宝石を狙う泥棒が現れた！", stop: false };
+  // 平凡な汎用イベントを、時期らしい具体的な出来事に置き換える
+  var poolCounters = {};
+  cells.forEach(function (cell) {
+    if (cell.type !== "event" || cell.kind === "theft" || cell.label === "大きな病気" || cell.label === "年金ボーナス") return;
+    var pool = lifeEventPoolForAdult(cell.i);
+    var key = pool === LIFE_EVENT_POOLS.uni ? "uni" : pool === LIFE_EVENT_POOLS.social ? "social" :
+      pool === LIFE_EVENT_POOLS.family ? "family" : pool === LIFE_EVENT_POOLS.middle ? "middle" :
+      pool === LIFE_EVENT_POOLS.retire ? "retire" : "old";
+    var idx = poolCounters[key] || 0; poolCounters[key] = idx + 1;
+    var ev = pool[idx % pool.length];
+    cell.icon = ev[0]; cell.label = ev[1]; cell.text = ev[2]; cell.amt = ev[3]; cell.kind = null;
+    cell.effect = ev[4] || null;
+    cell.tone = (ev[3] < 0 || (ev[4] && ev[4].happiness < 0)) && !(ev[4] && ev[4].happiness > 1) ? "bad" :
+      (ev[3] > 0 || (ev[4] && (ev[4].happiness > 0 || ev[4].memory))) ? "good" : "neutral";
+  });
+  // チャレンジマスも時期らしい名前にする（仕組みは既存チャレンジを使う）
+  var challengeNames = {
+    5: ["🎓","資格試験クイズ"], 8: ["💻","レポート作成"], 11: ["❓","就活面接クイズ"],
+    18: ["⚡","同期対抗クイズ"], 22: ["🧮","経費精算"], 26: ["🏃","健康診断チャレンジ"],
+    30: ["💑","夫婦クイズ"], 34: ["🌹","デート計画"], 38: ["✊","家族じゃんけん"],
+    40: ["🧺","家事分担"], 44: ["✏️","宿題お手伝い"], 48: ["🧳","家族旅行"],
+    52: ["💑","夫婦クイズ"], 56: ["🌹","夫婦デート計画"], 60: ["⚡","趣味クイズ大会"],
+    64: ["🧺","大掃除チャレンジ"], 68: ["✏️","孫の宿題お手伝い"], 72: ["🧳","温泉旅行計画"],
+    76: ["💑","長年連れ添った夫婦クイズ"], 80: ["✊","ゲートボール対決"],
+    83: ["🌹","思い出デート"], 87: ["🧺","身の回り整理"]
+  };
+  Object.keys(challengeNames).forEach(function (k) {
+    var c = cells[Number(k)];
+    if (c && c.type === "challenge") { c.icon = challengeNames[k][0]; c.label = challengeNames[k][1]; }
+  });
   return cells;
 }
 function buildChildBoard() {
   var defs = [
+    // 赤ちゃん（0〜3歳）21マス
     ["start", "👶", "0歳・誕生", "赤ちゃんとして人生スタート！"],
-    ["childEvent", "😊", "初笑い", "初めて笑った！魅力の芽が伸びた。", { charm: 1, piggy: 1 }],
-    ["challenge", "🙈", "いないいないばあ", "タイミングよく笑わせよう。", "baby"],
-    ["childEvent", "🐛", "ハイハイ", "ハイハイができるようになった。体力の芽が伸びた。", { body: 1 }],
-    ["challenge", "🧱", "積み木積み", "積み木を高く積もう。", "baby"],
-    ["childEvent", "🗣️", "初めての言葉", "初めて言葉を話した。学力の芽が伸びた。", { study: 1 }],
-    ["childEvent", "🎒", "入園", "幼稚園に入園して友達ができた。", { friend: true }],
-    ["challenge", "🏃", "かけっこ", "運動会のかけっこで勝とう。", "sports"],
-    ["childEvent", "🎨", "お絵描き", "お絵描きが褒められた。魅力が伸びた。", { charm: 1 }],
-    ["fate", "👘", "七五三・運命カード", "人生の節目に運命カードを引く。"],
-    ["childEvent", "🏫", "小学校入学", "小学校に入学して友達が増えた。", { friend: true }],
+    ["childEvent", "😊", "初笑い", "初めて笑った！魅力の芽が伸びた。", { charm: 1, piggy: 1, happiness: 1, tone: "good" }],
+    ["challenge", "🙈", "いないいないばあ", "タイミングよく笑わせよう。", "peekaboo"],
+    ["childEvent", "🥣", "離乳食を完食", "離乳食を全部食べた！体力と健康の芽が伸びた。", { body: 1, happiness: 1, flag: "health", tone: "good" }],
+    ["childEvent", "💦", "離乳食をひっくり返した", "離乳食をひっくり返して大惨事！おやつも減ってしまった。", { snack: -1, happiness: -1, memory: "離乳食ひっくり返し事件", tone: "bad" }],
+    ["challenge", "📺", "ベビーCMオーディション", "笑顔のタイミングで審査員を魅了しよう。成功でテレビデビュー！", "babyCM"],
+    ["childEvent", "🌟", "ベビーCM当選！テレビデビュー", "ベビーCMに当選してテレビデビュー！出演料は貯金箱へ。", { charm: 2, piggy: 8, happiness: 2, flag: "entertainment", memory: "ベビーCMでテレビデビュー", tone: "good" }],
+    ["childEvent", "📸", "赤ちゃん写真コンテスト入賞", "赤ちゃん写真コンテストで入賞した！", { charm: 1, piggy: 3, happiness: 1, memory: "写真コンテスト入賞", tone: "good" }],
+    ["childChoice", "🧸", "おもちゃ選び", "絵本・ボール・楽器のおもちゃ、どれで遊ぶ？", "babyToy"],
+    ["challenge", "🐛", "ハイハイレース", "リズムよくタップしてハイハイで進もう。順位でごほうびが変わる！", "crawlRace"],
+    ["childEvent", "🏆", "ハイハイレースで1位", "ハイハイレースの表彰式でトロフィーをもらった！", { body: 2, piggy: 3, happiness: 2, trophy: 1, flag: "sports", memory: "ハイハイレース優勝", tone: "good" }],
+    ["childEvent", "💥", "ハイハイで家具にごつん", "ハイハイで家具にごつん！しばらく機嫌が悪い。", { happiness: -1, moodTurns: 2, memory: "家具にごつん事件", tone: "bad" }],
+    ["childEvent", "🗣️", "初めての言葉「ありがとう」", "初めての言葉は「ありがとう」。魅力が伸びて優しい性格に近づいた。", { charm: 1, study: 1, happiness: 1, lean: "kind", memory: "初めての言葉はありがとう", tone: "good" }],
+    ["childChoice", "🧸", "おもちゃが壊れた", "お気に入りのおもちゃが壊れてしまった…どうする？", "brokenToy"],
+    ["childEvent", "🌙", "夜泣きで寝不足", "夜泣きで家族みんな寝不足。次のチャレンジが少し難しくなる。", { happiness: -1, challengePenalty: 1, moodTurns: 2, tone: "bad" }],
+    ["childEvent", "👫", "お友達ができた", "近所の子とお友達になった。大人になっても助けてくれるかも。", { friend: true, happiness: 1, tone: "good" }],
+    ["childEvent", "💉", "予防接種で泣かなかった", "予防接種で泣かなかった！強い子だね。運も伸びた。", { luck: 1, body: 1, happiness: 1, flag: "health", memory: "予防接種で泣かなかった", tone: "good" }],
+    ["childEvent", "🧧", "祖父母からお年玉", "おじいちゃん・おばあちゃんからお年玉をもらって貯金箱へ。", { piggy: 5, happiness: 1, tone: "good" }],
+    ["childEvent", "🧺", "お気に入りの毛布が洗濯中", "お気に入りの毛布が洗濯中で落ち着かない。しばらく幸福度が上がりにくい。", { happiness: -1, happyDampTurns: 2, moodTurns: 2, tone: "bad" }],
+    ["challenge", "🧱", "積み木が崩れた", "積み木が崩れてしまった！積み直すチャレンジに成功すると学力が伸びる。", "blocks"],
+    ["childEvent", "🙈", "人見知り爆発", "人見知りが爆発して泣いてしまった。でもマイペースな性格に近づいた。", { happiness: -1, lean: "mypace", memory: "人見知り爆発", tone: "bad" }],
+    // 幼稚園・保育園（4〜6歳）10マス
+    ["childEvent", "🎒", "入園", "幼稚園に入園して友達ができた。", { friend: true, happiness: 1, tone: "good" }],
+    ["childEvent", "🎭", "お遊戯会で主役", "お遊戯会で主役を演じて大拍手！", { charm: 2, happiness: 2, flag: "entertainment", memory: "お遊戯会の主役", tone: "good" }],
+    ["childEvent", "💨", "かけっこで転ぶ", "かけっこで転んでしまった。でも最後まで走り切った！", { happiness: -1, body: 1, memory: "かけっこで転んだ日", tone: "bad" }],
+    ["childEvent", "🟤", "泥だんご作り", "ピカピカの泥だんごを作って先生に見せた。", { study: 1, happiness: 1, tone: "good" }],
+    ["childEvent", "🤝", "けんかして仲直り", "お友達とけんかしたけど、ごめんねと言って仲直りした。", { friend: true, happiness: 1, lean: "kind", memory: "けんかと仲直り", tone: "good" }],
+    ["childEvent", "🌟", "先生に褒められる", "先生に「よくできました」と褒められた！", { study: 1, charm: 1, happiness: 1, tone: "good" }],
+    ["childEvent", "🍽️", "給食を全部食べた", "給食を全部食べた！おやつポイントももらえた。", { body: 1, snack: 2, happiness: 1, flag: "health", tone: "good" }],
+    ["challenge", "🏊", "プールで顔つけ", "プールで顔つけに挑戦！タイミングよく成功しよう。", "pool"],
+    ["childEvent", "👫", "お友達が増えた", "新しいお友達が増えて毎日が楽しい。", { friend: true, charm: 1, happiness: 1, tone: "good" }],
+    ["fate", "👘", "七五三で写真・運命カード", "七五三の写真を撮って、人生の節目に運命カードを引く。"],
+    // 小学校（7〜12歳）11マス
+    ["childEvent", "🏫", "小学校入学", "小学校に入学して友達が増えた。", { friend: true, happiness: 1, tone: "good" }],
+    ["childEvent", "🔬", "自由研究が入賞", "自由研究が入賞して表彰された！", { study: 2, happiness: 2, trophy: 1, memory: "自由研究入賞", tone: "good" }],
     ["challenge", "✏️", "授業クイズ", "授業のクイズに答えよう。", "schoolQuiz"],
-    ["childChoice", "🧸", "おもちゃか貯金か", "お小遣いの使い道を選ぼう。", "toyChoice"],
-    ["challenge", "🏅", "運動会", "運動会で活躍しよう。", "sports"],
     ["childChoice", "🎹", "習い事選び", "習い事を選んで才能を伸ばそう。", "lessons"],
-    ["childEvent", "🧧", "お年玉", "お年玉をもらって貯金箱に入れた。", { piggy: 5 }],
-    ["challenge", "🔬", "自由研究・宿題", "夏休みの宿題を終わらせよう。", "study"],
-    ["childEvent", "🌻", "夏休み", "楽しい夏休み。運が伸びた。", { luck: 1, happiness: 1 }],
-    ["childEvent", "🎓", "中学校入学", "中学校に入学して友達が増えた。", { friend: true }],
+    ["challenge", "🏃", "運動会リレー選手", "運動会のリレー選手に選ばれた！タイミングよく走ろう。", "sports"],
+    ["childEvent", "😭", "宿題を最終日に泣きながら", "夏休みの宿題を最終日に泣きながらやった…次は計画的に！", { happiness: -2, study: 1, challengePenalty: 1, memory: "宿題最終日事件", tone: "bad" }],
+    ["challenge", "🍮", "給食プリンじゃんけん", "給食のプリンをかけてじゃんけん！タイミングよく勝とう。", "pudding"],
+    ["childEvent", "🚪", "忘れ物で廊下に立つ", "忘れ物をして廊下に立たされてしまった。", { happiness: -1, study: 1, tone: "bad" }],
+    ["challenge", "🎵", "習い事の発表会", "習い事の発表会で演奏・演技を披露しよう。", "recital"],
+    ["childChoice", "🧳", "修学旅行のお土産選び", "修学旅行のお土産をどうする？", "souvenir"],
+    ["challenge", "🏐", "ドッジボールで最後まで残る", "ドッジボールで最後まで残れるか挑戦！", "sports"],
+    // 中学校・高校（13〜18歳）12マス
+    ["childEvent", "🎓", "中学校入学", "中学校に入学して友達が増えた。", { friend: true, happiness: 1, tone: "good" }],
     ["challenge", "📝", "定期テスト", "定期テストで良い点を取ろう。", "schoolQuiz"],
     ["childChoice", "⚽", "部活選び", "部活を選んで才能を伸ばそう。", "club"],
-    ["childEvent", "🎪", "文化祭", "文化祭で活躍した。魅力が伸びた。", { charm: 1, happiness: 1 }],
-    ["challenge", "🏆", "部活大会", "部活の大会で勝とう。", "sports"],
-    ["childChoice", "🍔", "アルバイト", "バイトで稼ぐか、勉強するか選ぼう。", "parttime"],
-    ["firstLove", "💘", "初恋", "初恋の人と出会った。"],
+    ["challenge", "🏆", "部活レギュラー争い", "部活のレギュラーをかけて挑戦！補欠でも努力は実る。", "sports"],
+    ["childEvent", "🎪", "文化祭で大成功", "文化祭の出し物が大成功して大盛り上がり！", { charm: 2, happiness: 2, memory: "文化祭大成功", tone: "good" }],
+    ["childEvent", "📉", "定期テストの結果", "定期テストの結果が返ってきた。学力次第で満点か赤点か…", { testResult: true, tone: "neutral" }],
+    ["firstLove", "💘", "初恋の人と帰り道", "初恋の人と帰り道が一緒になった。"],
+    ["childChoice", "🍔", "バイトで初給料", "高校時代の過ごし方は？バイトで初給料か、勉強か。", "parttime"],
+    ["childEvent", "⏰", "寝坊で遅刻", "寝坊して遅刻してしまった…目覚ましを増やそう。", { happiness: -1, challengePenalty: 1, tone: "bad" }],
+    ["childEvent", "🍰", "受験勉強の息抜き", "受験勉強の合間に息抜きしてリフレッシュした。", { study: 1, happiness: 1, tone: "good" }],
     ["fate", "🃏", "運命カード", "人生の節目に運命カードを引く。"],
-    ["childEvent", "📚", "進路を考える", "将来を考えて勉強した。学力が伸びた。", { study: 1 }],
-    ["challenge", "🎯", "受験勉強", "受験勉強をがんばろう。", "study"],
-    ["childEvent", "🧳", "卒業旅行", "友達と卒業旅行へ行った。", { piggy: -2, happiness: 2, memory: "友達との卒業旅行" }],
-    ["childEvent", "🌱", "大人への一歩", "もうすぐ大人。貯金箱が元手になる。", { happiness: 1 }]
+    ["childEvent", "🎓", "卒業式で泣く", "卒業式で友達との別れに泣いた。かけがえのない思い出。", { happiness: 2, charm: 1, memory: "卒業式で泣いた日", tone: "good" }]
   ];
   return defs.map(function (d, i) {
     return { i: i, type: d[0], icon: d[1], label: d[2], text: d[3], amt: 0,
@@ -647,11 +803,11 @@ function buildBoard() {
   adult[0].icon = "🌅";
   adult[0].text = "19歳、大人の人生が始まる。貯金箱が元手になった！";
   // 友達の助け・初恋の人との再会・老後の楽しみ
-  adult[49] = { i: 79, type: "friendHelp", icon: "🤝", label: "友達の助け", amt: 0, kind: null, text: "子どもの頃の友達が助けてくれるかも。", stop: false };
-  adult[51] = { i: 81, type: "reunion", icon: "💞", label: "初恋の人と再会", amt: 0, kind: null, text: "初恋の人と再会した。", stop: false };
-  adult[79] = { i: 109, type: "oldEvent", icon: "🎣", label: "老後の趣味", amt: -20, kind: null, text: "趣味に打ち込んで充実した日々。", stop: false };
-  adult[82] = { i: 112, type: "oldEvent", icon: "🧳", label: "夫婦旅行", amt: -50, kind: null, text: "夫婦でゆったり旅行した。", stop: false };
-  adult[87] = { i: 117, type: "oldEvent", icon: "🧸", label: "孫と遊ぶ", amt: -10, kind: null, text: "孫たちと遊んで元気をもらった。", stop: false };
+  adult[49] = { i: 103, type: "friendHelp", icon: "🤝", label: "友達の助け", amt: 0, kind: null, text: "子どもの頃の友達が助けてくれるかも。", stop: false };
+  adult[51] = { i: 105, type: "reunion", icon: "💞", label: "初恋の人と再会", amt: 0, kind: null, text: "初恋の人と再会した。", stop: false };
+  adult[79] = { i: 133, type: "oldEvent", icon: "🎣", label: "趣味の集まり", amt: -20, kind: null, text: "趣味に打ち込んで充実した日々。", stop: false };
+  adult[82] = { i: 136, type: "oldEvent", icon: "🧳", label: "夫婦で思い出旅行", amt: -50, kind: null, text: "夫婦でゆったり思い出旅行をした。", stop: false };
+  adult[87] = { i: 141, type: "oldEvent", icon: "🧸", label: "ひ孫と遊ぶ", amt: -10, kind: null, text: "ひ孫たちと遊んで元気をもらった。", stop: false };
   return child.concat(adult);
 }
 var BOARD = buildBoard();
@@ -715,6 +871,59 @@ function consumeItem(p, id) {
   return true;
 }
 function addMemory(p, n, label) { if (p.collect) p.collect.album += n; if (label && p.memories) p.memories.push(ageOf(p.pos) + "歳：" + label); }
+var FLAG_LABELS = { entertainment: "🎤 芸能のきっかけ", sports: "🏃 スポーツのきっかけ", health: "💪 健康の芽", career: "💼 仕事のきっかけ" };
+function ensureExtras(p) {
+  if (!p.flags) p.flags = {};
+  if (!p.lean) p.lean = {};
+  if (typeof p.snack !== "number") p.snack = 0;
+  if (typeof p.moodTurns !== "number") p.moodTurns = 0;
+  if (typeof p.happyDampTurns !== "number") p.happyDampTurns = 0;
+  if (typeof p.challengePenalty !== "number") p.challengePenalty = 0;
+  return p;
+}
+function addHappiness(p, n) {
+  ensureExtras(p);
+  var gain = n;
+  if (gain > 0 && p.happyDampTurns > 0) gain = Math.ceil(gain / 2);
+  p.happiness += gain;
+  return gain;
+}
+function applyLifeEffect(p, eff, opts) {
+  ensureExtras(p); opts = opts || {};
+  if (!eff) return "";
+  var notes = [];
+  var talentNames = { study: "学力", body: "体力", charm: "魅力", luck: "運" };
+  ["study", "body", "charm", "luck"].forEach(function (k) {
+    if (eff[k]) { p.talent[k] += eff[k]; notes.push(talentNames[k] + (eff[k] > 0 ? "+" : "") + eff[k] + "（" + p.talent[k] + "）"); }
+  });
+  if (eff.piggy) { p.piggy = Math.max(0, p.piggy + eff.piggy); notes.push("貯金箱" + (eff.piggy > 0 ? "+" : "") + eff.piggy + "万円（" + p.piggy + "万円）"); }
+  if (eff.snack) { p.snack = Math.max(0, p.snack + eff.snack); notes.push("おやつポイント" + (eff.snack > 0 ? "+" : "") + eff.snack + "（" + p.snack + "）"); }
+  if (eff.happiness && !(opts.skipNegative && eff.happiness < 0)) {
+    var hg = addHappiness(p, eff.happiness);
+    notes.push("幸福度" + (hg > 0 ? "+" : "") + hg + "（" + p.happiness + "）" + (eff.happiness > 0 && hg < eff.happiness ? "※機嫌の影響で半分" : ""));
+  }
+  if (eff.memory) { addMemory(p, 1, eff.memory); notes.push("思い出アルバム+1（" + p.collect.album + "つ）"); }
+  if (eff.friend) { var fn = pick(FRIEND_NAMES); p.friends.push(fn); notes.push("友達の" + fn + "ができた"); }
+  if (eff.flag && !p.flags[eff.flag]) { p.flags[eff.flag] = true; notes.push("人生のきっかけ「" + (FLAG_LABELS[eff.flag] || eff.flag) + "」を手に入れた"); }
+  if (eff.lean) { p.lean[eff.lean] = (p.lean[eff.lean] || 0) + 1; notes.push(eff.lean === "kind" ? "優しい性格に近づいた" : "マイペースな性格に近づいた"); }
+  if (eff.trophy) { p.collect.trophy += eff.trophy; notes.push("トロフィー+" + eff.trophy + "（計" + p.collect.trophy + "個）"); }
+  if (eff.salary && p.job) { p.salary += eff.salary; notes.push("給料+" + eff.salary + "万円（" + fmt(p.salary) + "）"); }
+  if (!opts.skipNegative) {
+    if (eff.moodTurns) { p.moodTurns = Math.max(p.moodTurns, eff.moodTurns); notes.push("しばらく機嫌が悪い（あと" + p.moodTurns + "ターン）"); }
+    if (eff.happyDampTurns) { p.happyDampTurns = Math.max(p.happyDampTurns, eff.happyDampTurns); notes.push("しばらく幸福度が上がりにくい（あと" + p.happyDampTurns + "ターン）"); }
+    if (eff.challengePenalty) { p.challengePenalty += eff.challengePenalty; notes.push("次のチャレンジが少し難しくなる"); }
+  }
+  if (eff.testResult) {
+    if (p.talent.study >= 7 || Math.random() < 0.35) {
+      p.talent.study++; addHappiness(p, 2); addMemory(p, 1, "定期テストで満点");
+      notes.push("結果は満点！学力+1、幸福度+2、思い出アルバム+1");
+    } else {
+      addHappiness(p, -2); p.talent.study++;
+      notes.push("結果は赤点…幸福度-2。でも復習して学力+1");
+    }
+  }
+  return notes.join("／");
+}
 function gainItem(p, id, source) {
   var item = ITEM_BY_ID[id];
   if (!item) return "";
@@ -808,6 +1017,7 @@ function newGame(configs, inherit) {
         extraTurns: 0, diceBonus: 0, houseStage: 0,
         talent: { study: 2, body: 2, charm: 2, luck: 2 }, personality: null, fate: null,
         piggy: 0, adultStarted: false, friends: [], firstLove: null, memories: [], title: null, path: null, dreamJob: false, nextRoll: null, salaryDouble: false, skipNext: false, turnCount: 0,
+        flags: {}, lean: {}, snack: 0, moodTurns: 0, happyDampTurns: 0, challengePenalty: 0,
         finished: false, rank: 0, total: null, breakdown: null
       };
     }),
@@ -848,15 +1058,19 @@ function applyMoney(p, amt, reason) {
   }
 }
 function assignJob(p) {
+  ensureExtras(p);
   var talentSum = p.talent.study + p.talent.body + p.talent.charm + p.talent.luck;
-  var pool = p.path === "uni" ? JOBS_UNI : p.path === "senmon" ? JOBS_SENMON : JOBS_NORMAL;
+  var pool = p.path === "uni" ? JOBS_UNI.slice() : p.path === "senmon" ? JOBS_SENMON.slice() : JOBS_NORMAL.slice();
   if (talentSum >= 20 || Math.max(p.talent.study, p.talent.body, p.talent.charm) >= 8) {
     pool = pool.concat(JOBS_DREAM);
   }
+  if (p.flags.entertainment) pool.push(JOBS_DREAM[1], JOBS_DREAM[1]);
+  if (p.flags.sports) pool.push(JOBS_DREAM[0], JOBS_DREAM[0]);
   var job = pick(pool);
   p.dreamJob = JOBS_DREAM.indexOf(job) !== -1;
   p.job = job.name; p.salary = job.salary + ((p.items && p.items.qualification) || 0) * 10 +
-    (p.personality === "努力家" ? 5 : 0);
+    (p.personality === "努力家" ? 5 : 0) +
+    ((job.name === "芸能人" && p.flags.entertainment) || (job.name === "スポーツ選手" && p.flags.sports) ? 10 : 0);
   if (p.dreamJob) logMsg(p.name + "：才能が認められて夢の職業ルートに入った！収入の波は大きい。");
   p.memories.push(ageOf(p.pos) + "歳：" + job.name + "に就職");
   logMsg(p.name + "：" + job.name + "に就職！給料は給料日ごとに" + fmt(p.salary) + "。");
@@ -885,7 +1099,7 @@ function stepOnce(p) {
   if (cell.type === "payday" && p.job) {
     var pay = p.salary;
     if (p.dreamJob) pay = Math.round(p.salary * (0.5 + Math.random() * 1.3));
-    if (p.fate === "大器晩成" && p.pos >= 90) pay += 20;
+    if (p.fate === "大器晩成" && p.pos >= 114) pay += 20;
     if (p.salaryDouble) {
       p.salaryDouble = false;
       applyMoney(p, pay * 2, "給料日！給料2倍券で" + p.job + "の給料が2倍");
@@ -902,6 +1116,10 @@ function decideTitle(p) {
   if (p.fate === "波乱万丈" || p.loans >= 5) return "波乱万丈な人生";
   if (p.children >= 2 && p.happiness >= 25) return "家族円満な人生";
   if (p.happiness >= 35) return "幸せな人生";
+  ensureExtras(p);
+  if (p.flags.entertainment && p.job === "芸能人") return "テレビで見た人生";
+  if (p.flags.sports && p.job === "スポーツ選手") return "スタジアムを沸かせた人生";
+  if ((p.lean.kind || 0) >= 2 && p.happiness >= 25) return "優しさにあふれた人生";
   if (talentSum >= 30) return "才能開花の人生";
   if (p.salary >= 100) return "仕事一筋の人生";
   return "長生き名人の人生";
@@ -938,6 +1156,11 @@ function makeChoice(title, text, options, cpuIndex) {
   return { title: title, text: text, options: options, cpuIndex: cpuIndex };
 }
 function decidePersonality(p) {
+  ensureExtras(p);
+  if ((p.lean.kind || 0) >= 2) { p.personality = "優しい"; return p.personality; }
+  if ((p.lean.mypace || 0) >= 2 && Math.max(p.talent.study, p.talent.body, p.talent.charm) < 8) {
+    p.personality = "マイペース"; return p.personality;
+  }
   var t = p.talent;
   var max = Math.max(t.study, t.body, t.charm, t.luck);
   if (t.study === max) p.personality = t.study >= 8 ? "天才肌" : "努力家";
@@ -1086,6 +1309,46 @@ function drawFate(p) {
   return msg;
 }
 function childChoice(p, kind) {
+  ensureExtras(p);
+  if (kind === "babyToy") {
+    return makeChoice("🧸 おもちゃ選び", p.name + "（" + ageOf(p.pos) + "歳）、どのおもちゃで遊ぶ？選んだおもちゃで才能の芽が伸びるよ。", [
+      { label: "📖 絵本", desc: "学力+2", apply: function () { p.talent.study += 2; return p.name + "は絵本に夢中！学力が伸びた（" + p.talent.study + "）。"; } },
+      { label: "⚽ ボール", desc: "体力+2・スポーツのきっかけ", apply: function () { p.talent.body += 2; p.flags.sports = true; return p.name + "はボール遊びが大好き！体力が伸びて、スポーツのきっかけを手に入れた。"; } },
+      { label: "🎵 楽器のおもちゃ", desc: "魅力+2・芸能のきっかけ", apply: function () { p.talent.charm += 2; p.flags.entertainment = true; return p.name + "は楽器のおもちゃでごきげん！魅力が伸びて、芸能のきっかけを手に入れた。"; } }
+    ], randInt(0, 2));
+  }
+  if (kind === "brokenToy") {
+    return makeChoice("🧸 おもちゃが壊れた", p.name + "（" + ageOf(p.pos) + "歳）のお気に入りのおもちゃが壊れてしまった…どうする？", [
+      { label: "🔧 直してみる", desc: "器用さ（学力）+1・幸福度+1・思い出", apply: function () {
+          p.talent.study++; addHappiness(p, 1); addMemory(p, 1, "壊れたおもちゃを直した");
+          return p.name + "はおもちゃを直せた！学力+1、幸福度+1、思い出アルバム+1。";
+        } },
+      { label: "🛍️ 新しいおもちゃを買ってもらう", desc: "貯金箱-2万円・幸福度+2", apply: function () {
+          p.piggy = Math.max(0, p.piggy - 2); addHappiness(p, 2);
+          return p.name + "は新しいおもちゃを買ってもらって大喜び！貯金箱-2万円、幸福度+2。";
+        } },
+      { label: "😢 泣いて諦める", desc: "幸福度-2・でも笑い話の思い出になる", apply: function () {
+          addHappiness(p, -2); addMemory(p, 1, "おもちゃが壊れて大泣き");
+          return p.name + "は大泣きしたけど、後から笑い話になる思い出になった。幸福度-2、思い出アルバム+1。";
+        } }
+    ], randInt(0, 2));
+  }
+  if (kind === "souvenir") {
+    return makeChoice("🧳 修学旅行のお土産選び", p.name + "（" + ageOf(p.pos) + "歳）、修学旅行のお土産をどうする？", [
+      { label: "👨‍👩‍👧 家族へのお土産", desc: "貯金箱-2万円・幸福度+2・思い出", apply: function () {
+          p.piggy = Math.max(0, p.piggy - 2); addHappiness(p, 2); addMemory(p, 1, "修学旅行のお土産");
+          return p.name + "は家族へのお土産を選んだ。みんな喜んで幸福度+2、思い出アルバム+1。";
+        } },
+      { label: "🎁 自分へのお土産", desc: "幸福度+1・運+1", apply: function () {
+          addHappiness(p, 1); p.talent.luck++;
+          return p.name + "は自分へのお土産で大満足！幸福度+1、運+1。";
+        } },
+      { label: "🐷 貯金する", desc: "貯金箱+3万円", apply: function () {
+          p.piggy += 3;
+          return p.name + "はお小遣いを貯金箱に貯めた（" + p.piggy + "万円）。";
+        } }
+    ], randInt(0, 2));
+  }
   if (kind === "toyChoice") {
     return makeChoice("🧸 おもちゃか貯金か", p.name + "（" + ageOf(p.pos) + "歳）、お小遣いをどうする？（貯金箱 " + p.piggy + "万円）", [
       { label: "おもちゃを買う", desc: "貯金箱-3万円、幸福度+2。", apply: function () {
@@ -1111,6 +1374,8 @@ function childChoice(p, kind) {
           p.piggy = Math.max(0, p.piggy - 2);
           p.talent[l.key] += l.label === "絵画教室" ? 1 : 2;
           if (l.label === "絵画教室") p.talent.study += 1;
+          if (l.label === "サッカー" && p.flags.sports) p.talent.body++;
+          if ((l.label === "ピアノ" || l.label === "絵画教室") && p.flags.entertainment) p.talent.charm++;
           p.memories.push(ageOf(p.pos) + "歳：習い事は" + l.label);
           return p.name + "は" + l.label + "を始めた！" + l.desc + "。";
         } };
@@ -1126,11 +1391,13 @@ function childChoice(p, kind) {
       clubs.map(function (c) {
         return { label: c.label, desc: c.desc, apply: function () {
           p.talent[c.key] += c.label === "帰宅部" ? 1 : 2;
+          if (c.label === "運動部" && p.flags.sports) p.talent.body++;
+          if (c.label === "文化部" && p.flags.entertainment) p.talent.charm++;
           if (c.label === "帰宅部") p.friends.push(pick(FRIEND_NAMES));
           p.memories.push(ageOf(p.pos) + "歳：部活は" + c.label);
           return p.name + "は" + c.label + "に入った！" + c.desc + "。";
         } };
-      }), randInt(0, 2));
+      }), p.flags.sports ? 0 : p.flags.entertainment ? 1 : randInt(0, 2));
   }
   // parttime
   return makeChoice("🍔 アルバイト", p.name + "（" + ageOf(p.pos) + "歳）、高校時代の過ごし方は？", [
@@ -1154,19 +1421,11 @@ function resolveLanding(p) {
       res.message = p.pos === 0 ? "👶 " + p.name + "が誕生した！0歳から人生スタート。" : "🌅 " + p.name + "は大人になった（19歳）。";
       break;
     case "childEvent": {
-      var eff = cell.effect || {};
-      if (eff.study) p.talent.study += eff.study;
-      if (eff.body) p.talent.body += eff.body;
-      if (eff.charm) p.talent.charm += eff.charm;
-      if (eff.luck) p.talent.luck += eff.luck;
-      if (eff.piggy) p.piggy = Math.max(0, p.piggy + eff.piggy);
-      if (eff.happiness) p.happiness += eff.happiness;
-      if (eff.friend) p.friends.push(pick(FRIEND_NAMES));
-      if (eff.memory) addMemory(p, 1, eff.memory);
+      var effNote = applyLifeEffect(p, cell.effect || {});
       res.message = cell.icon + " " + p.name + "（" + ageOf(p.pos) + "歳）：" + cell.text +
-        (eff.friend ? " 友達の" + p.friends[p.friends.length - 1] + "ができた。" : "");
+        (effNote ? "【" + effNote + "】" : "");
       logMsg(res.message);
-      res.sound = "child";
+      res.sound = cell.effect && cell.effect.tone === "bad" ? "pay" : "child";
       break;
     }
     case "childChoice": res.choice = childChoice(p, cell.kind); break;
@@ -1367,7 +1626,9 @@ function resolveLanding(p) {
       } else {
         var note = "";
         if (p.fate === "波乱万丈" && amt !== 0) amt = Math.round(amt * 1.5);
-        if (amt < 0 && (cell.label === "病気" || cell.label === "大きな病気") && (hasItem(p, "suppli") || p.fate === "健康長寿")) {
+        ensureExtras(p);
+        if (amt < 0 && (cell.label === "病気" || cell.label === "大きな病気" || cell.label === "健康診断で再検査") &&
+            (hasItem(p, "suppli") || p.fate === "健康長寿" || p.flags.health)) {
           amt = Math.ceil(amt / 2);
           note = " 健康サプリで医療費が半額になった。";
         }
@@ -1382,11 +1643,23 @@ function resolveLanding(p) {
           note = " お守りが悪いイベントを無効にしてくれた！";
         }
         applyMoney(p, amt, cell.label);
-        res.message = cell.icon + " " + p.name + "：" + cell.text + "（" + (amt >= 0 ? "+" : "") + fmt(amt) + "）" + note;
+        var eventText = cell.text;
+        if (!p.married && /プロポーズ|結婚式|夫婦|配偶者/.test(cell.label)) {
+          eventText = "友達や家族との集まりで楽しい時間を過ごした。";
+        } else if (!p.children && /子ども|孫|ひ孫/.test(cell.label)) {
+          eventText = "地域の子どもたちや若い世代と交流して元気をもらった。";
+        }
+        res.message = cell.icon + " " + p.name + "：" + eventText + "（" + (amt >= 0 ? "+" : "") + fmt(amt) + "）" + note;
+        var negated = amt === 0 && cell.amt < 0;
         if (amt <= -80 && hasItem(p, "timeMachine")) {
           consumeItem(p, "timeMachine");
           applyMoney(p, -amt, "タイムマシンで無かったことにした");
           res.message += " ⏰ タイムマシンで無かったことになった！";
+          negated = true;
+        }
+        if (cell.effect) {
+          var lifeNote = applyLifeEffect(p, cell.effect, { skipNegative: negated });
+          if (lifeNote) res.message += "【" + lifeNote + "】";
         }
       }
       res.sound = amt >= 0 ? "money" : "pay";
@@ -1466,6 +1739,9 @@ var CHALLENGE_TITLE = {
   spouseQuiz: "💑 夫婦クイズ", datePlan: "🌹 デート計画チャレンジ", housework: "🧺 家事分担チャレンジ",
   homework: "✏️ 宿題お手伝いチャレンジ", familyTrip: "🧳 家族旅行チャレンジ", growth: "🌱 子どもの成長イベント",
   baby: "👶 赤ちゃんチャレンジ", kinder: "🎒 幼稚園チャレンジ", schoolQuiz: "✏️ 授業クイズ",
+  peekaboo: "🙈 いないいないばあ", babyCM: "📺 ベビーCMオーディション", crawlRace: "🐛 ハイハイレース",
+  blocks: "🧱 積み木を積み直そう", pudding: "🍮 給食プリンじゃんけん", pool: "🏊 プールで顔つけ",
+  recital: "🎵 習い事の発表会",
   sports: "🏃 スポーツチャレンジ", study: "📚 勉強チャレンジ"
 };
 function isVersus(kind) { return kind === "versusQuiz" || kind === "versusJanken"; }
@@ -1501,7 +1777,20 @@ function simulateChallenge(kind, p) {
     return { success: tscore >= 1, score: tscore, cost: pick([50, 100, 180]) };
   }
   var rate = { change: 0.65, numtouch: 0.6, quiz: 0.6, rhythm: 0.6, health: 0.62, moving: 0.65, housework: 0.65, growth: 0.65,
-    baby: 0.7, kinder: 0.65, schoolQuiz: 0.6, sports: 0.6, study: 0.6 }[kind] || 0.6;
+    baby: 0.7, kinder: 0.65, schoolQuiz: 0.6, sports: 0.6, study: 0.6,
+    peekaboo: 0.7, babyCM: 0.55, crawlRace: 0.6, blocks: 0.6, pudding: 0.5, pool: 0.6, recital: 0.6 }[kind] || 0.6;
+  if (p) {
+    ensureExtras(p);
+    if (p.challengePenalty > 0) rate -= 0.18;
+    if (kind === "sports" || kind === "crawlRace" || kind === "pool") { if (p.flags.sports) rate += 0.1; }
+    if (kind === "babyCM" || kind === "recital" || kind === "peekaboo") { if (p.flags.entertainment) rate += 0.1; }
+    if (kind === "health" && p.flags.health) rate += 0.1;
+  }
+  if (kind === "crawlRace" || kind === "recital") {
+    var hits = 0;
+    for (var hi = 0; hi < 3; hi++) if (Math.random() < rate) hits++;
+    return { success: hits >= 2, score: hits };
+  }
   if (p && p.talent) rate += (p.talent.luck - 2) * 0.01;
   if (p && (kind === "change" || kind === "numtouch" || kind === "quiz") && hasItem(p, "pc")) rate += 0.12;
   if (p && kind === "housework" && hasItem(p, "robot")) rate += 0.18;
@@ -1510,7 +1799,12 @@ function simulateChallenge(kind, p) {
 }
 /* チャレンジ結果を反映してメッセージを返す（対戦系を除く） */
 function applyChallengeResult(p, kind, result) {
+  ensureExtras(p);
   var msg = "";
+  if (p.challengePenalty > 0 && kind !== "growth") {
+    p.challengePenalty--;
+    logMsg(p.name + "：眠気・機嫌の影響でチャレンジが少し難しかった。");
+  }
   if (kind === "interview") {
     if (p.talent.study >= 7 && result.score < 3) result = { success: true, score: result.score + 1 };
     if (!p.job) assignJob(p);
@@ -1649,6 +1943,59 @@ function applyChallengeResult(p, kind, result) {
       (result.success ? "大成功で将来ボーナス+" + fmt(gain) + "、幸福度+2。" : "がんばったね。将来ボーナス+" + fmt(gain) + "。");
     logMsg(msg);
     return msg;
+  }
+  if (kind === "peekaboo") {
+    if (result.success) { p.talent.charm++; addHappiness(p, 2); msg = "🙈 " + p.name + "（" + ageOf(p.pos) + "歳）はいないいないばあで大笑い！魅力+1、幸福度+2。"; }
+    else { addHappiness(p, 1); msg = "🙈 " + p.name + "（" + ageOf(p.pos) + "歳）はいないいないばあにきょとん。でも少し笑った。幸福度+1。"; }
+    logMsg(msg); return msg;
+  }
+  if (kind === "babyCM") {
+    if (result.success) {
+      p.talent.charm += 2; p.piggy += 8; addHappiness(p, 2); p.flags.entertainment = true;
+      addMemory(p, 1, "ベビーCMでテレビデビュー");
+      msg = "📺 " + p.name + "（" + ageOf(p.pos) + "歳）はベビーCMオーディションに合格してテレビデビュー！魅力+2、貯金箱+8万円、幸福度+2、思い出アルバム+1、芸能のきっかけを手に入れた。";
+    } else {
+      p.talent.charm++; addHappiness(p, -1);
+      msg = "📺 " + p.name + "（" + ageOf(p.pos) + "歳）はベビーCMオーディションで惜しくも不合格…でもカメラ慣れして魅力+1、幸福度-1。";
+    }
+    logMsg(msg); return msg;
+  }
+  if (kind === "crawlRace") {
+    if (result.score >= 3) {
+      p.talent.body += 2; p.piggy += 3; addHappiness(p, 2); p.flags.sports = true;
+      p.collect.trophy++; addMemory(p, 1, "ハイハイレース優勝");
+      msg = "🏆 " + p.name + "（" + ageOf(p.pos) + "歳）はハイハイレースで1位！体力+2、貯金箱+3万円、幸福度+2、トロフィー+1、思い出アルバム+1、スポーツのきっかけを手に入れた。";
+    } else if (result.score === 2) {
+      p.talent.body++; p.piggy += 1; addHappiness(p, 1); p.flags.sports = true;
+      msg = "🥈 " + p.name + "（" + ageOf(p.pos) + "歳）はハイハイレースで2位！体力+1、貯金箱+1万円、幸福度+1、スポーツのきっかけを手に入れた。";
+    } else if (result.score === 1) {
+      p.talent.body++; addHappiness(p, 1);
+      msg = "🐛 " + p.name + "（" + ageOf(p.pos) + "歳）はハイハイレースを完走した！体力+1、幸福度+1。";
+    } else {
+      addHappiness(p, -1); addMemory(p, 1, "ハイハイレースで転んだ日");
+      msg = "💦 " + p.name + "（" + ageOf(p.pos) + "歳）はハイハイレースで転んでしまった…幸福度-1、でも笑い話の思い出アルバム+1。";
+    }
+    logMsg(msg); return msg;
+  }
+  if (kind === "blocks") {
+    if (result.success) { p.talent.study += 2; addHappiness(p, 1); addMemory(p, 1, "積み木を高く積めた"); msg = "🧱 " + p.name + "（" + ageOf(p.pos) + "歳）は積み木を高く積み直せた！学力+2、幸福度+1、思い出アルバム+1。"; }
+    else { addHappiness(p, -1); msg = "🧱 " + p.name + "（" + ageOf(p.pos) + "歳）の積み木はまた崩れてしまった…幸福度-1。次はがんばろう！"; }
+    logMsg(msg); return msg;
+  }
+  if (kind === "pudding") {
+    if (result.success) { p.snack += 2; addHappiness(p, 2); p.talent.luck++; msg = "🍮 " + p.name + "（" + ageOf(p.pos) + "歳）はじゃんけんに勝って給食のプリンをゲット！おやつポイント+2、幸福度+2、運+1。"; }
+    else { p.snack = Math.max(0, p.snack - 1); addHappiness(p, -1); msg = "🍮 " + p.name + "（" + ageOf(p.pos) + "歳）はじゃんけんに負けてプリンを逃した…おやつポイント-1、幸福度-1。"; }
+    logMsg(msg); return msg;
+  }
+  if (kind === "pool") {
+    if (result.success) { p.talent.body += 2; addHappiness(p, 1); p.flags.sports = true; msg = "🏊 " + p.name + "（" + ageOf(p.pos) + "歳）はプールで顔つけに成功！体力+2、幸福度+1、スポーツのきっかけを手に入れた。"; }
+    else { addHappiness(p, -1); msg = "🏊 " + p.name + "（" + ageOf(p.pos) + "歳）はプールの顔つけで水を飲んでしまった…幸福度-1。"; }
+    logMsg(msg); return msg;
+  }
+  if (kind === "recital") {
+    if (result.success) { p.talent.charm += 2; addHappiness(p, 2); addMemory(p, 1, "習い事の発表会"); msg = "🎵 " + p.name + "（" + ageOf(p.pos) + "歳）は習い事の発表会で大成功！魅力+2、幸福度+2、思い出アルバム+1。"; }
+    else { p.talent.charm++; msg = "🎵 " + p.name + "（" + ageOf(p.pos) + "歳）は発表会で少し緊張したけど、最後までがんばった。魅力+1。"; }
+    logMsg(msg); return msg;
   }
   if (kind === "baby" || kind === "kinder" || kind === "schoolQuiz" || kind === "sports" || kind === "study") {
     var talentKey = kind === "baby" ? pick(["charm", "body"]) : kind === "sports" || kind === "kinder" ? "body" : "study";
@@ -1898,10 +2245,10 @@ function cpuUseItems(p) {
   tryUse("salaryDouble", !!p.job);
   tryUse("meishi", true);
   tryUse("pointCard", p.points >= 50);
-  tryUse("reroll", p.pos < 70);
-  tryUse("perfectStop", p.pos < 80, { number: bestRollFor(p) });
-  tryUse("diceAdjust", p.pos < 80, { number: 2 });
-  tryUse("warp", p.pos < 60);
+  tryUse("reroll", p.pos < 84);
+  tryUse("perfectStop", p.pos < 96, { number: bestRollFor(p) });
+  tryUse("diceAdjust", p.pos < 96, { number: 2 });
+  tryUse("warp", p.pos < 72);
   tryUse("osusowake", others.some(function (pl) { return pl.cash > p.cash + 200; }));
   tryUse("skipCard", !!leader && leader.pos > p.pos + 10, { targetIdx: G.players.indexOf(leader) });
   tryUse("happySwap", !!happiest && happiest.happiness > p.happiness + 8);
@@ -1916,8 +2263,18 @@ function bestRollFor(p) {
 }
 /* ターン開始時の自動処理（宝くじ発表・家族写真・おもちゃ維持費） */
 function preTurnPassives(p) {
+  ensureExtras(p);
   p.turnCount++;
   var msgs = [];
+  if (p.moodTurns > 0) {
+    p.moodTurns--;
+    if (p.moodTurns === 0) msgs.push("😊 " + p.name + "の機嫌が戻った。");
+    else msgs.push("😢 " + p.name + "はまだ少し機嫌が悪い（あと" + p.moodTurns + "ターン）。");
+  }
+  if (p.happyDampTurns > 0) {
+    p.happyDampTurns--;
+    if (p.happyDampTurns === 0) msgs.push("🌈 " + p.name + "は落ち着いて、幸福度が上がりやすくなった。");
+  }
   if (hasItem(p, "lottery") && Math.random() < 0.25) {
     if (Math.random() < 0.3) {
       consumeItem(p, "lottery");
@@ -2283,7 +2640,10 @@ if (typeof document !== "undefined") {
     return txt || cell.label + "のマスです。";
   }
   function moneySnapshot(p) {
-    return { cash: p.cash, piggy: p.piggy, happiness: p.happiness, loans: p.loans };
+    ensureExtras(p);
+    return { cash: p.cash, piggy: p.piggy, happiness: p.happiness, loans: p.loans,
+      talent: { study: p.talent.study, body: p.talent.body, charm: p.talent.charm, luck: p.talent.luck },
+      album: p.collect.album, snack: p.snack, flags: Object.keys(p.flags).filter(function (k) { return p.flags[k]; }) };
   }
   function moneyDeltaText(p, before) {
     if (!before) return "";
@@ -2298,6 +2658,24 @@ if (typeof document !== "undefined") {
     }
     if (p.loans !== before.loans) parts.push("📄 借用書は" + p.loans + "枚");
     if (dHappy) parts.push("😊 幸福度 " + (dHappy > 0 ? "+" : "") + dHappy + " → " + p.happiness);
+    if (before.talent) {
+      var tn = { study: "学力", body: "体力", charm: "魅力", luck: "運" };
+      Object.keys(tn).forEach(function (k) {
+        var d = p.talent[k] - before.talent[k];
+        if (d) parts.push("🌱 " + tn[k] + " " + (d > 0 ? "+" : "") + d + " → " + p.talent[k]);
+      });
+    }
+    if (before.album !== undefined && p.collect.album !== before.album) {
+      parts.push("📔 思い出 +" + (p.collect.album - before.album) + " → " + p.collect.album + "つ");
+    }
+    if (before.snack !== undefined && p.snack !== before.snack) {
+      parts.push("🍮 おやつポイント " + (p.snack > before.snack ? "+" : "") + (p.snack - before.snack) + " → " + p.snack);
+    }
+    if (before.flags) {
+      Object.keys(p.flags).forEach(function (k) {
+        if (p.flags[k] && before.flags.indexOf(k) === -1) parts.push("✨ " + (FLAG_LABELS[k] || k));
+      });
+    }
     return parts.join(" ／ ");
   }
   /* 結果を確認して「次へ」で進む待ち。カウントダウンでも自動で進む。
@@ -2411,6 +2789,8 @@ if (typeof document !== "undefined") {
   }
 
   function cellKind(cell) {
+    if (cell.tone) return cell.tone;
+    if (cell.effect && cell.effect.tone) return cell.effect.tone;
     if (cell.stop) return "stop";
     if (cell.type === "challenge") return "challenge";
     if (cell.type === "payday") return "payday";
@@ -2580,6 +2960,18 @@ if (typeof document !== "undefined") {
         "<div>才能 学力" + p.talent.study + "・体力" + p.talent.body + "・魅力" + p.talent.charm + "・運" + p.talent.luck +
         (p.personality ? "／性格：" + p.personality : "") + (p.fate ? "／運命：" + p.fate : "") + "</div>" +
         (p.friends.length ? "<div>🤝 友達：" + p.friends.map(escapeHtml).join("・") + "</div>" : "") +
+        (function () {
+          ensureExtras(p);
+          var lines = [];
+          var fl = Object.keys(p.flags).filter(function (k) { return p.flags[k]; })
+            .map(function (k) { return FLAG_LABELS[k] || k; });
+          if (fl.length) lines.push("✨ 人生のきっかけ：" + fl.join("・"));
+          if (p.pos < ADULT_START && p.snack) lines.push("🍮 おやつポイント " + p.snack);
+          if (p.moodTurns > 0) lines.push("😢 機嫌が悪い（あと" + p.moodTurns + "ターン）");
+          if (p.happyDampTurns > 0) lines.push("🧺 幸福度が上がりにくい（あと" + p.happyDampTurns + "ターン）");
+          if (p.challengePenalty > 0) lines.push("😴 次のチャレンジが少し難しい");
+          return lines.length ? "<div>" + lines.map(escapeHtml).join("<br>") + "</div>" : "";
+        })() +
         "<div>" + status + "</div><div>" + tags + "</div>" +
         ((p.married || (p.kids && p.kids.length)) ? '<button class="family-btn" data-family="' + idx + '">👨‍👩‍👧 家族詳細</button> ' : "") +
         '<button class="family-btn" data-items="' + idx + '">🎒 アイテム</button>' +
@@ -3426,9 +3818,37 @@ if (typeof document !== "undefined") {
       var sc = pos >= 40 && pos <= 60 ? 2 : pos >= 30 && pos <= 70 ? 1 : 0;
       return { success: sc >= 2, score: sc };
     }
+    var gaugeOk = function (pos) {
+      ensureExtras(p);
+      return p.challengePenalty > 0 ? (pos >= 45 && pos <= 55) : (pos >= 40 && pos <= 60);
+    };
+    if (kind === "peekaboo" || kind === "blocks" || kind === "pudding" || kind === "pool") {
+      var gdesc = {
+        peekaboo: "いないいない…ばあ！緑のゾーンで止めて笑わせよう。",
+        blocks: "崩れた積み木を積み直そう。緑のゾーンで止めよう。",
+        pudding: "給食のプリンをかけてじゃんけん！緑のゾーンで止めると勝ち。",
+        pool: "プールで顔つけに挑戦！緑のゾーンで止めよう。"
+      }[kind];
+      var gpos2 = (await gaugeModal(title, p.name + "（" + ageOf(p.pos) + "歳）、" + gdesc, 1))[0];
+      var gok2 = gaugeOk(gpos2);
+      return { success: gok2, score: gok2 ? 1 : 0 };
+    }
+    if (kind === "babyCM") {
+      var cmpos = (await gaugeModal(title, p.name + "（" + ageOf(p.pos) + "歳）、カメラに向かって笑顔！緑のゾーンで止めよう。", 1))[0];
+      var cmsc = gaugeOk(cmpos) ? 2 : (cmpos >= 30 && cmpos <= 70 ? 1 : 0);
+      return { success: cmsc >= 2, score: cmsc };
+    }
+    if (kind === "crawlRace" || kind === "recital") {
+      var rdesc = kind === "crawlRace"
+        ? "ハイハイレース！リズムよく3回とも緑のゾーンで止めると1位だよ。"
+        : "習い事の発表会！3回中2回、緑のゾーンで止めよう。";
+      var rpositions = await gaugeModal(title, p.name + "（" + ageOf(p.pos) + "歳）、" + rdesc, 3);
+      var rhits = rpositions.filter(function (x) { return gaugeOk(x); }).length;
+      return { success: rhits >= 2, score: rhits };
+    }
     if (kind === "baby" || kind === "kinder" || kind === "sports") {
       var bpos = (await gaugeModal(title, p.name + "（" + ageOf(p.pos) + "歳）、緑のゾーンで止めよう！", 1))[0];
-      var bok = bpos >= 40 && bpos <= 60;
+      var bok = gaugeOk(bpos);
       return { success: bok, score: bok ? 1 : 0 };
     }
     if (kind === "schoolQuiz" || kind === "study") {
@@ -4065,7 +4485,7 @@ if (typeof document !== "undefined") {
     { title: "📖 ルール（1/9）目的と進み方", body:
       "・1〜4人で遊びます。人間／CPUを選べます。\n" +
       "・自分の番にルーレット（1〜10）を回し、出た数だけコマを進めます。\n" +
-      "・盤面は全120マス。赤ちゃん→幼稚園→小学校→中学校・高校→大学／専門→社会人→結婚・家庭→中年→老後→100歳ゴールと一生が進みます。\n" +
+      "・盤面は全144マス。赤ちゃん→幼稚園→小学校→中学校・高校→大学／専門→社会人→結婚・家庭→中年→老後→100歳ゴールと一生が進みます。\n" +
       "・全員が100歳ゴールしたら精算し、総合人生ポイントが一番多い人の優勝です。\n" +
       "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。\n" +
       "・マスの見方：★金色＝良いマス、⚠️赤＝危ないマス、🎯青＝チャレンジマス、💴緑＝給料日（通過でも給料）、🛒紫＝ショップ、💗ピンク＝結婚・子ども等の人生イベント、STOP＝必ず止まるマス。盤面の上にも凡例があります。\n" +
@@ -4111,7 +4531,10 @@ if (typeof document !== "undefined") {
       "・才能は学力・体力・魅力・運の4つ。子どもの頃のチャレンジ・習い事・部活で伸び、就職面接・結婚・チャレンジ成功率に影響します。才能が高いとスポーツ選手・芸能人・起業家・発明家などの夢の職業に就けることもあります。\n" +
       "・性格（努力家・天才肌・人気者・元気者・マイペース）は才能の伸び方で決まります。運命カード（大器晩成・波乱万丈など）は人生の節目で引き、効果が続きます。\n" +
       "・子どもの頃のお金は貯金箱に貯まり、大人になるとき元手になります。友達や初恋の人は大人になってからも登場します。子ども時代は大人向けアイテムは使えません。\n" +
-      "・全員ゴール後は称号と「あなたの人生」振り返りが表示され、子どもで2周目を遊ぶ世代交代も選べます（親の資産の一部と才能の一部を引き継ぎます）。" },
+      "・全員ゴール後は称号と「あなたの人生」振り返りが表示され、子どもで2周目を遊ぶ世代交代も選べます（親の資産の一部と才能の一部を引き継ぎます）。\n" +
+      "・赤ちゃん〜幼稚園時代には、ベビーCM当選でテレビデビュー、ハイハイレース、おもちゃが壊れる、夜泣き、お遊戯会で主役、泥だんご作りなど、時期らしい出来事のマスがたくさんあります。小学校の自由研究入賞・給食プリンじゃんけん、中高の部活・文化祭・初恋、大学のサークル合宿・就活、社会人の大きな仕事・残業、結婚・家庭の子どもの運動会・夫婦げんか、中年の健康診断・趣味の大会、退職後の同窓会・温泉旅行、老後のグラウンドゴルフ・ひ孫の誕生など、どの時期にも良いマス・微笑ましい／痛いマイナスマス・チャレンジ／選択マスが混ざっています。\n" +
+      "・出来事は4つの形で人生に残ります。①才能の芽（学力・体力・魅力・運）が伸びて就職・結婚・チャレンジに効く、②貯金箱（CM出演料・お年玉）が大人になるときの元手になる、③思い出アルバムに集まって総合人生ポイント（1つ20万円）と称号に反映される、④人生のきっかけ（芸能・スポーツ・健康・仕事）が夢の職業や部活・習い事に影響します。\n" +
+      "・子ども時代の悪いマスは借金ではなく、幸福度や機嫌が少し下がる程度で、笑い話の思い出として残ることもあります。夜泣きや寝坊のあとは次のチャレンジが少し難しくなり、毛布が洗濯中の間は幸福度が上がりにくくなります（一時効果はプレイヤー情報に表示され、期限が来たら消えます）。" },
     { title: "📖 ルール（9/9）同期プレイ", body:
       "・別々のスマホで一緒に遊べます。進行役がスタート画面の「部屋を作る」を押すと6桁の部屋コードが出るので、参加者は各自のスマホでコードを入れて入室してください。\n" +
       "・プレイヤー設定（人数・人間／CPU・名前・色）は進行役が決めます。参加者は入室後に、自分が操作するプレイヤーを選びます（選ばないと観戦になります）。\n" +
