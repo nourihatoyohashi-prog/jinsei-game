@@ -96,7 +96,7 @@
   .stage-legend span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #4a3826; }
   .board-scroll { position: relative; max-height: 72vh; overflow: auto; border-radius: 12px; scroll-behavior: smooth;
     background: rgba(255,255,255,.35); box-shadow: inset 0 2px 12px rgba(122,74,18,.35); }
-  .board-scroll.follow .board { zoom: 1.55; }
+  .board-scroll.follow .board { zoom: 1.9; }
   .board-scroll.overview { max-height: 78vh; }
   .board-scroll.overview .board { zoom: .52; }
   @media (max-width: 860px) { .board-scroll { max-height: 54vh; } }
@@ -107,7 +107,7 @@
     background: linear-gradient(180deg, #bfe3ff 0%, #e8f6ff 34%, #ffe9c4 100%);
     box-shadow: inset 0 2px 14px rgba(60,90,140,.35); cursor: grab; }
   #board3d:active { cursor: grabbing; }
-  @media (max-width: 860px) { #board3d { height: 54vh; min-height: 340px; } }
+  @media (max-width: 860px) { #board3d { height: 58vh; min-height: 380px; } }
   .board3d-controls { position: absolute; right: 8px; top: 8px; z-index: 6; display: none; flex-direction: column; gap: 6px; }
   .board3d-controls button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid rgba(122,74,18,.65);
     background: rgba(255,248,227,.94); font-size: 19px; font-weight: 900; color: #7a4a12; box-shadow: 0 3px 8px rgba(60,35,10,.3); }
@@ -115,8 +115,8 @@
     font-size: 11.5px; font-weight: 800; color: #5d4120; background: rgba(255,248,227,.9);
     border: 1.5px solid rgba(122,74,18,.45); border-radius: 999px; padding: 4px 10px; }
   .cell {
-    position: relative; min-height: 74px; border-radius: 12px; padding: 3px 3px 22px; text-align: center;
-    border: 2px solid rgba(93,58,14,.5); font-size: 10.5px; line-height: 1.25; overflow: hidden;
+    position: relative; min-height: 96px; border-radius: 14px; padding: 4px 4px 28px; text-align: center;
+    border: 2.5px solid rgba(93,58,14,.5); font-size: 12.5px; line-height: 1.3; overflow: hidden;
     box-shadow: 0 3px 0 rgba(93,58,14,.45), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -8px 12px rgba(122,74,18,.14);
   }
   .cell::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(255,255,255,.35); }
@@ -126,7 +126,7 @@
   .cell.kind-payday { box-shadow: 0 3px 0 rgba(20,80,40,.5), inset 0 0 0 3px #43a047, inset 0 -10px 14px rgba(67,160,71,.3); }
   .cell.kind-life { box-shadow: 0 3px 0 rgba(120,30,80,.5), inset 0 0 0 3px #ec407a, inset 0 -10px 14px rgba(236,64,122,.3); }
   .cell.kind-shop { box-shadow: 0 3px 0 rgba(80,40,120,.5), inset 0 0 0 3px #8e24aa, inset 0 -10px 14px rgba(142,36,170,.26); }
-  .kind-badge { position: absolute; top: 2px; right: 3px; font-size: 11px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+  .kind-badge { position: absolute; top: 3px; right: 4px; font-size: 15px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
   .stage-start { position: absolute; left: 0; right: 0; bottom: 17px; font-size: 8.5px; font-weight: 900; color: #fff;
     background: rgba(93,58,14,.72); padding: 1px 2px; letter-spacing: .04em; }
   .path-arrow { position: absolute; right: 2px; bottom: 16px; font-size: 10px; color: rgba(93,58,14,.55); font-weight: 900; }
@@ -135,19 +135,19 @@
   .cell.trail::after { content: "👣"; position: absolute; left: 2px; bottom: 15px; font-size: 11px; opacity: .85; }
   .cell.target { outline: 4px solid #ff6f00; outline-offset: -2px; z-index: 3; animation: targetPulse .55s ease-in-out infinite alternate; }
   @keyframes targetPulse { from { filter: brightness(1); } to { filter: brightness(1.28); } }
-  @media (max-width: 560px) { .cell { min-height: 64px; font-size: 9.5px; padding-bottom: 18px; } }
+  @media (max-width: 560px) { .cell { min-height: 84px; font-size: 11.5px; padding-bottom: 24px; } }
   .cell .num { position: absolute; top: 2px; left: 4px; font-size: 9px; color: rgba(80,55,25,.55); font-weight: 700; }
-  .cell .icon { font-size: 19px; display: block; margin-top: 7px; }
-  @media (max-width: 560px) { .cell .icon { font-size: 16px; } }
-  .cell .lbl { font-weight: 700; display: block; }
-  .cell .amt { display: block; font-size: 9.5px; font-weight: 800; }
+  .cell .icon { font-size: 27px; display: block; margin-top: 8px; }
+  @media (max-width: 560px) { .cell .icon { font-size: 23px; } }
+  .cell .lbl { font-weight: 900; display: block; font-size: 1.08em; }
+  .cell .amt { display: block; font-size: 11.5px; font-weight: 900; }
   .cell .amt.plus { color: #1e7d32; } .cell .amt.minus { color: #c62828; }
   .cell.stop { border: 2.5px solid #d84315; box-shadow: inset 0 0 0 2px #fff3e0; }
   .cell.stop .kind-badge { top: auto; bottom: 16px; right: 2px; font-size: 8.5px; font-weight: 900; color: #fff; background: #d84315; border-radius: 4px; padding: 1px 4px; }
   .cell.current { outline: 3px solid #ffb300; outline-offset: -1px; z-index: 2; }
   .tokens { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
   .token {
-    width: 23px; height: 27px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 900;
+    width: 29px; height: 34px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 900;
     display: flex; align-items: center; justify-content: center; position: relative; flex: none; text-shadow: 0 1px 2px rgba(0,0,0,.5);
     box-shadow: 0 4px 5px rgba(0,0,0,.45), inset -3px -4px 6px rgba(0,0,0,.3), inset 3px 4px 6px rgba(255,255,255,.55);
   }
@@ -251,6 +251,49 @@
   #syncBadge { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 40;
     padding: 5px 10px; border-radius: 999px; background: rgba(94,53,177,.88); color: #fff; font-size: 11px; font-weight: 800;
     border: 1.5px solid rgba(255,255,255,.7); box-shadow: 0 2px 8px rgba(0,0,0,.25); max-width: 52vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* ---- 進行段階バー（今何が起きているか） ---- */
+  .phase-bar { position: sticky; top: 6px; z-index: 30; margin-bottom: 10px; padding: 10px 12px;
+    background: linear-gradient(165deg, #fffdf7, #fff0cf); border: 3px solid #d9a441; border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(60,35,10,.35); }
+  .phase-steps { display: flex; gap: 4px; margin-bottom: 8px; }
+  .phase-step { flex: 1; text-align: center; font-size: 11px; font-weight: 900; color: #a98a5f;
+    background: #f3e5c8; border: 1.5px solid #e0c896; border-radius: 999px; padding: 4px 2px; white-space: nowrap; }
+  .phase-step.on { background: #f2761b; border-color: #c25a10; color: #fff; box-shadow: 0 2px 8px rgba(242,118,27,.5); }
+  .phase-step.done { background: #ffe0b2; color: #8a5a1d; }
+  @media (max-width: 560px) { .phase-step { font-size: 10px; padding: 4px 0; } }
+  .phase-main { display: flex; align-items: center; gap: 10px; }
+  .phase-text { flex: 1; min-width: 0; }
+  .phase-title { font-size: clamp(18px, 4.6vw, 25px); font-weight: 900; line-height: 1.35; color: #5d3a0e; }
+  .phase-detail { font-size: 14.5px; font-weight: 700; line-height: 1.55; color: #6b5138; margin-top: 2px; white-space: pre-line; }
+  .phase-who { font-size: 12.5px; font-weight: 800; color: #7e57c2; margin-top: 3px; }
+  #phaseNextBtn { flex: none; min-width: 118px; min-height: 62px; border: none; border-radius: 16px;
+    font-size: 19px; font-weight: 900; color: #fff; letter-spacing: .04em;
+    background: linear-gradient(180deg, #66bb6a, #2e7d32); box-shadow: 0 5px 0 #1b5e20, 0 8px 16px rgba(46,125,50,.4); }
+  #phaseNextBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1b5e20; }
+  #phaseNextBtn:disabled { background: #cfc4b2; box-shadow: 0 5px 0 #a99c86; color: #fff8ea; }
+  #phaseNextBtn small { display: block; font-size: 11.5px; font-weight: 800; margin-top: 1px; }
+  @media (max-width: 560px) { #phaseNextBtn { min-width: 96px; font-size: 17px; } }
+  /* ---- 着地マスの大きなカード ---- */
+  .landed-card { position: absolute; left: 50%; top: 12px; transform: translateX(-50%) scale(.9); z-index: 21;
+    width: min(92%, 460px); text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s;
+    background: linear-gradient(165deg, #fffdf7, #fff3d6); border: 4px solid #d9a441; border-radius: 20px;
+    padding: 12px 16px 14px; box-shadow: 0 16px 36px rgba(40,20,0,.5); }
+  .landed-card.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .landed-card .lc-kind { display: inline-block; font-size: 13px; font-weight: 900; color: #fff; border-radius: 999px; padding: 3px 14px; }
+  .landed-card .lc-name { font-size: clamp(24px, 6vw, 36px); font-weight: 900; line-height: 1.3; margin-top: 4px; }
+  .landed-card .lc-desc { font-size: 15px; font-weight: 700; line-height: 1.6; color: #6b5138; margin-top: 2px; }
+  /* ---- 大きな出目表示 ---- */
+  .roll-big { position: absolute; left: 50%; top: 38%; transform: translate(-50%,-50%) scale(.6); z-index: 22;
+    pointer-events: none; opacity: 0; text-align: center; }
+  .roll-big.show { animation: rollBig 1.5s ease-out forwards; }
+  .roll-big .rb-num { font-size: clamp(84px, 22vw, 150px); font-weight: 900; line-height: 1; color: #f2761b;
+    text-shadow: 0 3px 0 #fff, 0 8px 0 #c25a10, 0 16px 34px rgba(0,0,0,.45); }
+  .roll-big .rb-sub { font-size: clamp(17px, 4.5vw, 24px); font-weight: 900; color: #5d3a0e;
+    background: rgba(255,253,247,.95); border: 3px solid #d9a441; border-radius: 999px; padding: 4px 20px; display: inline-block; }
+  @keyframes rollBig { 0%{opacity:0; transform:translate(-50%,-50%) scale(.5) rotate(-6deg)}
+    18%{opacity:1; transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}
+    32%{transform:translate(-50%,-50%) scale(1)} 78%{opacity:1}
+    100%{opacity:0; transform:translate(-50%,-62%) scale(1)} }
   .spectate-banner { display: none; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; font-weight: 800; font-size: 15px;
     background: #ede7f6; border: 2px solid #b39ddb; color: #4527a0; text-align: center; }
   .modal.spectate .opt-btn, .modal.spectate .num-btn, .modal.spectate .big-btn { opacity: .72; }
@@ -285,6 +328,17 @@
       <button class="icon-btn" id="soundBtn2">🔊 音</button>
       <button class="icon-btn" id="quitBtn">↩ 設定</button>
     </div>
+    <div class="phase-bar" id="phaseBar">
+      <div class="phase-steps" id="phaseSteps"></div>
+      <div class="phase-main">
+        <div class="phase-text">
+          <div class="phase-title" id="phaseTitle">ゲーム開始</div>
+          <div class="phase-detail" id="phaseDetail"></div>
+          <div class="phase-who" id="phaseWho"></div>
+        </div>
+        <button id="phaseNextBtn" disabled>次へ ▶</button>
+      </div>
+    </div>
     <div class="spectate-banner" id="spectateBanner"></div>
     <div class="layout">
       <div class="board-box" id="boardBox">
@@ -311,6 +365,8 @@
         <div class="dark-flash" id="darkFlash"></div>
         <div class="confetti-box" id="confettiBox"></div>
         <div class="fx-popup" id="fxPopup"></div>
+        <div class="landed-card" id="landedCard"></div>
+        <div class="roll-big" id="rollBig"></div>
       </div>
       <div class="panel">
         <div class="card roulette-card">
@@ -1992,10 +2048,185 @@ if (typeof document !== "undefined") {
   var syncAssignments = {}, syncLobbyConfigs = null, syncHostSpectator = false;
   var syncActorIdx = null, syncModalKind = null, syncNextModalKind = null, syncLocalModal = false;
   var syncGuestStarted = false, syncPanelSig = "";
+  var syncForwardedClick = false; // ゲスト操作をホストで実行中かどうか
   var fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false,
              popup: null, celebrate: null };
   var fxSeq = 0, fxLastPopupSeq = 0, fxLastCelebrateSeq = 0;
   var boardViewMode = "follow", fxSpeedMode = 0; // 0標準 1速い 2スキップ気味
+  /* ---- 進行段階（フェーズ）: 全画面で同じ段階・同じ内容を見せる ----
+     turn=○○さんの番 / spin=ルーレット中 / roll=出目 / move=移動中 /
+     landed=着地マス表示 / event=イベント・チャレンジ / result=結果確認（次へ待ち） */
+  var PHASE_STEPS = ["① 番", "② ルーレット", "③ 移動", "④ 着地", "⑤ イベント", "⑥ 結果"];
+  var PHASE_STEP_OF = { turn: 0, spin: 1, roll: 1, move: 2, landed: 3, event: 4, result: 5, goal: 5, over: 5 };
+  var phase = { id: "turn", title: "", detail: "", actor: null, roll: null, rollSeq: 0,
+                remaining: null, landed: null, landedCard: false, waiting: false, nextIn: null, seq: 0 };
+  var phaseWait = null; // { resolve, timer, deadline }
+  var phaseLastRollSeq = 0;
+  function phaseActorIdx() {
+    if (phase.actor != null) return phase.actor;
+    if (typeof syncEffectiveActor === "function") return syncEffectiveActor();
+    return G ? G.turn : null;
+  }
+  function canPressNextLocal() {
+    if (!phase.waiting) return false;
+    var actor = phaseActorIdx();
+    if (!syncRole) return true;
+    if (syncRole === "guest") return actor != null && actor >= 0 && actor === syncMyIdx();
+    // ホスト: CPUの番・自分の担当・未割り当て（切断時）は押せる。参加者の担当はその人が押す
+    if (actor == null || actor < 0) return true;
+    if (!G || !G.players[actor]) return true;
+    if (G.players[actor].type === "cpu") return true;
+    var owner = syncAssignments[actor];
+    return !owner || owner === "host";
+  }
+  function phaseWhoText() {
+    var actor = phaseActorIdx();
+    var actorPlayer = (G && actor != null && actor >= 0) ? G.players[actor] : null;
+    var who = actorPlayer ? actorPlayer.name + "さん" : "進行役";
+    if (phase.waiting) {
+      var cd = phase.nextIn != null ? "（あと約" + Math.ceil(phase.nextIn) + "秒で自動で進みます）" : "";
+      if (canPressNextLocal()) return "👉 「次へ」はあなたが押せます" + cd;
+      return "👀 観戦中：「次へ」は" + who + "が押します" + cd;
+    }
+    if (syncRole && actorPlayer) {
+      var mine = syncMyIdx();
+      if (actorPlayer.type === "cpu") return "🤖 " + actorPlayer.name + "（CPU）の番です";
+      if (actor === mine) return "🎯 あなたの番です（" + actorPlayer.name + "）";
+      return "👀 " + actorPlayer.name + "さんの番・観戦中（全員同じ画面です）";
+    }
+    return "";
+  }
+  function renderPhase() {
+    var bar = $("phaseBar"); if (!bar) return;
+    var stepIdx = PHASE_STEP_OF[phase.id];
+    if (stepIdx == null) stepIdx = 0;
+    $("phaseSteps").innerHTML = PHASE_STEPS.map(function (label, i) {
+      return '<span class="phase-step' + (i === stepIdx ? " on" : i < stepIdx ? " done" : "") + '">' + label + "</span>";
+    }).join("");
+    $("phaseTitle").textContent = phase.title || "—";
+    $("phaseDetail").textContent = phase.detail || "";
+    $("phaseDetail").style.display = phase.detail ? "" : "none";
+    var who = phaseWhoText();
+    $("phaseWho").textContent = who;
+    $("phaseWho").style.display = who ? "" : "none";
+    var btn = $("phaseNextBtn");
+    var can = canPressNextLocal();
+    btn.disabled = !can;
+    btn.innerHTML = phase.waiting
+      ? "次へ ▶" + (phase.nextIn != null ? "<small>あと約" + Math.ceil(phase.nextIn) + "秒で自動</small>" : "")
+      : "次へ ▶<small>確認待ちではありません</small>";
+    // 着地マスの大きなカード
+    var card = $("landedCard");
+    if (card) {
+      if (phase.landedCard && phase.landed != null && BOARD[phase.landed]) {
+        var cell = BOARD[phase.landed], kind = cellKind(cell);
+        card.innerHTML = '<span class="lc-kind" style="background:' + KIND_COLOR3D[kind] + '">' +
+          escapeHtml(cellKindLabel(cell)) + "</span>" +
+          '<div class="lc-name">' + cell.icon + " " + escapeHtml(cell.label) + "</div>" +
+          '<div class="lc-desc">' + escapeHtml(cellDescText(cell)) + "</div>";
+        card.classList.add("show");
+      } else {
+        card.classList.remove("show");
+      }
+    }
+    // 大きな出目（新しい出目のときだけアニメーション）
+    if (phase.rollSeq && phase.rollSeq !== phaseLastRollSeq) {
+      phaseLastRollSeq = phase.rollSeq;
+      var rb = $("rollBig");
+      if (rb && phase.roll != null) {
+        rb.innerHTML = '<div class="rb-num">' + phase.roll + '</div>' +
+          '<div class="rb-sub">🎡 ' + phase.roll + "が出た！</div>";
+        rb.classList.remove("show"); void rb.offsetWidth; rb.classList.add("show");
+      }
+    }
+  }
+  function setPhase(id, title, detail, opts) {
+    opts = opts || {};
+    phase.id = id;
+    phase.title = title || "";
+    phase.detail = detail || "";
+    if ("actor" in opts) phase.actor = opts.actor;
+    if ("roll" in opts) phase.roll = opts.roll;
+    if ("remaining" in opts) phase.remaining = opts.remaining;
+    if ("landed" in opts) phase.landed = opts.landed;
+    if ("landedCard" in opts) phase.landedCard = !!opts.landedCard;
+    phase.seq++;
+    renderPhase();
+    if (syncRole === "host") syncBroadcastSoon();
+  }
+  function cellKindLabel(cell) {
+    var kind = cellKind(cell);
+    var map = { good: "★ 良いマス", bad: "⚠️ 危ないマス", challenge: "🎯 チャレンジマス",
+      payday: "💴 給料日マス", shop: "🛒 ショップマス", life: "💗 人生イベントマス",
+      stop: "STOP 必ず止まるマス", neutral: "マス" };
+    return map[kind] || "マス";
+  }
+  function cellDescText(cell) {
+    var txt = cell.text || "";
+    if ((cell.type === "event" || cell.type === "oldEvent") && cell.amt) {
+      txt += (txt ? " " : "") + "（" + (cell.amt > 0 ? "+" : "") + cell.amt + "万円）";
+    }
+    if (cell.stop) txt += (txt ? " " : "") + "出目が余っても必ず止まります。";
+    return txt || cell.label + "のマスです。";
+  }
+  function moneySnapshot(p) {
+    return { cash: p.cash, piggy: p.piggy, happiness: p.happiness, loans: p.loans };
+  }
+  function moneyDeltaText(p, before) {
+    if (!before) return "";
+    var parts = [];
+    var dCash = p.cash - before.cash, dPiggy = p.piggy - before.piggy, dHappy = p.happiness - before.happiness;
+    if (p.pos < ADULT_START) {
+      if (dPiggy) parts.push("🐷 貯金箱 " + (dPiggy > 0 ? "+" : "") + dPiggy + "万円 → 貯金箱は" + p.piggy + "万円");
+    } else if (dCash) {
+      parts.push("💰 お金 " + (dCash > 0 ? "+" : "") + dCash + "万円 → 所持金は" + fmt(p.cash));
+    } else {
+      parts.push("💰 所持金は" + fmt(p.cash) + "（変わらず）");
+    }
+    if (p.loans !== before.loans) parts.push("📄 借用書は" + p.loans + "枚");
+    if (dHappy) parts.push("😊 幸福度 " + (dHappy > 0 ? "+" : "") + dHappy + " → " + p.happiness);
+    return parts.join(" ／ ");
+  }
+  /* 結果を確認して「次へ」で進む待ち。カウントダウンでも自動で進む。
+     standardSec は演出「標準」での秒数。速い／スキップ気味では短くなる。 */
+  function waitNext(standardSec) {
+    return new Promise(function (resolve) {
+      if (phaseWait) { clearInterval(phaseWait.timer); phaseWait.resolve(); }
+      var sec = fxSpeedMode === 1 ? Math.max(1.4, standardSec * 0.45)
+              : fxSpeedMode === 2 ? 0.8 : standardSec;
+      phase.waiting = true;
+      phase.nextIn = sec;
+      phase.seq++;
+      renderPhase();
+      if (syncRole === "host") syncBroadcastNow();
+      var deadline = Date.now() + sec * 1000;
+      var timer = setInterval(function () {
+        var left = (deadline - Date.now()) / 1000;
+        phase.nextIn = Math.max(0, left);
+        renderPhase();
+        if (left <= 0) pressPhaseNext(true);
+      }, 200);
+      phaseWait = { resolve: resolve, timer: timer, deadline: deadline };
+    });
+  }
+  function pressPhaseNext(auto) {
+    if (!phaseWait) return;
+    if (!auto && !canPressNextLocal()) return;
+    var w = phaseWait; phaseWait = null;
+    clearInterval(w.timer);
+    phase.waiting = false; phase.nextIn = null; phase.seq++;
+    renderPhase();
+    if (syncRole === "host") syncBroadcastNow();
+    w.resolve();
+  }
+  async function showResultAndWait(p, title, msg, before, standardSec) {
+    var delta = before ? moneyDeltaText(p, before) : "";
+    setBanner(msg);
+    setPhase("result", title, msg + (delta ? "\n" + delta : ""),
+      { actor: G ? G.players.indexOf(p) : null, landedCard: false });
+    render();
+    await waitNext(standardSec || 7);
+  }
   var $ = function (id) { return document.getElementById(id); };
 
   var audioCtx = null;
@@ -2324,6 +2555,7 @@ if (typeof document !== "undefined") {
         else sb.textContent = "👀 " + (actorPlayer ? actorPlayer.name : "") + "さんの番・観戦中（相手の操作とチャレンジが映ります）";
       }
     }
+    renderPhase();
     if (syncRole === "host") { syncBroadcastSoon(); syncRenderPanel(); }
     board3dOnRender();
   }
@@ -2452,7 +2684,7 @@ if (typeof document !== "undefined") {
     if (!cam3d.init) { cam3d.tx = cam3d.gx; cam3d.tz = cam3d.gz; cam3d.init = true; }
     cam3d.tx += (cam3d.gx - cam3d.tx) * 0.09;
     cam3d.tz += (cam3d.gz - cam3d.tz) * 0.09;
-    var baseScale = boardViewMode === "overview" ? Math.min(W / 19.5, H / 15.5) : Math.min(W / 9.8, H / 7.2);
+    var baseScale = boardViewMode === "overview" ? Math.min(W / 18.5, H / 14.8) : Math.min(W / 7.3, H / 5.5);
     var scale = baseScale * cam3d.zoom;
     var cy = boardViewMode === "overview" ? H * 0.52 : H * 0.56;
     var cosY = Math.cos(cam3d.yaw), sinY = Math.sin(cam3d.yaw);
@@ -2498,10 +2730,13 @@ if (typeof document !== "undefined") {
         var lift = 0;
         if (fx.target === idx) lift = 0.16 + 0.07 * Math.sin(now / 160);
         else if (G && currentPlayer() && currentPlayer().pos === idx && !G.over) lift = 0.05;
-        var hgt = (cell.stop ? 0.34 : 0.2) + lift;
+        var hgt = (cell.stop ? 0.42 : 0.27) + lift;
         var center = proj(c.x, c.z, hgt);
+        if (boardViewMode === "follow" &&
+            (center.x < -100 || center.x > W + 100 || center.y < -110 || center.y > H + 110)) return;
+        var nearLabel = !G || !currentPlayer() || Math.abs(idx - currentPlayer().pos) <= 15 || fx.target === idx;
         drawList.push({ depth: center.depth, fn: function () {
-          var half = 0.46;
+          var half = 0.495;
           var corners = [[-half, -half], [half, -half], [half, half], [-half, half]];
           var top = corners.map(function (o) { return proj(c.x + o[0], c.z + o[1], hgt); });
           var bot = corners.map(function (o) { return proj(c.x + o[0], c.z + o[1], 0); });
@@ -2525,7 +2760,7 @@ if (typeof document !== "undefined") {
           ctx.beginPath();
           top.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
           ctx.closePath(); ctx.clip();
-          ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = Math.max(3, scale * 0.09);
+          ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = Math.max(4, scale * 0.11);
           ctx.stroke();
           ctx.restore();
           if (fx.target === idx) { // 光の柱
@@ -2536,24 +2771,44 @@ if (typeof document !== "undefined") {
           }
           // アイコン・ラベル・バッジ
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          var iconSize = Math.max(11, Math.min(30, scale * 0.42));
+          var iconSize = Math.max(13, Math.min(42, scale * 0.54));
           ctx.font = iconSize + "px sans-serif";
-          ctx.fillText(cell.icon, center.x, center.y - scale * 0.16);
-          if (boardViewMode === "follow" ? scale > 31 : scale > 48) {
-            ctx.font = "800 " + Math.max(9, Math.min(14, scale * 0.18)) + "px sans-serif";
+          ctx.fillText(cell.icon, center.x, center.y - scale * 0.2);
+          if (boardViewMode === "follow" ? nearLabel : scale > 40) {
+            // 長い名前は2行にして、小さくなりすぎないようにする
+            var lblLines = cell.label.length > 5
+              ? [cell.label.slice(0, Math.ceil(cell.label.length / 2)),
+                 cell.label.slice(Math.ceil(cell.label.length / 2))]
+              : [cell.label];
+            var lblSize = Math.max(12, Math.min(18, scale * 0.27));
+            ctx.font = "900 " + lblSize + "px sans-serif";
+            var lblW = Math.max.apply(null, lblLines.map(function (ln) { return ctx.measureText(ln).width; }));
+            var maxLblW = scale * 1.08;
+            if (lblW > maxLblW) {
+              lblSize = Math.max(10.5, lblSize * maxLblW / lblW);
+              ctx.font = "900 " + lblSize + "px sans-serif";
+              lblW = Math.max.apply(null, lblLines.map(function (ln) { return ctx.measureText(ln).width; }));
+            }
+            var pillH = lblSize * lblLines.length + 8, pillY = center.y + scale * 0.16;
+            ctx.fillStyle = "rgba(255,253,247,.95)";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(center.x - lblW / 2 - 6, pillY - pillH / 2, lblW + 12, pillH, 9);
+            else ctx.rect(center.x - lblW / 2 - 6, pillY - pillH / 2, lblW + 12, pillH);
+            ctx.fill();
+            ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = 2.5; ctx.stroke();
             ctx.fillStyle = "#3d2c1e";
-            var maxLbl = scale < 46 ? 5 : 6;
-            var lbl = cell.label.length > maxLbl ? cell.label.slice(0, maxLbl) : cell.label;
-            ctx.fillText(lbl, center.x, center.y + scale * 0.1);
+            lblLines.forEach(function (ln, li) {
+              ctx.fillText(ln, center.x, pillY + (li - (lblLines.length - 1) / 2) * lblSize + 1);
+            });
             if ((cell.type === "event" || cell.type === "oldEvent") && cell.amt) {
-              ctx.font = "900 " + Math.max(8, Math.min(12, scale * 0.16)) + "px sans-serif";
+              ctx.font = "900 " + Math.max(10, Math.min(16, scale * 0.22)) + "px sans-serif";
               ctx.fillStyle = cell.amt > 0 ? "#1e7d32" : "#c62828";
-              ctx.fillText((cell.amt > 0 ? "+" : "") + cell.amt + "万", center.x, center.y + scale * 0.28);
+              ctx.fillText((cell.amt > 0 ? "+" : "") + cell.amt + "万", center.x, center.y + scale * 0.42);
             }
           }
-          if (KIND_BADGE[kind]) {
+          if (KIND_BADGE[kind] && (nearLabel || boardViewMode === "overview")) {
             var bp = proj(c.x + 0.34, c.z - 0.34, hgt);
-            ctx.font = "900 " + Math.max(9, Math.min(16, scale * 0.24)) + "px sans-serif";
+            ctx.font = "900 " + Math.max(11, Math.min(20, scale * 0.3)) + "px sans-serif";
             if (kind === "stop") {
               ctx.fillStyle = "#d84315";
               var tw = ctx.measureText("STOP").width + 8;
@@ -2568,7 +2823,7 @@ if (typeof document !== "undefined") {
             ctx.font = Math.max(10, scale * 0.26) + "px sans-serif";
             ctx.fillText("👣", center.x - scale * 0.28, center.y + scale * 0.3);
           }
-          if (idx === stageOf(idx).from && idx > 0 && scale > 40 && boardViewMode === "follow") {
+          if (idx === stageOf(idx).from && idx > 0 && scale > 40 && boardViewMode === "follow" && nearLabel) {
             ctx.font = "900 " + Math.max(9, Math.min(14, scale * 0.19)) + "px sans-serif";
             ctx.fillStyle = "rgba(93,58,14,.92)";
             var stTxt = (stageOf(idx).icon || "") + stageOf(idx).name;
@@ -2599,7 +2854,7 @@ if (typeof document !== "undefined") {
       var center = proj(dx, dz, 0);
       drawList.push({ depth: center.depth + 0.01, fn: function () {
         var base = proj(dx, dz, 0);
-        var s = scale * 0.66;
+        var s = scale * 0.56;
         ctx.fillStyle = "rgba(0,0,0,.22)";
         ctx.beginPath(); ctx.ellipse(base.x, base.y, s * 0.55, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
         if (d.kind === "tree" || d.kind === "sakura") {
@@ -2678,7 +2933,7 @@ if (typeof document !== "undefined") {
           drawPawn3d(center, scale, p.color, p.name.charAt(0), hop + idle, !G.over && G.turn === pidx);
           // 名前ラベル
           var labelY = center.y - scale * (1.32 + hop + idle) - (total > 1 ? seen * 24 : 0);
-          ctx.font = "900 " + Math.max(11, Math.min(17, scale * 0.26)) + "px sans-serif";
+          ctx.font = "900 " + Math.max(12, Math.min(20, scale * 0.3)) + "px sans-serif";
           var nw = ctx.measureText(p.name).width + 14;
           ctx.fillStyle = (!G.over && G.turn === pidx) ? "rgba(255,179,0,.96)" : "rgba(255,253,247,.94)";
           ctx.beginPath();
@@ -2796,6 +3051,8 @@ if (typeof document !== "undefined") {
   }
   function showChoice(p, choice) {
     if (G) syncActorIdx = G.players.indexOf(p);
+    setPhase("event", "🤔 " + p.name + "さんの選択：" + choice.title, choice.text,
+      { actor: G ? G.players.indexOf(p) : null, landedCard: false });
     if (syncRole === "host") syncBroadcastSoon();
     return new Promise(function (resolve) {
       var html = "<h2>" + escapeHtml(choice.title) + "</h2><p>" + escapeHtml(choice.text) + "</p>";
@@ -3134,16 +3391,28 @@ if (typeof document !== "undefined") {
   }
   function resultModal(msg) {
     if (G) {
-      var firstHuman = activeIndices().filter(function (i) { return G.players[i].type === "human"; })[0];
-      syncActorIdx = currentPlayer() && currentPlayer().type === "human" ? G.turn
-        : (firstHuman != null ? firstHuman : -1);
+      syncActorIdx = currentPlayer() && currentPlayer().type === "human" ? G.turn : -1;
     }
+    setPhase("result", "🏆 結果発表", msg, { actor: syncActorIdx, landedCard: false });
     return new Promise(function (resolve) {
-      showModal("<h2>結果発表</h2><p>" + escapeHtml(msg) + '</p><button class="opt-btn" id="okBtn">OK</button>');
-      $("okBtn").addEventListener("click", function () { hideModal(); resolve(); });
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        hideModal(); resolve();
+      }
+      showModal("<h2>🏆 結果発表</h2><p>" + escapeHtml(msg) +
+        '</p><button class="opt-btn" id="okBtn">OK（次へ）</button>');
+      $("okBtn").addEventListener("click", function () {
+        if (syncRole && phase.waiting && !canPressNextLocal() && !syncForwardedClick) return;
+        pressPhaseNext(true);
+        finish();
+      });
+      waitNext(10).then(finish);
     });
   }
   async function runVersus(kind) {
+    setPhase("event", kind === "versusQuiz" ? "⚡ 早押しクイズ大会" : "✊ じゃんけん大会",
+      "みんなで対戦！順番に答えていきます。", { actor: G ? G.turn : null, landedCard: false });
     var participants = activeIndices();
     var anyHuman = participants.some(function (idx) { return G.players[idx].type === "human"; });
     var msg;
@@ -3153,6 +3422,8 @@ if (typeof document !== "undefined") {
         var i = participants[pi];
         var pl = G.players[i];
         syncActorIdx = i;
+        setPhase("event", "⚡ 早押しクイズ大会", pl.name + "さんの番です。速く正解した人が優勝！",
+          { actor: i, landedCard: false });
         if (syncRole === "host") syncBroadcastSoon();
         if (pl.type === "human") {
           var q = pick(QUIZ_POOL);
@@ -3175,6 +3446,8 @@ if (typeof document !== "undefined") {
         for (var pj2 = 0; pj2 < participants.length; pj2++) {
           var pj = G.players[participants[pj2]];
           syncActorIdx = participants[pj2];
+          setPhase("event", "✊ じゃんけん大会", pj.name + "さんの番です。何を出す？",
+            { actor: participants[pj2], landedCard: false });
           if (syncRole === "host") syncBroadcastSoon();
           if (pj.type === "human") {
             var hand = await new Promise(function (resolve) {
@@ -3205,6 +3478,9 @@ if (typeof document !== "undefined") {
   async function runChallenge(p, kind) {
     if (isVersus(kind)) { await runVersus(kind); return; }
     var result;
+    setPhase("event", "🎯 チャレンジ：" + (CHALLENGE_TITLE[kind] || kind),
+      p.name + "さんが挑戦します。成功するとお金と幸福度が増えます。",
+      { actor: G ? G.players.indexOf(p) : null, landedCard: false });
     if (p.type === "human") {
       result = await runSoloChallenge(p, kind);
       if (kind === "childcare") {
@@ -3216,17 +3492,21 @@ if (typeof document !== "undefined") {
     } else {
       if (G) syncActorIdx = G.players.indexOf(p);
       setBanner("🤖 " + p.name + " が" + CHALLENGE_TITLE[kind] + "に挑戦中…");
+      setPhase("event", "🎯 チャレンジ：" + (CHALLENGE_TITLE[kind] || kind),
+        "🤖 " + p.name + "（CPU）が挑戦中…結果を見守ろう。",
+        { actor: G ? G.players.indexOf(p) : null, landedCard: false });
       render();
-      await delay(700);
+      await fxDelay(1400);
       result = simulateChallenge(kind, p);
     }
+    var beforeChallenge = moneySnapshot(p);
     var msg = applyChallengeResult(p, kind, result);
     var rewardMsg = challengeReward(p, kind, result);
     if (rewardMsg) msg += " 🎁 " + rewardMsg;
-    setBanner(msg);
     playSound(kind === "propose" ? "marriage" : (kind === "childcare" || kind === "growth") ? "child" : result.success ? "money" : "pay");
-    render();
-    await delay(p.type === "cpu" ? 700 : 300);
+    await showResultAndWait(p,
+      (result.success ? "🎉 チャレンジ成功！" : "💦 チャレンジ結果") + "（" + p.name + "さん）",
+      msg, beforeChallenge, 7);
   }
 
 
@@ -3293,12 +3573,16 @@ if (typeof document !== "undefined") {
       opts.number = adj + 1;
     }
     busy = true;
+    var beforeItem = moneySnapshot(p);
     var msg = useItemCore(p, id, opts);
-    setBanner(msg);
     playSound("money");
     render(); scrollToPlayer(p);
+    await showResultAndWait(p, "🎒 アイテムを使った（" + p.name + "さん）", msg, beforeItem, 6);
     if (!p.finished) await resolveMandatoryUi(p);
     busy = false;
+    setPhase("turn", "🎲 " + p.name + "さんの番",
+      "アイテムを使いました。ルーレットを回して進もう。",
+      { actor: G.players.indexOf(p), landedCard: false });
     render();
     showInventory(G.players.indexOf(p));
   }
@@ -3308,11 +3592,19 @@ if (typeof document !== "undefined") {
     while ((action = mandatoryAction(p)) && guard++ < 5 && !p.finished) {
       if (action.choice) {
         var msg;
+        var beforeChoice = moneySnapshot(p);
         if (p.type === "human") { render(); msg = await showChoice(p, action.choice); }
-        else { await delay(500); msg = action.choice.options[action.choice.cpuIndex].apply(); }
-        logMsg(msg); setBanner(msg);
+        else {
+          setPhase("event", "🤔 " + p.name + "（CPU）の選択：" + action.choice.title,
+            action.choice.text + "\n🤖 CPUが選んでいます…",
+            { actor: G ? G.players.indexOf(p) : null, landedCard: false });
+          render();
+          await fxDelay(1300);
+          msg = action.choice.options[action.choice.cpuIndex].apply();
+        }
+        logMsg(msg);
         playSound("money");
-        render();
+        await showResultAndWait(p, "✅ 決まった！（" + p.name + "さん）", msg, beforeChoice, 7);
       }
       if (action.challenge) await runChallenge(p, action.challenge.kind);
       while (p.pendingChallenge) {
@@ -3322,17 +3614,31 @@ if (typeof document !== "undefined") {
     }
   }
   async function resolveUi(p) {
+    var beforeLanding = moneySnapshot(p);
+    var landCell = BOARD[p.pos];
     var res = resolveLanding(p);
     if (res.choice) {
       var msg;
       if (p.type === "human") { render(); msg = await showChoice(p, res.choice); }
-      else { await delay(500); msg = res.choice.options[res.choice.cpuIndex].apply(); }
-      logMsg(msg); setBanner(msg);
+      else {
+        setPhase("event", "🤔 " + p.name + "（CPU）の選択：" + res.choice.title,
+          res.choice.text + "\n🤖 CPUが選んでいます…",
+          { actor: G ? G.players.indexOf(p) : null, landedCard: false });
+        render();
+        await fxDelay(1300);
+        msg = res.choice.options[res.choice.cpuIndex].apply();
+      }
+      logMsg(msg);
       playSound("money");
-      render();
+      await showResultAndWait(p, "✅ 決まった！（" + p.name + "さん）", msg, beforeLanding, 7);
     } else if (res.message) {
-      setBanner(res.message);
       playSound(res.sound);
+      var kindNow = cellKind(landCell);
+      await showResultAndWait(p,
+        (kindNow === "bad" ? "⚠️ " : kindNow === "good" || kindNow === "life" ? "🎉 " : "📌 ") +
+          landCell.icon + " " + landCell.label + "（" + p.name + "さん）",
+        res.message,
+        landCell.type === "payday" ? null : beforeLanding, 7);
     }
     if (res.challenge) await runChallenge(p, res.challenge.kind);
     while (p.pendingChallenge) {
@@ -3341,45 +3647,80 @@ if (typeof document !== "undefined") {
     }
   }
 
+  async function advanceAfterTurn() {
+    var prevIdx = G.turn;
+    endTurn();
+    busy = false;
+    fx.hint = ""; fx.hintDanger = false; fx.target = null; fx.remaining = null; fx.moving = false;
+    syncActorIdx = G.over ? -1 : G.turn;
+    if (G.over) {
+      setPhase("over", "🏆 全員ゴール！", "結果発表です。総合人生ポイントで順位が決まります。",
+        { actor: -1, landedCard: false });
+      render();
+      showResults();
+      return;
+    }
+    var next = currentPlayer();
+    setPhase("turn", "🎲 " + next.name + "さんの番" + (next.type === "cpu" ? "（CPU）" : ""),
+      ageOf(next.pos) + "歳・" + stageOf(next.pos).name + "（" + next.pos + "マス目「" + BOARD[next.pos].label + "」）" +
+      (G.turn === prevIdx ? "。もう一度自分の番です！" :
+        next.type === "cpu" ? "。CPUがルーレットを回します。" : "。ルーレットを回して進もう。"),
+      { actor: G.turn, landed: null, landedCard: false, roll: null, remaining: null });
+    render();
+    scrollToPlayer(next);
+    if (next.type === "cpu") setTimeout(takeTurn, fxSpeedMode === 2 ? 350 : 1100);
+  }
+
   async function takeTurn() {
     if (busy || !G || G.over) return;
     busy = true;
     syncActorIdx = G.turn;
     var p = currentPlayer();
+    var myIdx = G.turn;
+    setPhase("turn", "🎲 " + p.name + "さんの番" + (p.type === "cpu" ? "（CPU）" : ""),
+      ageOf(p.pos) + "歳・" + stageOf(p.pos).name + "（" + p.pos + "マス目「" + BOARD[p.pos].label + "」）",
+      { actor: myIdx, landedCard: false });
     render();
     if (p.skipNext) {
       p.skipNext = false;
       var skipMsg = "💤 " + p.name + "は1回休みカードの効果でこの番はお休み。";
-      logMsg(skipMsg); setBanner(skipMsg);
-      render();
-      await delay(1100);
-      endTurn();
-      busy = false;
-      syncActorIdx = G.over ? -1 : G.turn;
-      render();
-      if (G.over) { showResults(); return; }
-      if (currentPlayer().type === "cpu") setTimeout(takeTurn, 650);
+      logMsg(skipMsg);
+      await showResultAndWait(p, "💤 1回休み（" + p.name + "さん）", skipMsg, null, 6);
+      await advanceAfterTurn();
       return;
     }
     if (startGrowth(p)) {
+      setPhase("event", "🌱 子どもの成長イベント", p.name + "さんの子どもが成長しました。",
+        { actor: myIdx, landedCard: false });
       await runChallenge(p, "growth");
       render();
     }
+    var beforePassive = moneySnapshot(p);
     var passiveMsgs = preTurnPassives(p);
-    if (passiveMsgs.length) { setBanner(passiveMsgs.join(" ")); render(); await delay(700); }
+    if (passiveMsgs.length) {
+      await showResultAndWait(p, "📌 番のはじめの出来事（" + p.name + "さん）",
+        passiveMsgs.join("\n"), beforePassive, 7);
+    }
     if (!p.finished) { await resolveMandatoryUi(p); render(); }
     if (p.type === "cpu" && !p.finished) {
+      var beforeCpuItems = moneySnapshot(p);
+      var logBefore = G.log.length;
       cpuUseItems(p);
-      render();
+      var newLogs = G.log.slice(0, Math.max(0, G.log.length - logBefore)).reverse();
+      render(); scrollToPlayer(p);
+      if (newLogs.length) {
+        await showResultAndWait(p, "🎒 " + p.name + "（CPU）がアイテムを使った",
+          newLogs.join("\n"), beforeCpuItems, 7);
+      }
       if (!p.finished) { await resolveMandatoryUi(p); render(); }
     }
     if (p.finished) {
-      endTurn();
-      busy = false;
-      syncActorIdx = G.over ? -1 : G.turn;
+      setPhase("goal", "🎂 " + p.name + "さんが100歳ゴール！",
+        p.rank + "着でゴール。総資産 " + fmt(p.total) + "、称号「" + p.title + "」。",
+        { actor: myIdx, landed: p.pos, landedCard: true });
       render();
-      if (G.over) { showResults(); return; }
-      if (currentPlayer().type === "cpu") setTimeout(takeTurn, 650);
+      await waitNext(8);
+      await advanceAfterTurn();
       return;
     }
     var roll = p.nextRoll || Math.min(10, randInt(1, 10) + p.diceBonus);
@@ -3397,35 +3738,49 @@ if (typeof document !== "undefined") {
     document.querySelector(".wheel-pointer").classList.add("tick");
     fx.trail = []; fx.target = null; fx.remaining = null; fx.hint = ""; fx.hintDanger = false;
     setBanner(p.name + " がルーレットを回している…");
-    render();
-    await fxDelay(1650);
+    setPhase("spin", "🎡 ルーレット中…",
+      p.name + "さんがルーレットを回しています。何が出るかな？",
+      { actor: myIdx, roll: null, remaining: null, landed: null, landedCard: false });
+    render(); scrollToPlayer(p);
+    await fxDelay(1750);
     document.querySelector(".wheel-pointer").classList.remove("tick");
     $("wheelCenter").textContent = roll;
     fx.target = targetPos;
     fx.remaining = stepsToTarget;
-    var targetKind = cellKind(BOARD[targetPos]);
-    fx.hint = "🎯 あと" + stepsToTarget + "マス！止まるのは「" + BOARD[targetPos].icon + " " + BOARD[targetPos].label + "」" +
+    var targetCell = BOARD[targetPos];
+    var targetKind = cellKind(targetCell);
+    fx.hint = "🎯 あと" + stepsToTarget + "マス！止まるのは「" + targetCell.icon + " " + targetCell.label + "」" +
       (targetKind === "bad" ? "…危ない！" : targetKind === "good" ? "…いいマス！" : "");
     fx.hintDanger = targetKind === "bad";
     if (targetKind === "bad") playSound("danger");
     setBanner("🎡 " + p.name + " は " + roll + " が出た！" + stepsToTarget + "マス進む。");
     logMsg(p.name + "：ルーレット " + roll);
+    phase.rollSeq++;
+    setPhase("roll", "🎲 " + roll + "が出た！（" + p.name + "さん）",
+      stepsToTarget + "マス進んで「" + targetCell.icon + " " + targetCell.label + "」" +
+      "（" + cellKindLabel(targetCell) + "）に止まります。" +
+      (stepsToTarget < roll ? "必ず止まるマスなので、出目より手前で止まります。" : ""),
+      { actor: myIdx, roll: roll, remaining: stepsToTarget, landed: targetPos, landedCard: false });
     render(); scrollToPlayer(p);
-    await fxDelay(520);
-    for (var s = 0; s < roll; s++) {
+    await fxDelay(1600);
+    for (var s2 = 0; s2 < roll; s2++) {
       var before = p.cash;
       var stageBefore = stageOf(p.pos);
       var cell = stepOnce(p);
       fx.trail.push(p.pos);
       if (fx.trail.length > 12) fx.trail.shift();
       fx.moving = true;
-      fx.remaining = Math.max(0, stepsToTarget - s - 1);
+      fx.remaining = Math.max(0, stepsToTarget - s2 - 1);
+      var moveDetail = "今は" + p.pos + "マス目「" + cell.icon + " " + cell.label + "」。" +
+        (fx.remaining > 0 ? "目標の「" + targetCell.label + "」まであと" + fx.remaining + "マス。"
+                          : "ここに止まります！");
       fx.hint = fx.remaining > 0
-        ? "👣 あと" + fx.remaining + "マス…「" + BOARD[targetPos].label + "」へ"
+        ? "👣 あと" + fx.remaining + "マス…「" + targetCell.label + "」へ"
         : "🎯 「" + cell.icon + " " + cell.label + "」に止まった！";
       if (cell.type === "payday" && p.job && p.cash > before) {
         fxPopup("💴 給料日！+" + (p.cash - before) + "万円");
         playSound("salary");
+        moveDetail += "\n💴 給料日を通過！給料 +" + (p.cash - before) + "万円 → 所持金は" + fmt(p.cash) + "。";
       } else {
         playSound("pop");
       }
@@ -3435,54 +3790,58 @@ if (typeof document !== "undefined") {
         fxCelebrate("good");
         playSound("fanfare");
         logMsg(p.name + "は「" + stageAfter.name + "」のステージに入った。");
+        moveDetail += "\n🎉 「" + stageAfter.name + "」のステージに入りました！";
       }
+      setPhase("move",
+        fx.remaining > 0 ? "👣 移動中…あと" + fx.remaining + "マス（" + p.name + "さん）"
+                         : "👣 到着！（" + p.name + "さん）",
+        moveDetail,
+        { actor: myIdx, remaining: fx.remaining, landed: targetPos, landedCard: false });
       render(); scrollToPlayer(p);
-      await fxDelay(p.type === "cpu" ? 250 : 310);
+      await fxDelay(470);
       fx.moving = false;
       if (p.finished) break;
       if (isStopCell(p, cell)) {
-        if (s < roll - 1) setBanner("✋ 「" + cell.label + "」は必ず止まるマス！ここでストップ。");
+        if (s2 < roll - 1) setBanner("✋ 「" + cell.label + "」は必ず止まるマス！ここでストップ。");
         break;
       }
     }
     fx.moving = false;
-    // 止まったマスの演出
+    fx.remaining = 0;
+    // 止まったマスを大きく見せる
+    var landCell = BOARD[p.pos];
+    var landKind = cellKind(landCell);
+    fx.target = p.pos;
     if (!p.finished) {
-      var landKind = cellKind(BOARD[p.pos]);
-      if (landKind === "good" || landKind === "life") {
-        fxCelebrate("good"); playSound("fanfare");
-        render();
-        await fxDelay(650);
-      } else if (landKind === "bad") {
-        fxCelebrate("bad"); fxPopup("⚠️ " + BOARD[p.pos].label + "…", true); playSound("bad");
-        render();
-        await fxDelay(650);
-      } else if (landKind === "challenge") {
-        fxPopup("🎯 チャレンジ！");
-        render();
-        await fxDelay(420);
-      }
+      if (landKind === "good" || landKind === "life") { fxCelebrate("good"); playSound("fanfare"); }
+      else if (landKind === "bad") { fxCelebrate("bad"); fxPopup("⚠️ " + landCell.label + "…", true); playSound("bad"); }
+      else if (landKind === "challenge") { fxPopup("🎯 チャレンジ！"); }
+      setPhase("landed", "🎯 " + p.name + "さんは「" + landCell.icon + " " + landCell.label + "」に止まった",
+        cellKindLabel(landCell) + "です。" + cellDescText(landCell),
+        { actor: myIdx, remaining: 0, landed: p.pos, landedCard: true });
+      setBanner("🎯 " + p.name + " は「" + landCell.label + "」に止まった。");
+      render(); scrollToPlayer(p);
+      await fxDelay(1800);
     }
-    fx.target = null; fx.remaining = null;
     if (p.finished) {
       playSound("goal");
+      fxCelebrate("good");
       setBanner("🎂 " + p.name + " が " + p.rank + "着で100歳ゴール！総資産 " + fmt(p.total) + "、称号「" + p.title + "」。");
-      render();
-      await delay(1100);
+      setPhase("goal", "🎂 " + p.name + "さんが100歳ゴール！",
+        p.rank + "着でゴール。総資産 " + fmt(p.total) + "、称号「" + p.title + "」。",
+        { actor: myIdx, landed: p.pos, landedCard: true });
+      render(); scrollToPlayer(p);
+      await waitNext(8);
     } else {
+      setPhase("event", "📌 「" + landCell.icon + " " + landCell.label + "」で起きること",
+        p.name + "さんに何が起きるかな？",
+        { actor: myIdx, landed: p.pos, landedCard: false });
+      render();
       await resolveUi(p);
       render(); scrollToPlayer(p);
-      await delay(p.type === "cpu" ? 850 : 350);
     }
-    endTurn();
-    busy = false;
-    fx.hint = ""; fx.hintDanger = false;
-    syncActorIdx = G.over ? -1 : G.turn;
-    render();
-    if (G.over) { showResults(); return; }
-    var next = currentPlayer();
-    scrollToPlayer(next);
-    if (next.type === "cpu") setTimeout(takeTurn, 650);
+    fx.target = null; fx.remaining = null;
+    await advanceAfterTurn();
   }
 
   function showResults() {
@@ -3552,6 +3911,7 @@ if (typeof document !== "undefined") {
       "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。\n" +
       "・マスの見方：★金色＝良いマス、⚠️赤＝危ないマス、🎯青＝チャレンジマス、💴緑＝給料日（通過でも給料）、🛒紫＝ショップ、💗ピンク＝結婚・子ども等の人生イベント、STOP＝必ず止まるマス。盤面の上にも凡例があります。\n" +
       "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追従表示／全体マップ」と演出速度は盤面の上のボタンで切り替えられます。\n" +
+      "・進行は画面上部の段階表示（①番→②ルーレット→③移動→④着地→⑤イベント→⑥結果）で1つずつ進みます。出目は大きく表示され、止まったマスの名前と説明、起きたこととお金の増減（所持金がいくらになったかまで）が表示されます。結果は「次へ」ボタンか、カウントダウンで自動で進みます。\n" +
       "・盤面は3D表示です。指でドラッグすると回転、ピンチ（2本指）や＋／－ボタンで拡大縮小、🧭でカメラが戻ります。「🎲 3D盤面」ボタンで従来の2D盤面にも切り替えられます。結婚すると配偶者、子どもが増えると小さいコマが後ろについて一緒に移動します。" },
     { title: "📖 ルール（2/9）進路・職業・給料", body:
       "・大人になる進路選択で「大学へ進む」「専門学校へ進む」「すぐ就職」かを選びます。\n" +
@@ -3596,7 +3956,7 @@ if (typeof document !== "undefined") {
     { title: "📖 ルール（9/9）同期プレイ", body:
       "・別々のスマホで一緒に遊べます。進行役がスタート画面の「部屋を作る」を押すと6桁の部屋コードが出るので、参加者は各自のスマホでコードを入れて入室してください。\n" +
       "・プレイヤー設定（人数・人間／CPU・名前・色）は進行役が決めます。参加者は入室後に、自分が操作するプレイヤーを選びます（選ばないと観戦になります）。\n" +
-      "・全員の画面が同じになり、相手の番では盤面・ルーレット・チャレンジの様子が自分の画面に映る観戦表示になります。操作できるのは自分の番・自分の選択のときだけです。\n" +
+      "・全員の画面が同じになり、相手の番では盤面・ルーレット・チャレンジの様子が自分の画面に映る観戦表示になります。操作できるのは自分の番・自分の選択のときだけです。ルーレットの出目、コマの移動、止まったマス、イベント、結果の「次へ」待ちまで、全員が同じ段階・同じ画面で見られます。「次へ」はその番のプレイヤー（CPUの番は進行役）だけが押せます。\n" +
       "・早押しクイズ大会・じゃんけん大会は、参加者が順番に自分の端末で答えます。CPUの番は自動で進み、全画面に映ります。\n" +
       "・接続状態は画面右下のバッジで確認できます（タップで担当変更・退出）。参加者が切断してもゲームは止まらず、進行役が代わりに操作できます。再入室すると担当が戻ります。\n" +
       "・同期にはインターネット接続が必要です。つながらないときは、従来どおり1台で交代プレイやCPU対戦が遊べます。" }
@@ -3630,7 +3990,14 @@ if (typeof document !== "undefined") {
     $("gameView").style.display = "block";
     syncActorIdx = G.turn;
     fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false, popup: null, celebrate: null };
+    if (phaseWait) { clearInterval(phaseWait.timer); phaseWait = null; }
+    phase = { id: "turn", title: "", detail: "", actor: G.turn, roll: null, rollSeq: 0,
+              remaining: null, landed: null, landedCard: false, waiting: false, nextIn: null, seq: 0 };
+    phaseLastRollSeq = 0;
     setBanner("ゲームスタート！0歳の赤ちゃんから100歳を目指そう。");
+    setPhase("turn", "🎲 " + currentPlayer().name + "さんの番",
+      "0歳の赤ちゃんからスタート！" + (currentPlayer().type === "cpu" ? "CPUがルーレットを回します。" : "ルーレットを回して進もう。"),
+      { actor: G.turn, landed: null, landedCard: false });
     render();
     if (syncRole === "host") { syncPruneAssignments(); syncBroadcastNow(); }
     scrollToPlayer(currentPlayer());
@@ -3638,6 +4005,8 @@ if (typeof document !== "undefined") {
   }
   function backToSetup() {
     busy = false;
+    if (phaseWait) { clearInterval(phaseWait.timer); phaseWait.resolve(); phaseWait = null; }
+    phase.waiting = false; phase.nextIn = null; phase.landedCard = false;
     syncActorIdx = null;
     $("gameView").style.display = "none";
     $("setupView").style.display = "block";
@@ -3926,6 +4295,7 @@ if (typeof document !== "undefined") {
       wheelTransform: $("wheel").style.transform,
       wheelCenter: $("wheelCenter").textContent,
       actorIdx: syncEffectiveActor(),
+      phase: JSON.parse(JSON.stringify(phase)),
       fx: JSON.parse(JSON.stringify(fx)),
       modal: { open: modalOpen, html: modalOpen ? $("modalBox").innerHTML : "", inputs: inputs }
     };
@@ -3947,7 +4317,7 @@ if (typeof document !== "undefined") {
     syncTickTimer = setInterval(function () {
       if (syncRole !== "host") return;
       // チャレンジのタイマー・ゲージ・ルーレット等を観戦画面にも映す
-      if (busy || ($("modalBg").classList.contains("open") && syncModalKind === "game")) syncBroadcastNow();
+      if (busy || phase.waiting || ($("modalBg").classList.contains("open") && syncModalKind === "game")) syncBroadcastNow();
       if (++syncTickCount % 20 === 0) syncSendEvent({ type: "ping" });
     }, 250);
   }
@@ -4005,11 +4375,20 @@ if (typeof document !== "undefined") {
       if (actor == null || actor < 0 || syncAssignments[actor] !== conn.peer) return;
       if (m.type === "click") {
         var el = syncElementFromDescriptor(m.target);
-        if (!el || el.disabled) return;
+        if (!el) return;
+        // 「次へ」は担当プレイヤー本人だけ（ここで actor の担当確認済み）。
+        // ホスト画面ではボタンが無効化されているため、直接進める。
+        if (el.id === "phaseNextBtn") {
+          pressPhaseNext(true);
+          syncBroadcastSoon();
+          return;
+        }
+        if (el.disabled) return;
         var inModal = $("modalBox").contains(el);
         if (!inModal && el.id !== "spinBtn" && el.id !== "itemBtn") return;
         if (inModal && syncModalKind !== "game") return;
-        el.click();
+        syncForwardedClick = true;
+        try { el.click(); } finally { syncForwardedClick = false; }
         syncBroadcastSoon();
         return;
       }
@@ -4301,6 +4680,7 @@ if (typeof document !== "undefined") {
     var prevPos = G && G.players[G.turn] ? G.players[G.turn].pos : null;
     G = m.G;
     busy = !!m.busy;
+    if (m.phase) phase = m.phase;
     if (m.fx) fx = m.fx;
     syncGuestStarted = true;
     $("setupView").style.display = "none";
@@ -4424,6 +4804,21 @@ if (typeof document !== "undefined") {
       if (syncRole) { e.preventDefault(); e.stopPropagation(); syncInfoModal(); }
       return;
     }
+    if (syncRole === "host" && !syncForwardedClick && G) {
+      var hBtn = t && t.closest ? t.closest("button") : null;
+      if (hBtn && !syncLocalModal) {
+        var hInModal = $("modalBox").contains(hBtn) && syncModalKind === "game";
+        if (hInModal || hBtn.id === "spinBtn" || hBtn.id === "itemBtn" || hBtn.id === "phaseNextBtn") {
+          var hActor = syncEffectiveActor();
+          var hOwner = hActor != null && hActor >= 0 ? syncAssignments[hActor] : null;
+          if (hOwner && hOwner !== "host" && G.players[hActor] && G.players[hActor].type === "human") {
+            e.preventDefault(); e.stopPropagation();
+            setBanner("👀 " + G.players[hActor].name + "さんの操作待ちです（全員同じ画面で見ています）。");
+            return;
+          }
+        }
+      }
+    }
     if (syncRole !== "guest") return;
     var btn = t && t.closest ? t.closest("button") : null;
     if (!btn) return;
@@ -4446,7 +4841,7 @@ if (typeof document !== "undefined") {
       return;
     }
     var inModal = $("modalBox").contains(btn);
-    if (!inModal && btn.id !== "spinBtn" && btn.id !== "itemBtn") return;
+    if (!inModal && btn.id !== "spinBtn" && btn.id !== "itemBtn" && btn.id !== "phaseNextBtn") return;
     e.preventDefault(); e.stopPropagation();
     var actor = syncEffectiveActor();
     if (actor !== syncMyIdx()) {
@@ -4526,6 +4921,7 @@ if (typeof document !== "undefined") {
     if (configs.length === 0) { alert2("プレイヤーを1人以上選んでください。"); return; }
     startGame(configs);
   });
+  $("phaseNextBtn").addEventListener("click", function () { pressPhaseNext(false); });
   $("spinBtn").addEventListener("click", function () {
     if (G && currentPlayer() && currentPlayer().type === "human") takeTurn();
   });
