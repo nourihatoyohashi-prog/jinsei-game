@@ -162,21 +162,52 @@
   .mini-pin.kid-pin { background: radial-gradient(circle at 35% 30%, #fff9c4, #fdd835 65%, #f9a825); color: #6d4c00; }
 
   .panel { display: flex; flex-direction: column; gap: 12px; }
-  .roulette-card { text-align: center; }
-  .wheel-wrap { position: relative; width: 176px; height: 176px; margin: 4px auto 8px; filter: drop-shadow(0 8px 10px rgba(60,35,10,.45)); }
+  .roulette-card { --wheel-size: 176px; text-align: center; }
+  .wheel-wrap { position: relative; width: var(--wheel-size); height: var(--wheel-size); margin: 4px auto 8px; filter: drop-shadow(0 8px 10px rgba(60,35,10,.45)); }
   .wheel-pointer.tick { animation: pointerTick .16s ease-in-out infinite alternate; }
   @keyframes pointerTick { from { transform: translateX(-50%) rotate(-9deg); } to { transform: translateX(-50%) rotate(9deg); } }
-  .wheel-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 22px; color: #d84315; z-index: 3; }
+  .wheel-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: calc(var(--wheel-size) * .125); color: #d84315; z-index: 3; }
   .wheel {
-    width: 176px; height: 176px; border-radius: 50%; border: 6px solid #8a5a1d; position: relative;
+    width: 100%; height: 100%; border-radius: 50%; border: calc(var(--wheel-size) * .034) solid #8a5a1d; position: relative;
     background: conic-gradient(#ef5350 0 36deg, #fff8e1 36deg 72deg, #42a5f5 72deg 108deg, #fff8e1 108deg 144deg, #66bb6a 144deg 180deg, #fff8e1 180deg 216deg, #ffa726 216deg 252deg, #fff8e1 252deg 288deg, #ab47bc 288deg 324deg, #fff8e1 324deg 360deg);
     transition: transform 1.6s cubic-bezier(.12,.8,.16,1);
   }
-  .wheel .wnum { position: absolute; left: 50%; top: 50%; font-weight: 900; font-size: 17px; color: #3d2c1e; width: 24px; height: 24px; margin: -12px; text-align: center; line-height: 24px; }
+  .wheel .wnum { position: absolute; left: 50%; top: 50%; font-weight: 900; font-size: calc(var(--wheel-size) * .097); color: #3d2c1e;
+    width: calc(var(--wheel-size) * .136); height: calc(var(--wheel-size) * .136);
+    margin: calc(var(--wheel-size) * -.068); text-align: center; line-height: calc(var(--wheel-size) * .136); }
   .wheel-center {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 58px; height: 58px; border-radius: 50%;
-    background: #fffdf7; border: 3px solid #8a5a1d; display: flex; align-items: center; justify-content: center;
-    font-size: 27px; font-weight: 900; color: #b3541e; z-index: 2;
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: calc(var(--wheel-size) * .33); height: calc(var(--wheel-size) * .33); border-radius: 50%;
+    background: #fffdf7; border: calc(var(--wheel-size) * .017) solid #8a5a1d; display: flex; align-items: center; justify-content: center;
+    font-size: calc(var(--wheel-size) * .153); font-weight: 900; color: #b3541e; z-index: 2;
+  }
+  /* ---- 画面の自動切り替え（ルーレット画面 ⇄ マス目画面） ----
+     段階表示（phase.screen）と連動し、全員の画面が同じ画面になる。
+     ルーレット中・出目表示は大きなルーレットだけ、マス移動〜結果は盤面だけを大きく見せる。 */
+  #gameView.screen-roulette .layout { grid-template-columns: 1fr; }
+  #gameView.screen-roulette .board-box { display: none; }
+  #gameView.screen-roulette .panel { order: 0; }
+  #gameView.screen-roulette .players,
+  #gameView.screen-roulette .log-card { display: none; }
+  #gameView.screen-roulette .roulette-card {
+    --wheel-size: min(78vw, 52dvh, 460px);
+    min-height: min(72dvh, 760px); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px 16px 20px;
+  }
+  #gameView.screen-roulette .event-banner { width: min(680px, 100%); text-align: center; font-size: clamp(17px, 4.6vw, 23px); }
+  #gameView.screen-roulette #spinBtn { width: min(680px, 100%); }
+  #gameView.screen-roulette #itemBtn { display: none; }
+  #gameView.screen-board .layout { grid-template-columns: 1fr; }
+  #gameView.screen-board .board-box { order: 0; }
+  #gameView.screen-board .panel { order: 1; }
+  #gameView.screen-board .roulette-card { display: none; }
+  #gameView.screen-board .stage-legend,
+  #gameView.screen-board .kind-legend { display: none; }
+  #gameView.screen-board #board3d { height: min(74dvh, 700px); }
+  #gameView.screen-board .board-scroll { max-height: 74dvh; }
+  @media (max-width: 860px) {
+    #gameView.screen-board #board3d { height: 66dvh; min-height: 420px; }
+    #gameView.screen-board .board-scroll { max-height: 66dvh; }
   }
   .event-banner {
     min-height: 54px; background: #fff3d6; border: 2px dashed #e0b978; border-radius: 12px; padding: 9px 12px;
@@ -283,7 +314,7 @@
   .landed-card .lc-name { font-size: clamp(24px, 6vw, 36px); font-weight: 900; line-height: 1.3; margin-top: 4px; }
   .landed-card .lc-desc { font-size: 15px; font-weight: 700; line-height: 1.6; color: #6b5138; margin-top: 2px; }
   /* ---- 大きな出目表示 ---- */
-  .roll-big { position: absolute; left: 50%; top: 38%; transform: translate(-50%,-50%) scale(.6); z-index: 22;
+  .roll-big { position: fixed; left: 50%; top: 46%; transform: translate(-50%,-50%) scale(.6); z-index: 45;
     pointer-events: none; opacity: 0; text-align: center; }
   .roll-big.show { animation: rollBig 1.5s ease-out forwards; }
   .roll-big .rb-num { font-size: clamp(84px, 22vw, 150px); font-weight: 900; line-height: 1; color: #f2761b;
@@ -340,6 +371,7 @@
       </div>
     </div>
     <div class="spectate-banner" id="spectateBanner"></div>
+    <div class="roll-big" id="rollBig"></div>
     <div class="layout">
       <div class="board-box" id="boardBox">
         <div class="board-tools">
@@ -366,12 +398,11 @@
         <div class="confetti-box" id="confettiBox"></div>
         <div class="fx-popup" id="fxPopup"></div>
         <div class="landed-card" id="landedCard"></div>
-        <div class="roll-big" id="rollBig"></div>
       </div>
       <div class="panel">
-        <div class="card roulette-card">
+        <div class="card roulette-card" id="rouletteCard">
           <div class="wheel-wrap">
-            <div class="wheel-pointer">▼</div>
+            <div class="wheel-pointer" id="wheelPointer">▼</div>
             <div class="wheel" id="wheel"></div>
             <div class="wheel-center" id="wheelCenter">?</div>
           </div>
@@ -2058,10 +2089,58 @@ if (typeof document !== "undefined") {
      landed=着地マス表示 / event=イベント・チャレンジ / result=結果確認（次へ待ち） */
   var PHASE_STEPS = ["① 番", "② ルーレット", "③ 移動", "④ 着地", "⑤ イベント", "⑥ 結果"];
   var PHASE_STEP_OF = { turn: 0, spin: 1, roll: 1, move: 2, landed: 3, event: 4, result: 5, goal: 5, over: 5 };
-  var phase = { id: "turn", title: "", detail: "", actor: null, roll: null, rollSeq: 0,
+  var phase = { id: "turn", screen: "normal", title: "", detail: "", actor: null, roll: null, rollSeq: 0,
                 remaining: null, landed: null, landedCard: false, waiting: false, nextIn: null, seq: 0 };
   var phaseWait = null; // { resolve, timer, deadline }
   var phaseLastRollSeq = 0;
+  var lastScreenView = "normal"; // この端末で最後に適用した画面（切り替え時だけスクロール／追従する）
+  /* 段階→画面。ルーレットを回し始めたら全員ルーレット画面、
+     出目が出て移動が始まったら全員マス目（盤面）画面へ自動で切り替わる。
+     screen は同期スナップショットの phase に含まれるので全画面でそろう。 */
+  function screenForPhase(id) {
+    if (id === "spin" || id === "roll") return "roulette";
+    if (id === "move" || id === "landed" || id === "event" || id === "result" || id === "goal") return "board";
+    return "normal";
+  }
+  function applyScreenView() {
+    var screen = phase.screen || screenForPhase(phase.id);
+    var gv = $("gameView");
+    if (!gv) return;
+    gv.classList.toggle("screen-roulette", screen === "roulette");
+    gv.classList.toggle("screen-board", screen === "board");
+    if (screen === lastScreenView) return;
+    lastScreenView = screen;
+    // 切り替わった瞬間だけ、その画面の主役が見える位置へ移動する。
+    // 3D／2Dの選択は変えない。盤面では追従表示にしてコマを大きく追う。
+    if (screen === "board") {
+      boardViewMode = "follow";
+      var box = $("boardScroll");
+      if (box) {
+        box.classList.toggle("follow", true);
+        box.classList.toggle("overview", false);
+      }
+      if ($("viewFollowBtn")) $("viewFollowBtn").classList.add("active");
+      if ($("viewOverviewBtn")) $("viewOverviewBtn").classList.remove("active");
+      if (typeof cam3d !== "undefined" && cam3d.zoom < 1) cam3d.zoom = 1;
+    }
+    var focus = function () {
+      try {
+        if (screen === "roulette") {
+          var card = $("rouletteCard");
+          if (card && card.scrollIntoView) card.scrollIntoView({ block: "center", behavior: "smooth" });
+          else if (window.scrollTo) window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (screen === "board") {
+          var bb = $("boardBox");
+          if (bb && bb.scrollIntoView) bb.scrollIntoView({ block: "start", behavior: "smooth" });
+          var actor = phaseActorIdx();
+          var p = (G && actor != null && actor >= 0 && G.players[actor]) ? G.players[actor] : currentPlayer();
+          if (p && typeof scrollToPlayer === "function") scrollToPlayer(p);
+        }
+      } catch (e) {}
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(focus);
+    else focus();
+  }
   function phaseActorIdx() {
     if (phase.actor != null) return phase.actor;
     if (typeof syncEffectiveActor === "function") return syncEffectiveActor();
@@ -2097,6 +2176,7 @@ if (typeof document !== "undefined") {
     return "";
   }
   function renderPhase() {
+    applyScreenView();
     var bar = $("phaseBar"); if (!bar) return;
     var stepIdx = PHASE_STEP_OF[phase.id];
     if (stepIdx == null) stepIdx = 0;
@@ -2142,7 +2222,9 @@ if (typeof document !== "undefined") {
   }
   function setPhase(id, title, detail, opts) {
     opts = opts || {};
+    var prevScreen = phase.screen || screenForPhase(phase.id);
     phase.id = id;
+    phase.screen = screenForPhase(id);
     phase.title = title || "";
     phase.detail = detail || "";
     if ("actor" in opts) phase.actor = opts.actor;
@@ -2152,7 +2234,11 @@ if (typeof document !== "undefined") {
     if ("landedCard" in opts) phase.landedCard = !!opts.landedCard;
     phase.seq++;
     renderPhase();
-    if (syncRole === "host") syncBroadcastSoon();
+    // 画面が切り替わる瞬間（ルーレット開始／盤面へ移動）と出目確定は遅らせず全画面へ送る
+    if (syncRole === "host") {
+      if (phase.screen !== prevScreen || id === "spin" || id === "roll") syncBroadcastNow();
+      else syncBroadcastSoon();
+    }
   }
   function cellKindLabel(cell) {
     var kind = cellKind(cell);
@@ -2371,7 +2457,7 @@ if (typeof document !== "undefined") {
       span.className = "wnum";
       span.textContent = n;
       var a = (n - 1) * 36 + 18;
-      span.style.transform = "rotate(" + a + "deg) translateY(-66px) rotate(" + (-a) + "deg)";
+      span.style.transform = "rotate(" + a + "deg) translateY(calc(var(--wheel-size) * -0.375)) rotate(" + (-a) + "deg)";
       wheel.appendChild(span);
     }
   }
@@ -3733,17 +3819,25 @@ if (typeof document !== "undefined") {
     }
     playSound("spin");
     wheelAngle += 1440 + (10 - roll) * 36 + randInt(-10, 10);
-    $("wheel").style.transform = "rotate(" + wheelAngle + "deg)";
     $("wheelCenter").textContent = "?";
-    document.querySelector(".wheel-pointer").classList.add("tick");
+    $("wheelPointer").classList.add("tick");
+    $("wheel").style.transitionDuration =
+      fxSpeedMode === 1 ? "0.95s" : fxSpeedMode === 2 ? "0.28s" : "1.6s";
     fx.trail = []; fx.target = null; fx.remaining = null; fx.hint = ""; fx.hintDanger = false;
     setBanner(p.name + " がルーレットを回している…");
+    // まず全員の画面を大きなルーレット画面へ切り替えてから回し始める
     setPhase("spin", "🎡 ルーレット中…",
       p.name + "さんがルーレットを回しています。何が出るかな？",
       { actor: myIdx, roll: null, remaining: null, landed: null, landedCard: false });
-    render(); scrollToPlayer(p);
+    render();
+    await new Promise(function (resolve) {
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(resolve);
+      else resolve();
+    });
+    $("wheel").style.transform = "rotate(" + wheelAngle + "deg)";
+    if (syncRole === "host") syncBroadcastNow();
     await fxDelay(1750);
-    document.querySelector(".wheel-pointer").classList.remove("tick");
+    $("wheelPointer").classList.remove("tick");
     $("wheelCenter").textContent = roll;
     fx.target = targetPos;
     fx.remaining = stepsToTarget;
@@ -3761,7 +3855,7 @@ if (typeof document !== "undefined") {
       "（" + cellKindLabel(targetCell) + "）に止まります。" +
       (stepsToTarget < roll ? "必ず止まるマスなので、出目より手前で止まります。" : ""),
       { actor: myIdx, roll: roll, remaining: stepsToTarget, landed: targetPos, landedCard: false });
-    render(); scrollToPlayer(p);
+    render();
     await fxDelay(1600);
     for (var s2 = 0; s2 < roll; s2++) {
       var before = p.cash;
@@ -3911,7 +4005,7 @@ if (typeof document !== "undefined") {
       "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。\n" +
       "・マスの見方：★金色＝良いマス、⚠️赤＝危ないマス、🎯青＝チャレンジマス、💴緑＝給料日（通過でも給料）、🛒紫＝ショップ、💗ピンク＝結婚・子ども等の人生イベント、STOP＝必ず止まるマス。盤面の上にも凡例があります。\n" +
       "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追従表示／全体マップ」と演出速度は盤面の上のボタンで切り替えられます。\n" +
-      "・進行は画面上部の段階表示（①番→②ルーレット→③移動→④着地→⑤イベント→⑥結果）で1つずつ進みます。出目は大きく表示され、止まったマスの名前と説明、起きたこととお金の増減（所持金がいくらになったかまで）が表示されます。結果は「次へ」ボタンか、カウントダウンで自動で進みます。\n" +
+      "・進行は画面上部の段階表示（①番→②ルーレット→③移動→④着地→⑤イベント→⑥結果）で1つずつ進みます。ルーレットを回し始めると全員の画面が大きなルーレット画面に切り替わり、出目が出たらマス目（盤面）画面へ自動で戻ってコマが進む様子が見えます。出目は大きく表示され、止まったマスの名前と説明、起きたこととお金の増減（所持金がいくらになったかまで）が表示されます。結果は「次へ」ボタンか、カウントダウンで自動で進みます。\n" +
       "・盤面は3D表示です。指でドラッグすると回転、ピンチ（2本指）や＋／－ボタンで拡大縮小、🧭でカメラが戻ります。「🎲 3D盤面」ボタンで従来の2D盤面にも切り替えられます。結婚すると配偶者、子どもが増えると小さいコマが後ろについて一緒に移動します。" },
     { title: "📖 ルール（2/9）進路・職業・給料", body:
       "・大人になる進路選択で「大学へ進む」「専門学校へ進む」「すぐ就職」かを選びます。\n" +
@@ -3991,9 +4085,11 @@ if (typeof document !== "undefined") {
     syncActorIdx = G.turn;
     fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false, popup: null, celebrate: null };
     if (phaseWait) { clearInterval(phaseWait.timer); phaseWait = null; }
-    phase = { id: "turn", title: "", detail: "", actor: G.turn, roll: null, rollSeq: 0,
+    phase = { id: "turn", screen: "normal", title: "", detail: "", actor: G.turn, roll: null, rollSeq: 0,
               remaining: null, landed: null, landedCard: false, waiting: false, nextIn: null, seq: 0 };
     phaseLastRollSeq = 0;
+    lastScreenView = "normal";
+    $("gameView").classList.remove("screen-roulette", "screen-board");
     setBanner("ゲームスタート！0歳の赤ちゃんから100歳を目指そう。");
     setPhase("turn", "🎲 " + currentPlayer().name + "さんの番",
       "0歳の赤ちゃんからスタート！" + (currentPlayer().type === "cpu" ? "CPUがルーレットを回します。" : "ルーレットを回して進もう。"),
@@ -4007,7 +4103,9 @@ if (typeof document !== "undefined") {
     busy = false;
     if (phaseWait) { clearInterval(phaseWait.timer); phaseWait.resolve(); phaseWait = null; }
     phase.waiting = false; phase.nextIn = null; phase.landedCard = false;
+    phase.id = "turn"; phase.screen = "normal"; lastScreenView = "normal";
     syncActorIdx = null;
+    $("gameView").classList.remove("screen-roulette", "screen-board");
     $("gameView").style.display = "none";
     $("setupView").style.display = "block";
     syncApplySetupEnabled();
@@ -4294,6 +4392,8 @@ if (typeof document !== "undefined") {
       banner: $("eventBanner").textContent,
       wheelTransform: $("wheel").style.transform,
       wheelCenter: $("wheelCenter").textContent,
+      wheelTick: !!($("wheelPointer") && $("wheelPointer").classList.contains("tick")),
+      wheelDuration: $("wheel").style.transitionDuration || "",
       actorIdx: syncEffectiveActor(),
       phase: JSON.parse(JSON.stringify(phase)),
       fx: JSON.parse(JSON.stringify(fx)),
@@ -4687,8 +4787,16 @@ if (typeof document !== "undefined") {
     $("gameView").style.display = "block";
     render();
     setBanner(m.banner || "");
-    $("wheel").style.transform = m.wheelTransform || "";
     $("wheelCenter").textContent = m.wheelCenter || "?";
+    if ($("wheelPointer")) $("wheelPointer").classList.toggle("tick", !!m.wheelTick);
+    // ルーレット画面へ切り替わった直後でも回転アニメーションが見えるよう、
+    // 画面切り替え（render内）の次の描画で回転を適用する
+    var applyWheel = function () {
+      $("wheel").style.transitionDuration = m.wheelDuration || "";
+      $("wheel").style.transform = m.wheelTransform || "";
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(applyWheel);
+    else applyWheel();
     // モーダル同期（自分のローカル表示よりゲーム側を優先）
     if (m.modal && m.modal.open) {
       var currentHtml = $("modalBox").innerHTML;
@@ -4725,7 +4833,8 @@ if (typeof document !== "undefined") {
       hideModal();
       $("modalBox").classList.remove("spectate");
     }
-    if (G && (prevTurn !== G.turn || prevPos !== G.players[G.turn].pos)) {
+    if (G && (phase.screen || screenForPhase(phase.id)) === "board" &&
+        (prevTurn !== G.turn || prevPos !== G.players[G.turn].pos)) {
       scrollToPlayer(currentPlayer());
     }
     syncRenderPanel();
