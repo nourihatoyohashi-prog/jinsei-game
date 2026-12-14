@@ -96,9 +96,9 @@
   .stage-legend span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #4a3826; }
   .board-scroll { position: relative; max-height: 74vh; overflow: auto; border-radius: 12px; scroll-behavior: smooth;
     background: rgba(255,255,255,.35); box-shadow: inset 0 2px 12px rgba(122,74,18,.35); }
-  .board-scroll.follow .board { width: 1180px; max-width: none; zoom: 1; gap: 6px; padding: 6px; }
+  .board-scroll.follow .board { width: 1600px; max-width: none; zoom: 1; gap: 8px; padding: 8px; }
   .board-scroll.overview { max-height: 78vh; }
-  .board-scroll.overview .board { zoom: .52; }
+  .board-scroll.overview .board { zoom: .38; }
   @media (max-width: 860px) { .board-scroll { max-height: 64dvh; } }
   .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; padding: 4px; }
   /* ---- 3D盤面（Canvas疑似3D） ---- */
@@ -115,39 +115,39 @@
     font-size: 11.5px; font-weight: 800; color: #5d4120; background: rgba(255,248,227,.9);
     border: 1.5px solid rgba(122,74,18,.45); border-radius: 999px; padding: 4px 10px; }
   .cell {
-    position: relative; min-height: 134px; border-radius: 16px; padding: 5px 5px 40px; text-align: center;
-    border: 3.5px solid rgba(93,58,14,.55); font-size: 15px; line-height: 1.32; overflow: hidden;
+    position: relative; min-height: 168px; border-radius: 18px; padding: 6px 6px 50px; text-align: center;
+    border: 4px solid rgba(93,58,14,.55); font-size: 16px; line-height: 1.32; overflow: hidden;
     box-shadow: 0 3px 0 rgba(93,58,14,.45), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -8px 12px rgba(122,74,18,.14);
   }
   .cell::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(255,255,255,.35); }
-  .cell.kind-good { box-shadow: 0 4px 0 rgba(93,58,14,.45), inset 0 0 0 6px #f9a825, inset 0 -12px 16px rgba(249,168,37,.35); }
-  .cell.kind-bad { box-shadow: 0 4px 0 rgba(60,10,20,.55), inset 0 0 0 6px #c62828, inset 0 -12px 16px rgba(198,40,40,.3); }
-  .cell.kind-challenge { box-shadow: 0 4px 0 rgba(20,50,90,.5), inset 0 0 0 6px #1e88e5, inset 0 -12px 16px rgba(30,136,229,.28); }
-  .cell.kind-payday { box-shadow: 0 4px 0 rgba(20,80,40,.5), inset 0 0 0 6px #43a047, inset 0 -12px 16px rgba(67,160,71,.3); }
-  .cell.kind-life { box-shadow: 0 4px 0 rgba(120,30,80,.5), inset 0 0 0 6px #ec407a, inset 0 -12px 16px rgba(236,64,122,.3); }
-  .cell.kind-shop { box-shadow: 0 4px 0 rgba(80,40,120,.5), inset 0 0 0 6px #8e24aa, inset 0 -12px 16px rgba(142,36,170,.26); }
-  .kind-badge { position: absolute; top: 4px; right: 5px; font-size: 21px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-  .stage-start { position: absolute; left: 0; right: 0; bottom: 25px; font-size: 11px; font-weight: 900; color: #fff;
+  .cell.kind-good { box-shadow: 0 4px 0 rgba(93,58,14,.45), inset 0 0 0 7px #f9a825, inset 0 -12px 16px rgba(249,168,37,.35); }
+  .cell.kind-bad { box-shadow: 0 4px 0 rgba(60,10,20,.55), inset 0 0 0 7px #c62828, inset 0 -12px 16px rgba(198,40,40,.3); }
+  .cell.kind-challenge { box-shadow: 0 4px 0 rgba(20,50,90,.5), inset 0 0 0 7px #1e88e5, inset 0 -12px 16px rgba(30,136,229,.28); }
+  .cell.kind-payday { box-shadow: 0 4px 0 rgba(20,80,40,.5), inset 0 0 0 7px #43a047, inset 0 -12px 16px rgba(67,160,71,.3); }
+  .cell.kind-life { box-shadow: 0 4px 0 rgba(120,30,80,.5), inset 0 0 0 7px #ec407a, inset 0 -12px 16px rgba(236,64,122,.3); }
+  .cell.kind-shop { box-shadow: 0 4px 0 rgba(80,40,120,.5), inset 0 0 0 7px #8e24aa, inset 0 -12px 16px rgba(142,36,170,.26); }
+  .kind-badge { position: absolute; top: 5px; right: 6px; font-size: 25px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+  .stage-start { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 12.5px; font-weight: 900; color: #fff;
     background: rgba(93,58,14,.72); padding: 1px 2px; letter-spacing: .04em; }
-  .path-arrow { position: absolute; right: 3px; bottom: 24px; font-size: 14px; color: rgba(93,58,14,.55); font-weight: 900; }
+  .path-arrow { position: absolute; right: 4px; bottom: 29px; font-size: 16px; color: rgba(93,58,14,.55); font-weight: 900; }
   .cell.range { outline: 5px dashed rgba(249,168,37,.9); outline-offset: -6px; }
   .cell.trail { box-shadow: 0 3px 0 rgba(93,58,14,.45), inset 0 0 0 3px rgba(255,213,79,.95), inset 0 0 18px rgba(255,193,7,.75); }
-  .cell.trail::after { content: "👣"; position: absolute; left: 3px; bottom: 23px; font-size: 16px; opacity: .9; }
+  .cell.trail::after { content: "👣"; position: absolute; left: 4px; bottom: 28px; font-size: 19px; opacity: .9; }
   .cell.target { outline: 7px solid #ff6f00; outline-offset: -2px; z-index: 3; animation: targetPulse .55s ease-in-out infinite alternate; }
   @keyframes targetPulse { from { filter: brightness(1); } to { filter: brightness(1.28); } }
-  @media (max-width: 560px) { .cell { min-height: 128px; font-size: 14.5px; padding-bottom: 38px; } }
-  .cell .num { position: absolute; top: 3px; left: 6px; font-size: 12px; color: rgba(80,55,25,.55); font-weight: 700; }
-  .cell .icon { font-size: 39px; display: block; margin-top: 10px; line-height: 1.15; }
-  @media (max-width: 560px) { .cell .icon { font-size: 36px; } }
-  .cell .lbl { font-weight: 900; display: block; font-size: 1.14em; text-shadow: 0 1px 0 rgba(255,255,255,.85); }
-  .cell .amt { display: block; font-size: 15px; font-weight: 900; }
+  @media (max-width: 560px) { .cell { min-height: 164px; font-size: 15.5px; padding-bottom: 48px; } }
+  .cell .num { position: absolute; top: 4px; left: 7px; font-size: 13px; color: rgba(80,55,25,.55); font-weight: 700; }
+  .cell .icon { font-size: 48px; display: block; margin-top: 12px; line-height: 1.15; }
+  @media (max-width: 560px) { .cell .icon { font-size: 46px; } }
+  .cell .lbl { font-weight: 900; display: block; font-size: 1.25em; text-shadow: 0 1px 0 rgba(255,255,255,.85); }
+  .cell .amt { display: block; font-size: 17px; font-weight: 900; }
   .cell .amt.plus { color: #1e7d32; } .cell .amt.minus { color: #c62828; }
   .cell.stop { border: 4px solid #d84315; box-shadow: inset 0 0 0 5px #ff7043; }
-  .cell.stop .kind-badge { top: auto; bottom: 24px; right: 3px; font-size: 11px; font-weight: 900; color: #fff; background: #d84315; border-radius: 4px; padding: 1px 4px; }
+  .cell.stop .kind-badge { top: auto; bottom: 29px; right: 4px; font-size: 12px; font-weight: 900; color: #fff; background: #d84315; border-radius: 4px; padding: 1px 4px; }
   .cell.current { outline: 6px solid #ffb300; outline-offset: -1px; z-index: 2; }
-  .tokens { position: absolute; left: 3px; right: 3px; bottom: 3px; display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+  .tokens { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
   .token {
-    width: 39px; height: 46px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 2.5px solid #fff; color: #fff; font-size: 15px; font-weight: 900;
+    width: 44px; height: 52px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 2.5px solid #fff; color: #fff; font-size: 17px; font-weight: 900;
     display: flex; align-items: center; justify-content: center; position: relative; flex: none; text-shadow: 0 1px 2px rgba(0,0,0,.5);
     box-shadow: 0 4px 5px rgba(0,0,0,.45), inset -3px -4px 6px rgba(0,0,0,.3), inset 3px 4px 6px rgba(255,255,255,.55);
   }
@@ -155,8 +155,8 @@
     border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid rgba(60,35,10,.75); }
   .token.hop { animation: tokenHop .3s ease-in-out; }
   @keyframes tokenHop { 0%{transform:translateY(0) scale(1)} 45%{transform:translateY(-13px) scale(1.14)} 100%{transform:translateY(0) scale(1)} }
-  .mini-pin { width: 20px; height: 24px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 1.5px solid #fff; flex: none;
-    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-weight: 900;
+  .mini-pin { width: 24px; height: 28px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 1.5px solid #fff; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: #fff; font-weight: 900;
     box-shadow: 0 3px 4px rgba(0,0,0,.4), inset -2px -3px 4px rgba(0,0,0,.3), inset 2px 3px 4px rgba(255,255,255,.55); }
   .mini-pin.spouse-pin { background: radial-gradient(circle at 35% 30%, #ffd1e3, #ec407a 65%, #ad1457); }
   .mini-pin.kid-pin { background: radial-gradient(circle at 35% 30%, #fff9c4, #fdd835 65%, #f9a825); color: #6d4c00; }
@@ -2078,7 +2078,7 @@ if (typeof document !== "undefined") {
     { type: "cpu", name: "CPU 2", color: 2 },
     { type: "cpu", name: "CPU 3", color: 3 }
   ];
-  var soundOn = true, busy = false, lastConfig = null, wheelAngle = 0;
+  var soundOn = true, busy = false, lastConfig = null, wheelAngle = 0, wheelSpinEndsAt = 0;
   var syncPeer = null, syncConns = [], syncRole = null, syncCode = null;
   var syncPhase = "idle", syncStatusMsg = "", syncLastMode = null, syncAttempt = 0, syncCreateRetries = 0;
   var syncGuestStateReceived = false, syncReconnectCount = 0, syncConnCount = 0;
@@ -2086,7 +2086,7 @@ if (typeof document !== "undefined") {
   var syncTickTimer = null, syncTickCount = 0, syncBroadcastTimer = null;
   var syncAssignments = {}, syncLobbyConfigs = null, syncHostSpectator = false;
   var syncActorIdx = null, syncModalKind = null, syncNextModalKind = null, syncLocalModal = false;
-  var syncGuestStarted = false, syncPanelSig = "";
+  var syncGuestStarted = false, syncPanelSig = "", syncLastWheelTransform = null;
   var syncForwardedClick = false; // ゲスト操作をホストで実行中かどうか
   var fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false,
              popup: null, celebrate: null };
@@ -2183,8 +2183,26 @@ if (typeof document !== "undefined") {
     }
     return "";
   }
+  function confirmedRoll() {
+    // 出目は、針が止まって phase が roll 以降になってから初めて表示する。
+    // turn / spin では前回の数字も含め、中央には必ず「?」だけを出す。
+    return (phase.roll != null &&
+      ["roll", "move", "landed", "event", "result", "goal"].indexOf(phase.id) >= 0)
+      ? phase.roll : null;
+  }
+  function clearRollBig() {
+    var rb = $("rollBig");
+    if (rb) { rb.classList.remove("show"); rb.innerHTML = ""; }
+  }
+  function renderWheelCenter() {
+    var center = $("wheelCenter");
+    var roll = confirmedRoll();
+    if (center) center.textContent = roll != null ? roll : "?";
+    if (phase.id !== "roll") clearRollBig();
+  }
   function renderPhase() {
     applyScreenView();
+    renderWheelCenter();
     var bar = $("phaseBar"); if (!bar) return;
     var stepIdx = PHASE_STEP_OF[phase.id];
     if (stepIdx == null) stepIdx = 0;
@@ -2237,6 +2255,7 @@ if (typeof document !== "undefined") {
     phase.detail = detail || "";
     if ("actor" in opts) phase.actor = opts.actor;
     if ("roll" in opts) phase.roll = opts.roll;
+    if (id === "turn" || id === "spin" || id === "over") phase.roll = null;
     if ("remaining" in opts) phase.remaining = opts.remaining;
     if ("landed" in opts) phase.landed = opts.landed;
     if ("landedCard" in opts) phase.landedCard = !!opts.landedCard;
@@ -2773,17 +2792,21 @@ if (typeof document !== "undefined") {
     if (boardViewMode === "overview") { cam3d.gx = 4.5; cam3d.gz = 5.5; }
     else if (G && currentPlayer()) {
       var ci = G.turn, ca = pawnAnim[ci];
-      var cc = fracCoord(ca ? ca.disp : currentPlayer().pos);
-      cam3d.gx = Math.max(0.7, Math.min(8.3, cc.x));
-      cam3d.gz = Math.max(0.6, cc.z);
+      var dispPos = ca ? ca.disp : currentPlayer().pos;
+      var cc = fracCoord(dispPos);
+      var ahead = fracCoord(Math.min(GOAL, dispPos + 1.5));
+      // 見える範囲を狭めた分、少し先をカメラ目標にして
+      // 現在のマスと次に進む数マスが同時に見えるようにする。
+      cam3d.gx = Math.max(0.25, Math.min(8.75, cc.x + (ahead.x - cc.x) * 0.42));
+      cam3d.gz = Math.max(0.35, cc.z + (ahead.z - cc.z) * 0.42);
     }
     if (!cam3d.init) { cam3d.tx = cam3d.gx; cam3d.tz = cam3d.gz; cam3d.init = true; }
-    var camLerp = boardViewMode === "overview" ? 0.09 : 0.16;
+    var camLerp = boardViewMode === "overview" ? 0.09 : 0.12;
     cam3d.tx += (cam3d.gx - cam3d.tx) * camLerp;
     cam3d.tz += (cam3d.gz - cam3d.tz) * camLerp;
-    var baseScale = boardViewMode === "overview" ? Math.min(W / 18.5, H / 14.8) : Math.min(W / 3.35, H / 5.6, 112);
+    var baseScale = boardViewMode === "overview" ? Math.min(W / 18.5, H / 14.8) : Math.min(W / 2.47, H / 3.65, 155);
     var scale = baseScale * cam3d.zoom;
-    var cy = boardViewMode === "overview" ? H * 0.52 : H * 0.55;
+    var cy = boardViewMode === "overview" ? H * 0.52 : H * 0.5;
     var cosY = Math.cos(cam3d.yaw), sinY = Math.sin(cam3d.yaw);
     var sinP = Math.sin(cam3d.pitch), cosP = Math.cos(cam3d.pitch);
     function proj(x, z, h) {
@@ -2828,11 +2851,16 @@ if (typeof document !== "undefined") {
         var lift = 0;
         if (fx.target === idx) lift = 0.16 + 0.07 * Math.sin(now / 160);
         else if (G && currentPlayer() && currentPlayer().pos === idx && !G.over) lift = 0.05;
-        var hgt = (cell.stop ? 0.56 : 0.4) + lift;
+        var hgt = (cell.stop ? 0.66 : 0.48) + lift;
         var center = proj(c.x, c.z, hgt);
         if (boardViewMode === "follow" &&
             (center.x < -scale * 1.5 || center.x > W + scale * 1.5 || center.y < -scale * 1.6 || center.y > H + scale * 1.6)) return;
-        var nearLabel = !G || !currentPlayer() || Math.abs(idx - currentPlayer().pos) <= 18 || fx.target === idx || !!rangeSet[idx];
+        // 盤面の蛇行で物理的に隣でも番号が離れたマスが見えるため、
+        // 番号の近さではなく、画面内に見えているマスには文字ラベルを出す。
+        var nearLabel = boardViewMode !== "follow" ||
+          (center.x > -scale * 0.45 && center.x < W + scale * 0.45 &&
+           center.y > -scale * 0.45 && center.y < H + scale * 0.45) ||
+          fx.target === idx || !!rangeSet[idx];
         drawList.push({ depth: center.depth, fn: function () {
           var half = 0.498;
           var corners = [[-half, -half], [half, -half], [half, half], [-half, half]];
@@ -2848,17 +2876,17 @@ if (typeof document !== "undefined") {
             }
           }
           var stroke = null, lw = 1.5;
-          if (fx.target === idx) { stroke = "#ff6f00"; lw = 7; }
-          else if (trailSet[idx]) { stroke = "#ffb300"; lw = 5.5; }
-          else if (rangeSet[idx]) { stroke = "rgba(249,168,37,.98)"; lw = 4.5; }
-          else if (G && currentPlayer() && currentPlayer().pos === idx && !G.over) { stroke = "#ffffff"; lw = 5.5; }
+          if (fx.target === idx) { stroke = "#ff6f00"; lw = 9; }
+          else if (trailSet[idx]) { stroke = "#ffb300"; lw = 7; }
+          else if (rangeSet[idx]) { stroke = "rgba(249,168,37,.98)"; lw = 6; }
+          else if (G && currentPlayer() && currentPlayer().pos === idx && !G.over) { stroke = "#ffffff"; lw = 7; }
           poly(top, topColor, stroke || "rgba(93,58,14,.55)", lw);
           // 種類の色の縁取り
           ctx.save();
           ctx.beginPath();
           top.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
           ctx.closePath(); ctx.clip();
-          ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = Math.max(7, scale * 0.17);
+          ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = Math.max(9, scale * 0.2);
           ctx.stroke();
           ctx.restore();
           if (fx.target === idx) { // 光の柱
@@ -2869,64 +2897,64 @@ if (typeof document !== "undefined") {
           }
           // アイコン・ラベル・バッジ
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          var iconSize = Math.max(16, Math.min(48, scale * 0.5));
+          var iconSize = Math.max(20, Math.min(62, scale * 0.46));
           ctx.font = iconSize + "px sans-serif";
-          ctx.fillText(cell.icon, center.x, center.y - scale * 0.24);
+          ctx.fillText(cell.icon, center.x, center.y - scale * 0.27);
           if (boardViewMode === "follow" ? nearLabel : scale > 40) {
             // 長い名前は2行にして、小さくなりすぎないようにする
             var lblLines = cell.label.length > 5
               ? [cell.label.slice(0, Math.ceil(cell.label.length / 2)),
                  cell.label.slice(Math.ceil(cell.label.length / 2))]
               : [cell.label];
-            var lblSize = boardViewMode === "follow" ? Math.max(16, Math.min(19, scale * 0.2)) : Math.max(12, Math.min(18, scale * 0.27));
+            var lblSize = boardViewMode === "follow" ? Math.max(20, Math.min(24, scale * 0.175)) : Math.max(12, Math.min(18, scale * 0.27));
             ctx.font = "900 " + lblSize + "px sans-serif";
             var lblW = Math.max.apply(null, lblLines.map(function (ln) { return ctx.measureText(ln).width; }));
-            var maxLblW = scale * 1.18;
+            var maxLblW = scale * 1.0;
             if (lblW > maxLblW) {
-              lblSize = Math.max(boardViewMode === "follow" ? 14 : 10.5, lblSize * maxLblW / lblW);
+              lblSize = Math.max(boardViewMode === "follow" ? 17 : 10.5, lblSize * maxLblW / lblW);
               ctx.font = "900 " + lblSize + "px sans-serif";
               lblW = Math.max.apply(null, lblLines.map(function (ln) { return ctx.measureText(ln).width; }));
             }
-            var pillH = lblSize * lblLines.length + 10, pillY = center.y + scale * 0.18;
-            labelOverlay.push({ depth: center.depth, fn: function () {
+            var pillH = lblSize * lblLines.length + 12, pillY = center.y + scale * 0.2;
+            labelOverlay.push({ depth: center.depth + 0.015, fn: function () {
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.font = "900 " + lblSize + "px sans-serif";
             ctx.fillStyle = "rgba(255,253,247,.97)";
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(center.x - lblW / 2 - 8, pillY - pillH / 2, lblW + 16, pillH, 11);
-            else ctx.rect(center.x - lblW / 2 - 8, pillY - pillH / 2, lblW + 16, pillH);
+            if (ctx.roundRect) ctx.roundRect(center.x - lblW / 2 - 7, pillY - pillH / 2, lblW + 14, pillH, 12);
+            else ctx.rect(center.x - lblW / 2 - 7, pillY - pillH / 2, lblW + 14, pillH);
             ctx.fill();
-            ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = 3.5; ctx.stroke();
+            ctx.strokeStyle = KIND_COLOR3D[kind]; ctx.lineWidth = 4.5; ctx.stroke();
             ctx.fillStyle = "#3d2c1e";
             lblLines.forEach(function (ln, li) {
               ctx.fillText(ln, center.x, pillY + (li - (lblLines.length - 1) / 2) * lblSize + 1);
             });
             if ((cell.type === "event" || cell.type === "oldEvent") && cell.amt) {
-              ctx.font = "900 " + Math.max(13, Math.min(20, scale * 0.22)) + "px sans-serif";
+              ctx.font = "900 " + Math.max(16, Math.min(24, scale * 0.18)) + "px sans-serif";
               ctx.fillStyle = cell.amt > 0 ? "#1e7d32" : "#c62828";
-              ctx.fillText((cell.amt > 0 ? "+" : "") + cell.amt + "万", center.x, pillY + pillH / 2 + 13);
+              ctx.fillText((cell.amt > 0 ? "+" : "") + cell.amt + "万", center.x, pillY + pillH / 2 + 16);
             }
             } });
           }
           if (KIND_BADGE[kind] && (nearLabel || boardViewMode === "overview")) {
             var bp = proj(c.x + 0.34, c.z - 0.34, hgt);
-            ctx.font = "900 " + Math.max(14, Math.min(24, scale * 0.3)) + "px sans-serif";
+            ctx.font = "900 " + Math.max(18, Math.min(31, scale * 0.23)) + "px sans-serif";
             if (kind === "stop") {
               ctx.fillStyle = "#d84315";
-              var tw = ctx.measureText("STOP").width + 12;
+              var tw = ctx.measureText("STOP").width + 14;
               ctx.beginPath();
-              if (ctx.roundRect) ctx.roundRect(bp.x - tw / 2, bp.y - 12, tw, 24, 6); else ctx.rect(bp.x - tw / 2, bp.y - 12, tw, 24);
+              if (ctx.roundRect) ctx.roundRect(bp.x - tw / 2, bp.y - 15, tw, 30, 7); else ctx.rect(bp.x - tw / 2, bp.y - 15, tw, 30);
               ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText("STOP", bp.x, bp.y + 1);
             } else {
               ctx.fillText(KIND_BADGE[kind], bp.x, bp.y);
             }
           }
           if (trailSet[idx]) {
-            ctx.font = Math.max(14, scale * 0.3) + "px sans-serif";
+            ctx.font = Math.max(18, Math.min(42, scale * 0.3)) + "px sans-serif";
             ctx.fillText("👣", center.x - scale * 0.28, center.y + scale * 0.3);
           }
-          if (idx === stageOf(idx).from && idx > 0 && scale > 40 && boardViewMode === "follow" && nearLabel) {
-            ctx.font = "900 " + Math.max(11, Math.min(17, scale * 0.2)) + "px sans-serif";
+          if (idx === stageOf(idx).from && idx > 0 && scale > 40 && boardViewMode === "follow" && G && currentPlayer() && idx - currentPlayer().pos >= -2 && idx - currentPlayer().pos <= 12) {
+            ctx.font = "900 " + Math.max(14, Math.min(21, scale * 0.16)) + "px sans-serif";
             ctx.fillStyle = "rgba(93,58,14,.92)";
             var stTxt = (stageOf(idx).icon || "") + stageOf(idx).name;
             var stw = ctx.measureText(stTxt).width + 12;
@@ -2956,7 +2984,7 @@ if (typeof document !== "undefined") {
       var center = proj(dx, dz, 0);
       drawList.push({ depth: center.depth + 0.01, fn: function () {
         var base = proj(dx, dz, 0);
-        var s = scale * 0.62;
+        var s = scale * 0.5;
         ctx.fillStyle = "rgba(0,0,0,.22)";
         ctx.beginPath(); ctx.ellipse(base.x, base.y, s * 0.55, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
         if (d.kind === "tree" || d.kind === "sakura") {
@@ -2997,7 +3025,7 @@ if (typeof document !== "undefined") {
             ctx.fillRect(base.x - s * 0.18, base.y - bh - s * 0.3, s * 0.36, s * 0.12);
           }
         }
-        ctx.font = Math.max(14, Math.min(30, scale * 0.38)) + "px sans-serif";
+        ctx.font = Math.max(16, Math.min(34, scale * 0.28)) + "px sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(d.label, base.x, base.y - s * (d.kind === "building" ? 2.15 : 1.65));
       } });
@@ -3017,10 +3045,10 @@ if (typeof document !== "undefined") {
         var fc = fracCoord(a.disp);
         var seen = posSeen[p.pos] || 0; posSeen[p.pos] = seen + 1;
         var total = posCount[p.pos] || 1;
-        var offX = total > 1 ? (seen - (total - 1) / 2) * 0.32 : 0;
-        var offZ = total > 1 ? ((seen % 2) - 0.5) * 0.4 : 0;
+        var offX = total > 1 ? (seen - (total - 1) / 2) * 0.24 : 0;
+        var offZ = total > 1 ? ((seen % 2) - 0.5) * 0.3 : 0;
         var center = proj(fc.x + offX, fc.z + offZ, 0.2);
-        drawList.push({ depth: center.depth + 0.02, fn: function () {
+        drawList.push({ pawn: true, depth: center.depth + (!G.over && G.turn === pidx ? 0.35 : 0.02), fn: function () {
           // 進行方向（家族ピンを後ろに付けるため）
           var ahead = fracCoord(Math.min(GOAL, a.disp + 0.5)), behind = fracCoord(Math.max(0, a.disp - 0.5));
           var vx = ahead.x - behind.x, vz = ahead.z - behind.z;
@@ -3029,20 +3057,21 @@ if (typeof document !== "undefined") {
           if (p.married) family.push({ color: "#ec407a", label: "💗", size: 0.68 });
           (p.kids || []).slice(0, 4).forEach(function (k) { family.push({ color: "#fdd835", label: k.name.charAt(0), size: 0.56 }); });
           family.forEach(function (f, fi) {
-            var d = 0.5 + fi * 0.42;
-            drawPawn3d(proj(fc.x + offX - vx * d, fc.z + offZ - vz * d, 0.2), scale * 0.82 * f.size, f.color, f.label, hop * (1 - fi * 0.18), false);
+            var d = 0.46 + fi * 0.38;
+            drawPawn3d(proj(fc.x + offX - vx * d, fc.z + offZ - vz * d, 0.2), scale * 0.88 * f.size, f.color, f.label, hop * (1 - fi * 0.18), false);
           });
-          drawPawn3d(center, scale * 0.82, p.color, p.name.charAt(0), hop + idle, !G.over && G.turn === pidx);
+          drawPawn3d(center, scale * 0.88, p.color, p.name.charAt(0), hop + idle, !G.over && G.turn === pidx);
           // 名前ラベル
-          var labelY = center.y - scale * (1.18 + hop + idle) - (total > 1 ? seen * 34 : 0);
-          var labelX = center.x + (total > 1 ? (seen - (total - 1) / 2) * 30 : 0);
-          ctx.font = "900 " + Math.max(15, Math.min(22, scale * 0.24)) + "px sans-serif";
-          var nw = ctx.measureText(p.name).width + 18;
+          var labelY = Math.max(24, center.y - scale * (1.25 + hop + idle) - (total > 1 ? seen * 36 : 0));
+          ctx.font = "900 " + Math.max(19, Math.min(27, scale * 0.2)) + "px sans-serif";
+          var nw = ctx.measureText(p.name).width + 22;
+          var labelX = center.x + (total > 1 ? (seen - (total - 1) / 2) * 18 : 0);
+          labelX = Math.max(nw / 2 + 4, Math.min(W - nw / 2 - 4, labelX));
           ctx.fillStyle = (!G.over && G.turn === pidx) ? "rgba(255,179,0,.96)" : "rgba(255,253,247,.94)";
           ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(labelX - nw / 2, labelY - 14, nw, 28, 14); else ctx.rect(labelX - nw / 2, labelY - 14, nw, 28);
+          if (ctx.roundRect) ctx.roundRect(labelX - nw / 2, labelY - 17, nw, 34, 17); else ctx.rect(labelX - nw / 2, labelY - 17, nw, 34);
           ctx.fill();
-          ctx.strokeStyle = p.color; ctx.lineWidth = 3.5; ctx.stroke();
+          ctx.strokeStyle = p.color; ctx.lineWidth = 4.5; ctx.stroke();
           ctx.fillStyle = "#3d2c1e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(p.name, labelX, labelY + 1);
         } });
@@ -3084,10 +3113,15 @@ if (typeof document !== "undefined") {
       ctx.fillText(label, base.x, by - s * 0.94);
       ctx.shadowBlur = 0;
     }
-    drawList.sort(function (a, b) { return a.depth - b.depth; });
-    drawList.forEach(function (d) { d.fn(); });
-    labelOverlay.sort(function (a, b) { return a.depth - b.depth; });
-    labelOverlay.forEach(function (d) { d.fn(); });
+    // 先にタイル・装飾を描いて文字ラベルを集め、その後ラベルとコマを
+    // 奥行き順に描く。大きなラベルがコマや名前を隠さないようにするため。
+    var pawnDraws = drawList.filter(function (d) { return d.pawn; });
+    var baseDraws = drawList.filter(function (d) { return !d.pawn; });
+    baseDraws.sort(function (a, b) { return a.depth - b.depth; });
+    baseDraws.forEach(function (d) { d.fn(); });
+    var frontDraws = labelOverlay.concat(pawnDraws);
+    frontDraws.sort(function (a, b) { return a.depth - b.depth; });
+    frontDraws.forEach(function (d) { d.fn(); });
   }
   function board3dInitControls() {
     var cv = $("board3d"); if (!cv) return;
@@ -3766,6 +3800,8 @@ if (typeof document !== "undefined") {
       return;
     }
     var next = currentPlayer();
+    setBanner(next.type === "cpu" ? "🤖 " + next.name + "（CPU）の番です。"
+                                  : "🎡 " + next.name + "さんの番。ルーレットを回して進もう！");
     setPhase("turn", "🎲 " + next.name + "さんの番" + (next.type === "cpu" ? "（CPU）" : ""),
       ageOf(next.pos) + "歳・" + stageOf(next.pos).name + "（" + next.pos + "マス目「" + BOARD[next.pos].label + "」）" +
       (G.turn === prevIdx ? "。もう一度自分の番です！" :
@@ -3782,6 +3818,8 @@ if (typeof document !== "undefined") {
     syncActorIdx = G.turn;
     var p = currentPlayer();
     var myIdx = G.turn;
+    setBanner(p.type === "cpu" ? "🤖 " + p.name + "（CPU）の番です。"
+                               : "🎡 " + p.name + "さんの番。ルーレットを回して進もう！");
     setPhase("turn", "🎲 " + p.name + "さんの番" + (p.type === "cpu" ? "（CPU）" : ""),
       ageOf(p.pos) + "歳・" + stageOf(p.pos).name + "（" + p.pos + "マス目「" + BOARD[p.pos].label + "」）",
       { actor: myIdx, landedCard: false });
@@ -3837,11 +3875,17 @@ if (typeof document !== "undefined") {
       if (isStopCell(p, BOARD[targetPos])) break;
     }
     playSound("spin");
-    wheelAngle += 1440 + (10 - roll) * 36 + randInt(-10, 10);
+    // 針（上）に止まるマスが出目と一致するよう、現在の角度から
+    // 出目の区画中心が上へ来る角度まで4回転以上回す。
+    var desiredWheelAngle = -(roll - 1) * 36 - 18;
+    var wheelDelta = ((desiredWheelAngle - wheelAngle) % 360 + 360) % 360;
+    wheelAngle += 1440 + wheelDelta + randInt(-6, 6);
+    var spinMs = fxSpeedMode === 1 ? 950 : fxSpeedMode === 2 ? 280 : 1600;
+    wheelSpinEndsAt = 0;
     $("wheelCenter").textContent = "?";
+    clearRollBig();
     $("wheelPointer").classList.add("tick");
-    $("wheel").style.transitionDuration =
-      fxSpeedMode === 1 ? "0.95s" : fxSpeedMode === 2 ? "0.28s" : "1.6s";
+    $("wheel").style.transitionDuration = (spinMs / 1000) + "s";
     fx.trail = []; fx.target = null; fx.remaining = null; fx.hint = ""; fx.hintDanger = false;
     setBanner(p.name + " がルーレットを回している…");
     // まず全員の画面を大きなルーレット画面へ切り替えてから回し始める
@@ -3854,8 +3898,10 @@ if (typeof document !== "undefined") {
       else resolve();
     });
     $("wheel").style.transform = "rotate(" + wheelAngle + "deg)";
+    wheelSpinEndsAt = Date.now() + spinMs;
     if (syncRole === "host") syncBroadcastNow();
-    await fxDelay(1750);
+    // 針が完全に止まってから少し置いて、初めて出目を表示する。
+    await delay(spinMs + 180);
     $("wheelPointer").classList.remove("tick");
     $("wheelCenter").textContent = roll;
     fx.target = targetPos;
@@ -4096,9 +4142,10 @@ if (typeof document !== "undefined") {
     if (syncRole === "guest") return;
     lastConfig = configs;
     newGame(configs, inherit);
-    busy = false; wheelAngle = 0;
+    busy = false; wheelAngle = 0; wheelSpinEndsAt = 0;
     $("wheel").style.transform = "rotate(0deg)";
     $("wheelCenter").textContent = "?";
+    clearRollBig();
     $("setupView").style.display = "none";
     $("gameView").style.display = "block";
     syncActorIdx = G.turn;
@@ -4122,7 +4169,10 @@ if (typeof document !== "undefined") {
     busy = false;
     if (phaseWait) { clearInterval(phaseWait.timer); phaseWait.resolve(); phaseWait = null; }
     phase.waiting = false; phase.nextIn = null; phase.landedCard = false;
-    phase.id = "turn"; phase.screen = "normal"; lastScreenView = "normal";
+    phase.id = "turn"; phase.screen = "normal"; phase.roll = null; lastScreenView = "normal";
+    wheelSpinEndsAt = 0;
+    if ($("wheelCenter")) $("wheelCenter").textContent = "?";
+    clearRollBig();
     syncActorIdx = null;
     $("gameView").classList.remove("screen-roulette", "screen-board");
     $("gameView").style.display = "none";
@@ -4399,6 +4449,14 @@ if (typeof document !== "undefined") {
         inputs.push({ id: el.id, value: el.value });
       });
     }
+    var snapRoll = confirmedRoll();
+    var snapBanner = $("eventBanner").textContent;
+    if (phase.id === "spin") {
+      var spinActor = (G && phase.actor != null && G.players[phase.actor]) ? G.players[phase.actor] : currentPlayer();
+      snapBanner = (spinActor ? spinActor.name : "プレイヤー") + " がルーレットを回している…";
+    } else if (phase.id === "turn" && /が出た/.test(snapBanner)) {
+      snapBanner = "ルーレットを回して進もう！";
+    }
     return {
       type: "state",
       started: started,
@@ -4408,11 +4466,12 @@ if (typeof document !== "undefined") {
       connCount: syncOpenConns().length,
       G: gCopy,
       busy: busy,
-      banner: $("eventBanner").textContent,
+      banner: snapBanner,
       wheelTransform: $("wheel").style.transform,
-      wheelCenter: $("wheelCenter").textContent,
-      wheelTick: !!($("wheelPointer") && $("wheelPointer").classList.contains("tick")),
+      wheelCenter: snapRoll != null ? String(snapRoll) : "?",
+      wheelTick: phase.id === "spin",
       wheelDuration: $("wheel").style.transitionDuration || "",
+      wheelRemainingMs: phase.id === "spin" ? Math.max(0, wheelSpinEndsAt - Date.now()) : 0,
       actorIdx: syncEffectiveActor(),
       phase: JSON.parse(JSON.stringify(phase)),
       fx: JSON.parse(JSON.stringify(fx)),
@@ -4806,16 +4865,26 @@ if (typeof document !== "undefined") {
     $("gameView").style.display = "block";
     render();
     setBanner(m.banner || "");
-    $("wheelCenter").textContent = m.wheelCenter || "?";
-    if ($("wheelPointer")) $("wheelPointer").classList.toggle("tick", !!m.wheelTick);
+    // 中央の数字はスナップショットの文字列を信用せず、確定済みphaseから決める。
+    renderWheelCenter();
+    if ($("wheelPointer")) $("wheelPointer").classList.toggle("tick", phase.id === "spin");
     // ルーレット画面へ切り替わった直後でも回転アニメーションが見えるよう、
-    // 画面切り替え（render内）の次の描画で回転を適用する
-    var applyWheel = function () {
-      $("wheel").style.transitionDuration = m.wheelDuration || "";
-      $("wheel").style.transform = m.wheelTransform || "";
-    };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(applyWheel);
-    else applyWheel();
+    // 画面切り替え（render内）の次の描画で回転を適用する。
+    // 同じ回転先の再送では適用し直さず、途中で入室した場合は残り時間で回して
+    // ホストと同じ頃に針が止まるようにする。
+    var wheelTransform = m.wheelTransform || "";
+    if (wheelTransform !== syncLastWheelTransform) {
+      syncLastWheelTransform = wheelTransform;
+      var applyWheel = function () {
+        var remainingMs = (phase.id === "spin" && m.wheelRemainingMs > 0) ? m.wheelRemainingMs : null;
+        $("wheel").style.transitionDuration = remainingMs != null
+          ? (Math.max(60, remainingMs) / 1000) + "s"
+          : (m.wheelDuration || "");
+        $("wheel").style.transform = wheelTransform;
+      };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(applyWheel);
+      else applyWheel();
+    }
     // モーダル同期（自分のローカル表示よりゲーム側を優先）
     if (m.modal && m.modal.open) {
       var currentHtml = $("modalBox").innerHTML;
@@ -4976,6 +5045,12 @@ if (typeof document !== "undefined") {
       var who = actor != null && actor >= 0 && G && G.players[actor] ? G.players[actor].name + "さん" : "進行役";
       setBanner("👀 観戦中です。今は" + who + "の操作待ちです。");
       return;
+    }
+    if (btn.id === "spinBtn") {
+      // ホストのスナップショットが届くまでの間も前回の出目を見せない。
+      if ($("wheelCenter")) $("wheelCenter").textContent = "?";
+      clearRollBig();
+      setBanner("🎡 ルーレットを回しています…");
     }
     var conn = syncConns[0];
     if (conn) syncSendTo(conn, { type: "click", target: syncDescriptor(btn) });
