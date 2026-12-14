@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>人生ゲーム</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; }
+  body {
+    margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, #fff7e0 0%, #ffe9c9 100%); color: #3d2c1e;
+    min-height: 100vh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 10px 10px 18px; }
+
+  .title { text-align: center; margin: 14px 0 2px; font-size: clamp(30px, 7vw, 46px); letter-spacing: .06em; color: #b3541e; text-shadow: 0 2px 0 #ffd98a; }
+  .subtitle { text-align: center; margin: 0 0 16px; color: #7a5c3e; font-size: 14px; }
+  .card { background: #fffdf7; border: 2px solid #f0d9ae; border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(160,110,40,.12); }
+  .setup-row { display: grid; grid-template-columns: 34px 1fr 108px 92px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px dashed #ecd9b4; }
+  .setup-row:last-of-type { border-bottom: none; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); margin: 0 auto; }
+  .setup-row input[type="text"], .setup-row select {
+    font-size: 16px; padding: 11px 8px; border: 2px solid #e3cfa3; border-radius: 10px; background: #fff; width: 100%; min-height: 48px;
+  }
+  .big-btn {
+    display: block; width: 100%; min-height: 60px; border: none; border-radius: 16px; font-size: 21px; font-weight: 800;
+    background: linear-gradient(180deg, #ff9a3d, #f2761b); color: #fff; box-shadow: 0 5px 0 #c25a10, 0 8px 16px rgba(200,110,30,.35);
+    margin-top: 16px; letter-spacing: .05em;
+  }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c25a10; }
+  .big-btn:disabled { background: #cfc4b2; box-shadow: 0 5px 0 #a99c86; }
+  .sub-btn {
+    min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 2px solid #e0b978; background: #fff6e3;
+    font-size: 16px; font-weight: 700; color: #8a5a1d;
+  }
+  .sub-btn:disabled { opacity: .45; }
+  .setup-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .setup-actions .sub-btn { flex: 1; }
+  .howto { margin-top: 14px; font-size: 13.5px; line-height: 1.7; color: #6b5138; }
+
+  #gameView { display: none; }
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .turn-banner {
+    flex: 1; min-width: 200px; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+    background: #fffdf7; border: 2px solid #f0d9ae; border-radius: 14px; font-size: 17px; font-weight: 800;
+  }
+  .turn-banner .dot { margin: 0; flex: none; }
+  .icon-btn { min-width: 52px; min-height: 52px; border-radius: 14px; border: 2px solid #e0b978; background: #fff6e3; font-size: 15px; font-weight: 700; color: #8a5a1d; padding: 6px 10px; }
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 12px; align-items: start; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel { order: -1; }
+    .setup-row { grid-template-columns: 30px 1fr 96px 84px; }
+  }
+
+  .board-box { background: #fffdf7; border: 2px solid #f0d9ae; border-radius: 18px; padding: 10px; }
+  .stage-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .stage-legend span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #4a3826; }
+  .board-scroll { position: relative; max-height: 72vh; overflow-y: auto; border-radius: 12px; scroll-behavior: smooth; }
+  @media (max-width: 860px) { .board-scroll { max-height: 54vh; } }
+  .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; padding: 4px; }
+  .cell {
+    position: relative; min-height: 74px; border-radius: 10px; padding: 3px 3px 20px; text-align: center;
+    border: 1.5px solid rgba(120,85,40,.25); font-size: 10.5px; line-height: 1.25; overflow: hidden;
+  }
+  @media (max-width: 560px) { .cell { min-height: 64px; font-size: 9.5px; padding-bottom: 18px; } }
+  .cell .num { position: absolute; top: 2px; left: 4px; font-size: 9px; color: rgba(80,55,25,.55); font-weight: 700; }
+  .cell .icon { font-size: 19px; display: block; margin-top: 7px; }
+  @media (max-width: 560px) { .cell .icon { font-size: 16px; } }
+  .cell .lbl { font-weight: 700; display: block; }
+  .cell .amt { display: block; font-size: 9.5px; font-weight: 800; }
+  .cell .amt.plus { color: #1e7d32; } .cell .amt.minus { color: #c62828; }
+  .cell.stop { border: 2.5px solid #d84315; box-shadow: inset 0 0 0 2px #fff3e0; }
+  .cell.stop::after { content: "必ず止まる"; position: absolute; top: 2px; right: 3px; font-size: 8px; font-weight: 800; color: #d84315; }
+  .cell.current { outline: 3px solid #ffb300; outline-offset: -1px; z-index: 2; }
+  .tokens { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+  .token {
+    width: 19px; height: 19px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-size: 10px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); position: relative; flex: none;
+  }
+  .token .spouse { position: absolute; top: -7px; right: -6px; font-size: 9px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+
+  .panel { display: flex; flex-direction: column; gap: 12px; }
+  .roulette-card { text-align: center; }
+  .wheel-wrap { position: relative; width: 176px; height: 176px; margin: 4px auto 8px; }
+  .wheel-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 22px; color: #d84315; z-index: 3; }
+  .wheel {
+    width: 176px; height: 176px; border-radius: 50%; border: 6px solid #8a5a1d; position: relative;
+    background: conic-gradient(#ef5350 0 36deg, #fff8e1 36deg 72deg, #42a5f5 72deg 108deg, #fff8e1 108deg 144deg, #66bb6a 144deg 180deg, #fff8e1 180deg 216deg, #ffa726 216deg 252deg, #fff8e1 252deg 288deg, #ab47bc 288deg 324deg, #fff8e1 324deg 360deg);
+    transition: transform 1.6s cubic-bezier(.12,.8,.16,1);
+  }
+  .wheel .wnum { position: absolute; left: 50%; top: 50%; font-weight: 900; font-size: 17px; color: #3d2c1e; width: 24px; height: 24px; margin: -12px; text-align: center; line-height: 24px; }
+  .wheel-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 58px; height: 58px; border-radius: 50%;
+    background: #fffdf7; border: 3px solid #8a5a1d; display: flex; align-items: center; justify-content: center;
+    font-size: 27px; font-weight: 900; color: #b3541e; z-index: 2;
+  }
+  .event-banner {
+    min-height: 54px; background: #fff3d6; border: 2px dashed #e0b978; border-radius: 12px; padding: 9px 12px;
+    font-size: 15px; font-weight: 700; line-height: 1.5; text-align: left;
+  }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 430px) { .pcard { font-size: 11.5px; padding: 8px 9px; } .pcard .cash { font-size: 15px; } }
+  .pcard { background: #fffdf7; border: 2px solid #ecd9b4; border-radius: 14px; padding: 9px 11px; font-size: 12.5px; line-height: 1.55; }
+  .pcard.active { border-color: #ffb300; box-shadow: 0 0 0 3px #ffe082; }
+  .pcard .pname { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .pcard .pname .dot { width: 16px; height: 16px; margin: 0; border-width: 2px; flex: none; }
+  .pcard .cash { font-size: 17px; font-weight: 900; color: #1e7d32; }
+  .pcard .tag { display: inline-block; background: #f3e5c8; border-radius: 6px; padding: 0 6px; margin: 1px 2px 1px 0; font-weight: 700; }
+  .log-card { padding: 12px 14px; }
+  .log-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .log { max-height: 210px; overflow-y: auto; font-size: 13px; line-height: 1.65; }
+  .log div { border-bottom: 1px dotted #ecd9b4; padding: 2px 0; }
+  .log div:first-child { font-weight: 700; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(60,40,15,.55); z-index: 50;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fffdf7; border-radius: 20px; padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .modal h2 { margin: 0 0 10px; font-size: 22px; color: #b3541e; }
+  .modal p { line-height: 1.75; font-size: 15.5px; margin: 0 0 12px; white-space: pre-line; }
+  .opt-btn {
+    display: block; width: 100%; min-height: 58px; text-align: left; margin-top: 10px; padding: 12px 14px;
+    border-radius: 14px; border: 2.5px solid #e0b978; background: #fff8ea; font-size: 16.5px; font-weight: 800; color: #5d4120;
+  }
+  .opt-btn small { display: block; font-size: 13px; font-weight: 600; color: #8a6d45; margin-top: 2px; line-height: 1.5; }
+  .opt-btn:active { background: #ffe9bd; }
+  .rules-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .rules-nav .sub-btn { flex: 1; }
+  .rules-nav .page { font-weight: 800; color: #8a5a1d; min-width: 52px; text-align: center; }
+  .rank-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; margin-top: 10px; background: #fff8ea; border: 2px solid #ecd9b4; }
+  .rank-row.first { background: #fff3c4; border-color: #ffb300; }
+  .rank-medal { font-size: 30px; line-height: 1.1; }
+  .rank-body { flex: 1; font-size: 13.5px; line-height: 1.6; }
+  .rank-body .rname { font-size: 17px; font-weight: 900; }
+  .rank-total { font-size: 19px; font-weight: 900; color: #1e7d32; white-space: nowrap; }
+  .gauge { position: relative; height: 36px; background: #f0e2c8; border-radius: 10px; margin: 16px 0 8px; overflow: visible; }
+  .gauge-zone { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; background: #81c784; border-radius: 4px; }
+  .gauge-cursor { position: absolute; top: -5px; width: 7px; height: 46px; background: #d84315; border-radius: 3px; margin-left: -3px; }
+  .numgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .num-btn { min-height: 66px; font-size: 26px; font-weight: 900; border-radius: 14px; border: 2.5px solid #e0b978; background: #fff8ea; color: #5d4120; }
+  .num-btn.done { opacity: .22; }
+  .num-btn.wrong { background: #ffcdd2; }
+  .family-btn { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 2px solid #e0b978; background: #fff6e3; font-size: 13px; font-weight: 800; color: #8a5a1d; margin-top: 4px; }
+  .mini-status { font-size: 17px; font-weight: 800; text-align: center; color: #8a5a1d; min-height: 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="setupView">
+    <h1 class="title">🎲 人生ゲーム</h1>
+    <p class="subtitle">0歳の赤ちゃんから100歳まで！才能・性格・運命カード・家族・アイテム40種で一生を駆け抜けよう！</p>
+    <div class="card">
+      <div id="setupRows"></div>
+      <button class="big-btn" id="startBtn">▶ ゲームスタート</button>
+      <div class="setup-actions">
+        <button class="sub-btn" id="rulesBtn1">📖 ルール説明</button>
+        <button class="sub-btn" id="soundBtn1">🔊 効果音 ON</button>
+      </div>
+      <p class="howto">
+        1〜4人で遊べます（人間／CPU／なし を選択）。0歳から始めて、赤ちゃん・幼稚園・小学校・中高・大学／専門／就職・社会人・結婚・子育て・老後を経て100歳ゴールまでの一生を遊びます。
+        子どもの頃の才能（学力・体力・魅力・運）や性格、運命カード、友達、初恋が大人の人生に効いてきます。最終順位は総合人生ポイント（総資産＋幸福度×50万円＋思い出×20万円＋子どもボーナス＋トロフィー＋長生きボーナス）で決まります。
+      </p>
+    </div>
+  </div>
+
+  <div id="gameView">
+    <div class="topbar">
+      <div class="turn-banner"><span class="dot" id="turnDot"></span><span id="turnText">—</span></div>
+      <button class="icon-btn" id="rulesBtn2">📖 ルール</button>
+      <button class="icon-btn" id="zukanBtn">📚 図鑑</button>
+      <button class="icon-btn" id="soundBtn2">🔊 音</button>
+      <button class="icon-btn" id="quitBtn">↩ 設定</button>
+    </div>
+    <div class="layout">
+      <div class="board-box">
+        <div class="stage-legend" id="stageLegend"></div>
+        <div class="board-scroll" id="boardScroll"><div class="board" id="board"></div></div>
+      </div>
+      <div class="panel">
+        <div class="card roulette-card">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <div class="wheel" id="wheel"></div>
+            <div class="wheel-center" id="wheelCenter">?</div>
+          </div>
+          <div class="event-banner" id="eventBanner">ルーレットを回して進もう！</div>
+          <button class="big-btn" id="spinBtn">🎡 ルーレットを回す</button>
+          <button class="sub-btn" id="itemBtn" style="width:100%;margin-top:10px;">🎒 アイテムを使う・見る</button>
+        </div>
+        <div class="players" id="players"></div>
+        <div class="card log-card">
+          <h3>📜 イベントログ</h3>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   人生ゲーム（オリジナル盤面・文章）
+   コアロジックは DOM 非依存にし、Node でのシミュレーション確認にも使える
+   ============================================================ */
+var BOARD_SIZE = 120;
+var ADULT_START = 30; // 30マス目から大人（19歳）
+var GOAL = BOARD_SIZE - 1;
+var START_CASH = 200;
+var UNI_COST = 300;
+var LOAN_UNIT = 100;
+var LOAN_REPAY = 150;
+var CHILD_BONUS = 100;
+var HAPPY_VALUE = 50; // 総合人生ポイント：幸福度1ポイント = 50万円換算
+var MEMORY_VALUE = 20; // 思い出1つ = 20万円換算
+var TROPHY_VALUE = 100; // トロフィー1個 = 100万円換算
+var GOAL_BONUS = [500, 300, 150, 50];
+var INS_AUTO_PRICE = 50, INS_FIRE_PRICE = 50, INS_BOTH_PRICE = 90;
+
+var STAGES = [
+  { name: "赤ちゃん",       from: 0,   to: 5,   color: "#fce4ec" },
+  { name: "幼稚園・保育園", from: 6,   to: 9,   color: "#fff9c4" },
+  { name: "小学校",         from: 10,  to: 17,  color: "#c8e6c9" },
+  { name: "中学校・高校",   from: 18,  to: 25,  color: "#bbdefb" },
+  { name: "大学・専門・若手", from: 26, to: 39, color: "#d1c4e9" },
+  { name: "社会人",         from: 40,  to: 57,  color: "#b3e5fc" },
+  { name: "結婚・家庭",     from: 58,  to: 71,  color: "#f8bbd0" },
+  { name: "中年",           from: 72,  to: 89,  color: "#ffe0b2" },
+  { name: "円熟期・退職",   from: 90,  to: 104, color: "#d7ccc8" },
+  { name: "老後・100歳へ",  from: 105, to: 119, color: "#cfd8dc" }
+];
+var AGE_ANCHORS = [[0,0],[5,3],[9,6],[17,12],[25,18],[29,19],[30,19],[40,24],[58,35],[72,45],[90,60],[105,78],[119,100]];
+function ageOf(pos) {
+  if (pos <= 0) return 0;
+  for (var i = 1; i < AGE_ANCHORS.length; i++) {
+    if (pos <= AGE_ANCHORS[i][0]) {
+      var a = AGE_ANCHORS[i - 1], b = AGE_ANCHORS[i];
+      if (b[0] === a[0]) return b[1];
+      return Math.round(a[1] + (b[1] - a[1]) * (pos - a[0]) / (b[0] - a[0]));
+    }
+  }
+  return 100;
+}
+function stageOf(i) {
+  for (var s = 0; s < STAGES.length; s++) if (i >= STAGES[s].from && i <= STAGES[s].to) return STAGES[s];
+  return STAGES[STAGES.length - 1];
+}
+
+var JOBS_NORMAL = [
+  { name: "会社員", salary: 40 }, { name: "営業マン", salary: 55 },
+  { name: "公務員", salary: 45 }, { name: "料理人", salary: 38 },
+  { name: "運転手", salary: 42 }, { name: "店員", salary: 30 },
+  { name: "美容師", salary: 36 }, { name: "大工", salary: 48 }
+];
+var JOBS_SENMON = [
+  { name: "看護師", salary: 70 }, { name: "保育士", salary: 48 },
+  { name: "プログラマー", salary: 75 }, { name: "調理師", salary: 52 },
+  { name: "自動車整備士", salary: 55 }, { name: "デザイナー", salary: 62 }
+];
+var JOBS_DREAM = [
+  { name: "スポーツ選手", salary: 150 }, { name: "芸能人", salary: 140 },
+  { name: "起業家", salary: 130 }, { name: "発明家", salary: 120 }
+];
+var JOBS_UNI = [
+  { name: "医師", salary: 120 }, { name: "弁護士", salary: 100 },
+  { name: "エンジニア", salary: 90 }, { name: "研究者", salary: 78 },
+  { name: "教師", salary: 62 }, { name: "薬剤師", salary: 85 },
+  { name: "建築家", salary: 88 }
+];
+
+var EVENT_POOL = [
+  { icon: "🎁", label: "ボーナス", amt: 80,  text: "がんばりが認められてボーナスが出た！" },
+  { icon: "🛍️", label: "買い物", amt: -60, text: "セールでつい買いすぎてしまった…" },
+  { icon: "🤒", label: "病気", amt: -50, text: "風邪をこじらせて通院。医療費がかかった。" },
+  { icon: "🎫", label: "宝くじ", kind: "lottery", text: "宝くじを買った。結果は…？" },
+  { icon: "💝", label: "寄付", amt: -30, text: "地域の活動に寄付をした。気持ちは晴れやか。" },
+  { icon: "💡", label: "発明", amt: 120, text: "ちょっとしたアイデアが商品化され、収入になった！" },
+  { icon: "🚗", label: "車の修理", amt: -70, text: "車が故障して修理代がかかった。" },
+  { icon: "📱", label: "新機種", amt: -40, text: "スマホを最新機種に買い替えた。" },
+  { icon: "🏆", label: "表彰", amt: 60, text: "仕事で表彰され、賞金をもらった！" },
+  { icon: "🧾", label: "税金", kind: "tax", text: "税金の支払いがやってきた。" },
+  { icon: "🎂", label: "誕生日", amt: 30, text: "誕生日に家族からお祝いをもらった。" },
+  { icon: "✈️", label: "旅行", amt: -90, text: "思い切って旅行へ。思い出はプライスレス。" },
+  { icon: "📈", label: "副業", amt: 70, text: "副業がうまくいって臨時収入！" },
+  { icon: "🍽️", label: "外食三昧", amt: -35, text: "おいしいお店巡りで出費がかさんだ。" },
+  { icon: "🎨", label: "趣味が収益化", amt: 55, text: "趣味の作品が売れて収入になった！" },
+  { icon: "🏠", label: "家電故障", amt: -65, text: "冷蔵庫が壊れて買い替えに…" },
+  { icon: "🤝", label: "紹介料", amt: 45, text: "知り合いを紹介したら謝礼をもらった。" },
+  { icon: "🎓", label: "資格取得", amt: 50, text: "資格を取って手当が付いた！" },
+  { icon: "🐶", label: "ペット", amt: -45, text: "ペットを迎えた。初期費用がかかった。" },
+  { icon: "💰", label: "へそくり発見", amt: 40, text: "忘れていたへそくりを発見した！" },
+  { icon: "🎰", label: "福引", kind: "lottery", text: "商店街の福引に挑戦！" },
+  { icon: "🩺", label: "健康診断", amt: -25, text: "人間ドックを受けた。健康は大事。" },
+  { icon: "🌱", label: "家庭菜園", amt: 25, text: "家庭菜園の野菜がよく売れた。" },
+  { icon: "🎸", label: "ライブ出演", amt: 35, text: "趣味のバンドで出演料をもらった！" }
+];
+
+function buildAdultBoard() {
+  var cells = [];
+  var poolIdx = 0;
+  for (var i = 0; i < 90; i++) {
+    var ev = EVENT_POOL[poolIdx % EVENT_POOL.length]; poolIdx++;
+    cells.push({ i: i, type: "event", icon: ev.icon, label: ev.label, amt: ev.amt || 0, kind: ev.kind || null, text: ev.text, stop: false });
+  }
+  function set(i, type, icon, label, text, stop) {
+    cells[i] = { i: i, type: type, icon: icon, label: label, amt: 0, kind: null, text: text, stop: !!stop };
+  }
+  set(0, "start", "🏁", "スタート", "人生のスタート！", false);
+  set(2, "branch", "🎓", "進路選択", "大学へ進むか、すぐ就職するか選ぼう。", true);
+  set(10, "job", "💼", "就職", "就職面接チャレンジで職業が決まる。", true);
+  [13, 21, 29, 37, 45, 53, 61, 69, 77, 85].forEach(function (i) {
+    set(i, "payday", "💴", "給料日", "通過・到達で給料が入る。", false);
+  });
+  set(12, "insurance", "🛡️", "保険", "保険に入るか選べる。", false);
+  set(50, "insurance", "🛡️", "保険", "保険に入るか選べる。", false);
+  set(15, "stock", "📊", "株・投資", "株を買うか選べる。", false);
+  set(58, "stock", "📊", "株・投資", "株を買うか選べる。", false);
+  set(36, "stockprice", "📉", "株価変動", "株価が大きく動く！", false);
+  set(74, "stockprice", "📈", "株価変動", "株価が大きく動く！", false);
+  set(20, "promotion", "⬆️", "昇進・転職", "昇進するか、転職に挑戦するか。", false);
+  set(62, "promotion", "⬆️", "昇進・転職", "昇進するか、転職に挑戦するか。", false);
+  set(24, "accidentCar", "💥", "交通事故", "車で事故を起こしてしまった…", false);
+  set(54, "accidentFire", "🔥", "火災", "火事の被害に遭ってしまった…", false);
+  set(28, "marriage", "💒", "結婚", "運命の人と結婚！", true);
+  set(32, "child", "👶", "子ども誕生", "新しい家族が増えた！", true);
+  set(46, "child", "👶", "子ども誕生", "新しい家族が増えた！", false);
+  set(66, "grandchild", "🧸", "孫誕生", "孫が生まれた！お祝いを贈ろう。", false);
+  set(42, "house", "🏡", "家の購入", "マイホームを買うか選ぼう。", true);
+  set(70, "house", "🏡", "住まい", "家を持っていない人は購入、持っている人はリフォームのチャンス。", true);
+  set(78, "event", "🏥", "大きな病気", "", false);
+  cells[78].amt = -120; cells[78].text = "入院することになった。治療費がかかる…";
+  set(84, "event", "🌸", "年金ボーナス", "", false);
+  cells[84].amt = 100; cells[84].text = "年金に上乗せボーナスが出た！";
+  set(89, "goal", "🎂", "100歳ゴール", "100歳のお祝い！精算しよう。", true);
+  var CHALLENGE_CELLS = {
+    5: "change", 8: "numtouch", 11: "quiz", 14: "rhythm", 18: "versusQuiz",
+    22: "change", 26: "health", 30: "spouseQuiz", 34: "datePlan", 38: "versusJanken",
+    40: "housework", 44: "homework", 48: "familyTrip", 52: "spouseQuiz", 56: "datePlan",
+    60: "versusQuiz", 64: "housework", 68: "homework", 72: "familyTrip", 76: "spouseQuiz",
+    80: "versusJanken", 83: "datePlan", 87: "housework"
+  };
+  var CHALLENGE_LABEL = {
+    change: ["🧮", "おつり計算"], numtouch: ["🔢", "数字タッチ"], quiz: ["❓", "仕事クイズ"],
+    rhythm: ["🎵", "リズム"], health: ["🏃", "健康チャレンジ"],
+    versusQuiz: ["⚡", "早押し大会"], versusJanken: ["✊", "じゃんけん大会"],
+    spouseQuiz: ["💑", "夫婦クイズ"], datePlan: ["🌹", "デート計画"], housework: ["🧺", "家事分担"],
+    homework: ["✏️", "宿題お手伝い"], familyTrip: ["🧳", "家族旅行"]
+  };
+  Object.keys(CHALLENGE_CELLS).forEach(function (k) {
+    var i = Number(k), kind = CHALLENGE_CELLS[k];
+    cells[i] = { i: i, type: "challenge", icon: CHALLENGE_LABEL[kind][0], label: CHALLENGE_LABEL[kind][1],
+      amt: 0, kind: kind, text: "チャレンジマス！成功でボーナスと幸福度アップ。", stop: false };
+  });
+  [17, 41, 65, 86].forEach(function (i) {
+    cells[i] = { i: i, type: "shop", icon: "🛒", label: "アイテムショップ", amt: 0, kind: null, text: "アイテムを買える。", stop: false };
+  });
+  [6, 23, 43, 67].forEach(function (i) {
+    cells[i] = { i: i, type: "itemget", icon: "🎁", label: "アイテム発見", amt: 0, kind: null, text: "アイテムを拾った！", stop: false };
+  });
+  cells[71] = { i: 71, type: "event", icon: "🦹", label: "宝石泥棒", amt: 0, kind: "theft", text: "宝石を狙う泥棒が現れた！", stop: false };
+  return cells;
+}
+function buildChildBoard() {
+  var defs = [
+    ["start", "👶", "0歳・誕生", "赤ちゃんとして人生スタート！"],
+    ["childEvent", "😊", "初笑い", "初めて笑った！魅力の芽が伸びた。", { charm: 1, piggy: 1 }],
+    ["challenge", "🙈", "いないいないばあ", "タイミングよく笑わせよう。", "baby"],
+    ["childEvent", "🐛", "ハイハイ", "ハイハイができるようになった。体力の芽が伸びた。", { body: 1 }],
+    ["challenge", "🧱", "積み木積み", "積み木を高く積もう。", "baby"],
+    ["childEvent", "🗣️", "初めての言葉", "初めて言葉を話した。学力の芽が伸びた。", { study: 1 }],
+    ["childEvent", "🎒", "入園", "幼稚園に入園して友達ができた。", { friend: true }],
+    ["challenge", "🏃", "かけっこ", "運動会のかけっこで勝とう。", "sports"],
+    ["childEvent", "🎨", "お絵描き", "お絵描きが褒められた。魅力が伸びた。", { charm: 1 }],
+    ["fate", "👘", "七五三・運命カード", "人生の節目に運命カードを引く。"],
+    ["childEvent", "🏫", "小学校入学", "小学校に入学して友達が増えた。", { friend: true }],
+    ["challenge", "✏️", "授業クイズ", "授業のクイズに答えよう。", "schoolQuiz"],
+    ["childChoice", "🧸", "おもちゃか貯金か", "お小遣いの使い道を選ぼう。", "toyChoice"],
+    ["challenge", "🏅", "運動会", "運動会で活躍しよう。", "sports"],
+    ["childChoice", "🎹", "習い事選び", "習い事を選んで才能を伸ばそう。", "lessons"],
+    ["childEvent", "🧧", "お年玉", "お年玉をもらって貯金箱に入れた。", { piggy: 5 }],
+    ["challenge", "🔬", "自由研究・宿題", "夏休みの宿題を終わらせよう。", "study"],
+    ["childEvent", "🌻", "夏休み", "楽しい夏休み。運が伸びた。", { luck: 1, happiness: 1 }],
+    ["childEvent", "🎓", "中学校入学", "中学校に入学して友達が増えた。", { friend: true }],
+    ["challenge", "📝", "定期テスト", "定期テストで良い点を取ろう。", "schoolQuiz"],
+    ["childChoice", "⚽", "部活選び", "部活を選んで才能を伸ばそう。", "club"],
+    ["childEvent", "🎪", "文化祭", "文化祭で活躍した。魅力が伸びた。", { charm: 1, happiness: 1 }],
+    ["challenge", "🏆", "部活大会", "部活の大会で勝とう。", "sports"],
+    ["childChoice", "🍔", "アルバイト", "バイトで稼ぐか、勉強するか選ぼう。", "parttime"],
+    ["firstLove", "💘", "初恋", "初恋の人と出会った。"],
+    ["fate", "🃏", "運命カード", "人生の節目に運命カードを引く。"],
+    ["childEvent", "📚", "進路を考える", "将来を考えて勉強した。学力が伸びた。", { study: 1 }],
+    ["challenge", "🎯", "受験勉強", "受験勉強をがんばろう。", "study"],
+    ["childEvent", "🧳", "卒業旅行", "友達と卒業旅行へ行った。", { piggy: -2, happiness: 2, memory: "友達との卒業旅行" }],
+    ["childEvent", "🌱", "大人への一歩", "もうすぐ大人。貯金箱が元手になる。", { happiness: 1 }]
+  ];
+  return defs.map(function (d, i) {
+    return { i: i, type: d[0], icon: d[1], label: d[2], text: d[3], amt: 0,
+      kind: typeof d[4] === "string" ? d[4] : null, effect: (d[4] && typeof d[4] === "object") ? d[4] : null,
+      stop: d[0] === "childChoice" || d[0] === "fate" };
+  });
+}
+function buildBoard() {
+  var child = buildChildBoard();
+  var adult = buildAdultBoard().map(function (cell) {
+    var c = {};
+    Object.keys(cell).forEach(function (k) { c[k] = cell[k]; });
+    c.i = cell.i + ADULT_START;
+    return c;
+  });
+  adult[0].label = "大人スタート";
+  adult[0].icon = "🌅";
+  adult[0].text = "19歳、大人の人生が始まる。貯金箱が元手になった！";
+  // 友達の助け・初恋の人との再会・老後の楽しみ
+  adult[49] = { i: 79, type: "friendHelp", icon: "🤝", label: "友達の助け", amt: 0, kind: null, text: "子どもの頃の友達が助けてくれるかも。", stop: false };
+  adult[51] = { i: 81, type: "reunion", icon: "💞", label: "初恋の人と再会", amt: 0, kind: null, text: "初恋の人と再会した。", stop: false };
+  adult[79] = { i: 109, type: "oldEvent", icon: "🎣", label: "老後の趣味", amt: -20, kind: null, text: "趣味に打ち込んで充実した日々。", stop: false };
+  adult[82] = { i: 112, type: "oldEvent", icon: "🧳", label: "夫婦旅行", amt: -50, kind: null, text: "夫婦でゆったり旅行した。", stop: false };
+  adult[87] = { i: 117, type: "oldEvent", icon: "🧸", label: "孫と遊ぶ", amt: -10, kind: null, text: "孫たちと遊んで元気をもらった。", stop: false };
+  return child.concat(adult);
+}
+var BOARD = buildBoard();
+
+/* ===== アイテム40種 ===== */
+/* type: use=自分の番のはじめに使う / auto=自動発動 / passive=持っているだけで効果 / collect=収集系（上限外） */
+var ITEMS = [
+  { id: "reroll", icon: "🔄", name: "もう一度ルーレット券", price: 90, rarity: "rare", type: "use", desc: "使うと、この番のあともう1回ルーレットを回せる。" },
+  { id: "diceAdjust", icon: "🎲", name: "出目調整券", price: 60, rarity: "common", type: "use", desc: "次の出目に+1〜3を足せる（最大10）。" },
+  { id: "perfectStop", icon: "🎯", name: "ぴったり停止券", price: 300, rarity: "epic", type: "use", desc: "激レア。次の出目を1〜10から好きに選べる。" },
+  { id: "warp", icon: "🌀", name: "ワープチケット", price: 80, rarity: "rare", type: "use", desc: "3マス先へワープ。給料日や必ず止まるマスは飛ばせない。" },
+  { id: "pullback", icon: "↩️", name: "引き返し券", price: 40, rarity: "common", type: "use", desc: "3マス戻る。狙ったマスをやり直したいときに。" },
+  { id: "youth", icon: "🧪", name: "若返りドリンク", price: 70, rarity: "rare", type: "use", desc: "5マス戻ってやり直し。幸福度+2。" },
+  { id: "salaryDouble", icon: "💴", name: "給料2倍券", price: 80, rarity: "rare", type: "use", desc: "次の給料日の給料が2倍になる。" },
+  { id: "bonusBag", icon: "🧧", name: "ボーナス袋", price: 60, rarity: "common", type: "use", desc: "開けると50〜200万円がランダムでもらえる。" },
+  { id: "hesokuri", icon: "👛", name: "へそくり", price: 50, rarity: "common", type: "auto", desc: "お金がマイナスになりそうなとき自動発動して100万円助けてくれる。" },
+  { id: "lottery", icon: "🎟️", name: "宝くじ", price: 30, rarity: "common", type: "passive", desc: "持っていると、ときどき当選発表がある。当たれば300万円！" },
+  { id: "gold", icon: "🪙", name: "金塊", price: 120, rarity: "rare", type: "passive", desc: "株価変動マスで値上がりし、ゴール時に売却できる資産。" },
+  { id: "pointCard", icon: "💳", name: "ポイントカード", price: 40, rarity: "common", type: "passive", desc: "支払いのたびにポイントが貯まり、自分の番に換金できる（1ポイント=1万円）。" },
+  { id: "discount", icon: "🏷️", name: "割引クーポン", price: 60, rarity: "common", type: "auto", desc: "家を買うとき自動で20%割引になる。" },
+  { id: "inheritance", icon: "📜", name: "遺産相続券", price: 300, rarity: "epic", type: "use", desc: "激レア。使うと遺産500万円が入る。" },
+  { id: "omamori", icon: "🧿", name: "お守り", price: 60, rarity: "common", type: "auto", desc: "悪いお金イベントを1回無効にする。" },
+  { id: "suppli", icon: "💊", name: "健康サプリ", price: 50, rarity: "common", type: "passive", desc: "持っている間、病気の支払いが半額になる。" },
+  { id: "lawyer", icon: "⚖️", name: "弁護士カード", price: 90, rarity: "rare", type: "auto", desc: "事故・火災の支払いを1回免除する。" },
+  { id: "repair", icon: "🔧", name: "修理無料券", price: 50, rarity: "common", type: "auto", desc: "車や家電の修理代を1回無料にする。" },
+  { id: "debtErase", icon: "✂️", name: "借金帳消し券", price: 300, rarity: "epic", type: "use", desc: "激レア。借用書を1枚帳消しにする。" },
+  { id: "timeMachine", icon: "⏰", name: "タイムマシン", price: 150, rarity: "rare", type: "auto", desc: "80万円以上の大きな出費イベントを無かったことにする。" },
+  { id: "qualification", icon: "🎓", name: "資格証", price: 100, rarity: "rare", type: "passive", desc: "給料が10万円アップする（複数可）。" },
+  { id: "pc", icon: "💻", name: "最新パソコン", price: 80, rarity: "rare", type: "passive", desc: "数字タッチの制限時間が延び、仕事チャレンジが成功しやすくなる。" },
+  { id: "salesCar", icon: "🚙", name: "営業車", price: 90, rarity: "rare", type: "passive", desc: "仕事チャレンジ成功のボーナスが30万円増える。" },
+  { id: "meishi", icon: "🪪", name: "人脈の名刺", price: 50, rarity: "common", type: "use", desc: "紹介でお金か給料アップがもらえる。" },
+  { id: "promotionLetter", icon: "✉️", name: "昇進推薦状", price: 100, rarity: "rare", type: "auto", desc: "次の昇進・転職マスで確実に昇進し、給料+20万円。" },
+  { id: "ring", icon: "💍", name: "結婚指輪", price: 80, rarity: "rare", type: "passive", desc: "結婚時に持っていると幸福度が大きく上がる。" },
+  { id: "photo", icon: "🖼️", name: "家族写真", price: 50, rarity: "common", type: "passive", desc: "結婚後、ときどき幸福度が少しずつ上がる。" },
+  { id: "robot", icon: "🤖", name: "家事ロボット", price: 90, rarity: "rare", type: "passive", desc: "家事分担チャレンジが簡単になり、成功時の幸福度も上がる。" },
+  { id: "desk", icon: "🪑", name: "学習机", price: 60, rarity: "common", type: "passive", desc: "宿題お手伝いで子どもの将来ボーナスが増えやすくなる。" },
+  { id: "toy", icon: "🎮", name: "おもちゃ・ゲーム機", price: 50, rarity: "common", type: "passive", desc: "子どもがいると幸福度アップ。ただし2個以上あると維持費がかかる。" },
+  { id: "travelTicket", icon: "✈️", name: "旅行券", price: 100, rarity: "rare", type: "auto", desc: "家族旅行が無料になり、幸福度も大きく上がる。" },
+  { id: "presentTicket", icon: "🎁", name: "プレゼント券", price: 40, rarity: "common", type: "auto", desc: "夫婦クイズ不正解時のプレゼント代が無料になる。" },
+  { id: "swap", icon: "🔀", name: "位置交換カード", price: 120, rarity: "rare", type: "use", desc: "ゴールしていない他プレイヤーと場所を交換する。" },
+  { id: "osusowake", icon: "🤲", name: "おすそ分けカード", price: 70, rarity: "rare", type: "use", desc: "一番お金持ちのプレイヤーから少しもらう。" },
+  { id: "skipCard", icon: "💤", name: "1回休みカード", price: 100, rarity: "rare", type: "use", desc: "他プレイヤーを次の番に1回休ませる。" },
+  { id: "happySwap", icon: "💞", name: "幸福度交換カード", price: 90, rarity: "rare", type: "use", desc: "幸福度の一番高い人と幸福度を少し入れ替える。" },
+  { id: "omiyage", icon: "🗾", name: "ご当地お土産", price: 40, rarity: "common", type: "collect", desc: "収集系（上限外）。種類が集まるほどゴール時のボーナスが増える。" },
+  { id: "trophy", icon: "🏆", name: "トロフィー・勲章", price: 0, rarity: "rare", type: "collect", desc: "収集系（上限外）。チャレンジ好成績で入手し、1個100万円換算で最終順位に加算。" },
+  { id: "gem", icon: "💎", name: "宝石", price: 150, rarity: "rare", type: "collect", desc: "収集系（上限外）。1個150万円の資産だが、泥棒に盗まれることもある。" },
+  { id: "album", icon: "📔", name: "思い出アルバム", price: 0, rarity: "common", type: "collect", desc: "収集系（上限外）。結婚・子ども・旅行などの思い出が集まり、ゴールで1つ10万円換算。" }
+];
+var ITEM_BY_ID = {};
+ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
+var OMIYAGE_TYPES = ["北海道", "東北", "関東", "中部", "関西", "中国", "四国", "九州"];
+var ITEM_CAP = 5;
+function itemCount(p) {
+  return Object.keys(p.items || {}).reduce(function (sum, id) { return sum + p.items[id]; }, 0);
+}
+function hasItem(p, id) { return !!(p.items && p.items[id] > 0); }
+function consumeItem(p, id) {
+  if (!hasItem(p, id)) return false;
+  p.items[id]--;
+  if (p.items[id] <= 0) delete p.items[id];
+  return true;
+}
+function addMemory(p, n, label) { if (p.collect) p.collect.album += n; if (label && p.memories) p.memories.push(ageOf(p.pos) + "歳：" + label); }
+function gainItem(p, id, source) {
+  var item = ITEM_BY_ID[id];
+  if (!item) return "";
+  var msg;
+  if (item.type === "collect") {
+    if (id === "omiyage") {
+      var missing = OMIYAGE_TYPES.filter(function (t) { return p.collect.omiyage.indexOf(t) === -1; });
+      var type = missing.length ? pick(missing) : pick(OMIYAGE_TYPES);
+      if (p.collect.omiyage.indexOf(type) === -1) p.collect.omiyage.push(type);
+      msg = p.name + "はご当地お土産（" + type + "）を手に入れた！（" + p.collect.omiyage.length + "種類）";
+    } else if (id === "trophy") {
+      p.collect.trophy++;
+      msg = p.name + "はトロフィー・勲章を手に入れた！（計" + p.collect.trophy + "個）";
+    } else if (id === "gem") {
+      p.collect.gem++;
+      msg = p.name + "は宝石を手に入れた！（計" + p.collect.gem + "個）";
+    } else {
+      p.collect.album++;
+      msg = p.name + "の思い出アルバムに思い出が増えた。";
+    }
+    logMsg(msg);
+    return msg;
+  }
+  if (itemCount(p) >= ITEM_CAP) {
+    applyMoney(p, 30, "アイテムが上限（" + ITEM_CAP + "個）のため「" + item.name + "」を売った");
+    msg = p.name + "はアイテム上限のため「" + item.name + "」を売って" + fmt(30) + "にした。";
+    logMsg(msg);
+    return msg;
+  }
+  p.items[id] = (p.items[id] || 0) + 1;
+  msg = p.name + "は" + item.icon + "「" + item.name + "」を手に入れた！" + (source ? "（" + source + "）" : "");
+  logMsg(msg);
+  if (id === "qualification" && p.job) {
+    p.salary += 10;
+    logMsg(p.name + "：資格証で給料が" + fmt(p.salary) + "になった！");
+  }
+  if (id === "toy" && p.kids && p.kids.length) {
+    p.happiness += 3;
+    logMsg(p.name + "：子どもたちがおもちゃに大喜び！幸福度+3。");
+  }
+  return msg;
+}
+function randomItemId(allowEpic) {
+  var r = Math.random();
+  var rarity = allowEpic && r < 0.05 ? "epic" : r < 0.3 ? "rare" : "common";
+  var pool = ITEMS.filter(function (it) { return it.rarity === rarity && it.id !== "trophy" && it.id !== "album"; });
+  return pick(pool).id;
+}
+function gainRandomItem(p, source) { return gainItem(p, randomItemId(true), source); }
+function challengeReward(p, kind, result) {
+  var rewardable = ["change", "numtouch", "quiz", "rhythm", "health", "spouseQuiz", "datePlan", "housework", "homework", "familyTrip", "growth", "moving"];
+  if (!result || !result.success || rewardable.indexOf(kind) === -1) return "";
+  if (Math.random() < 0.35) return gainRandomItem(p, "チャレンジ成功のごほうび");
+  return "";
+}
+function shopChoice(p) {
+  var pool = ITEMS.filter(function (it) { return it.price > 0; });
+  var chosen = [];
+  while (chosen.length < 3) {
+    var cand = ITEM_BY_ID[randomItemId(true)];
+    if (cand.price > 0 && chosen.indexOf(cand) === -1) chosen.push(cand);
+  }
+  var options = chosen.map(function (it) {
+    return { label: it.icon + " " + it.name + "（" + fmt(it.price) + "）", desc: it.desc, apply: function () {
+      applyMoney(p, -it.price, "アイテムショップで「" + it.name + "」を買った");
+      return gainItem(p, it.id, "ショップで購入");
+    } };
+  });
+  options.push({ label: "買わない", desc: "何も買わずに出る。", apply: function () { return p.name + "はショップで何も買わなかった。"; } });
+  var cpu = options.length - 1;
+  if (p.cash >= 300 && itemCount(p) < ITEM_CAP) {
+    var affordable = chosen.map(function (it, i) { return it.price <= p.cash - 150 ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (affordable.length && Math.random() < 0.75) cpu = pick(affordable);
+  }
+  return makeChoice("🛒 アイテムショップ", p.name + "、何を買う？（所持金 " + fmt(p.cash) + "／アイテム " + itemCount(p) + "/" + ITEM_CAP + "個、収集系は上限外）", options, cpu);
+}
+
+
+var G = null;
+function newGame(configs, inherit) {
+  G = {
+    players: configs.map(function (c, idx) {
+      return {
+        name: c.name, color: c.color, type: c.type,
+        pos: 0, cash: 0, job: null, salary: 0,
+        pathChosen: false, uni: false, married: false, children: 0,
+        house: 0, houseBonus: 0, insAuto: false, insFire: false,
+        shares: 0, loans: 0, happiness: 0, workWins: 0, pendingChallenge: null,
+        spouse: null, kids: [], pendingKidNames: [], pendingGrowth: null,
+        items: {}, collect: { omiyage: [], trophy: 0, gem: 0, album: 0 }, points: 0,
+        extraTurns: 0, diceBonus: 0, houseStage: 0,
+        talent: { study: 2, body: 2, charm: 2, luck: 2 }, personality: null, fate: null,
+        piggy: 0, adultStarted: false, friends: [], firstLove: null, memories: [], title: null, path: null, dreamJob: false, nextRoll: null, salaryDouble: false, skipNext: false, turnCount: 0,
+        finished: false, rank: 0, total: null, breakdown: null
+      };
+    }),
+    turn: 0, stockPrice: 50, goldPrice: 100, goalCount: 0, over: false, log: [], lastEvent: ""
+  };
+  G.players.forEach(function (p, idx) {
+    p.memories.push("0歳：誕生");
+    if (inherit && inherit[idx]) {
+      p.piggy += inherit[idx].cash || 0;
+      if (inherit[idx].talent) {
+        Object.keys(p.talent).forEach(function (k) { p.talent[k] += inherit[idx].talent[k] || 0; });
+      }
+      logMsg(p.name + "は親から資産" + fmt(inherit[idx].cash || 0) + "と才能の一部を引き継いだ。");
+    }
+  });
+  logMsg("ゲームスタート！0歳の赤ちゃんから100歳ゴールまでの一生が始まる。");
+  return G;
+}
+function logMsg(s) { if (G) G.log.unshift(s); }
+function fmt(n) { return n.toLocaleString("ja-JP") + "万円"; }
+function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function applyMoney(p, amt, reason) {
+  p.cash += amt;
+  if (reason) logMsg(p.name + "：" + reason + "（" + (amt >= 0 ? "+" : "") + fmt(amt) + "）");
+  if (amt < 0 && hasItem(p, "pointCard")) p.points += Math.floor(-amt / 10);
+  while (p.cash < 0 && hasItem(p, "hesokuri")) {
+    consumeItem(p, "hesokuri");
+    p.cash += 100;
+    logMsg(p.name + "：👛 へそくりが自動発動！100万円でピンチを切り抜けた。");
+  }
+  if (p.cash < 0) {
+    var notes = Math.ceil(-p.cash / LOAN_UNIT);
+    p.loans += notes;
+    p.cash += notes * LOAN_UNIT;
+    logMsg(p.name + "：お金が足りない！借用書を" + notes + "枚（" + fmt(notes * LOAN_UNIT) + "）借りた。返済は1枚" + fmt(LOAN_REPAY) + "。");
+  }
+}
+function assignJob(p) {
+  var talentSum = p.talent.study + p.talent.body + p.talent.charm + p.talent.luck;
+  var pool = p.path === "uni" ? JOBS_UNI : p.path === "senmon" ? JOBS_SENMON : JOBS_NORMAL;
+  if (talentSum >= 20 || Math.max(p.talent.study, p.talent.body, p.talent.charm) >= 8) {
+    pool = pool.concat(JOBS_DREAM);
+  }
+  var job = pick(pool);
+  p.dreamJob = JOBS_DREAM.indexOf(job) !== -1;
+  p.job = job.name; p.salary = job.salary + ((p.items && p.items.qualification) || 0) * 10 +
+    (p.personality === "努力家" ? 5 : 0);
+  if (p.dreamJob) logMsg(p.name + "：才能が認められて夢の職業ルートに入った！収入の波は大きい。");
+  p.memories.push(ageOf(p.pos) + "歳：" + job.name + "に就職");
+  logMsg(p.name + "：" + job.name + "に就職！給料は給料日ごとに" + fmt(p.salary) + "。");
+  return job;
+}
+function isStopCell(p, cell) {
+  if (!cell.stop) return false;
+  if (cell.type === "branch") return !p.pathChosen;
+  if (cell.type === "marriage") return !p.married;
+  if (cell.type === "job") return !p.job;
+  if (cell.type === "child") return p.married && (!p.kids || p.kids.length === 0);
+  return true;
+}
+function becomeAdult(p) {
+  if (p.adultStarted || p.pos < ADULT_START) return;
+  p.adultStarted = true;
+  var grant = 170 + p.piggy;
+  p.cash += grant;
+  logMsg(p.name + "は大人になった！貯金箱と元手を合わせて" + fmt(grant) + "が所持金になった。");
+  p.piggy = 0;
+}
+function stepOnce(p) {
+  if (p.pos < GOAL) p.pos++;
+  becomeAdult(p);
+  var cell = BOARD[p.pos];
+  if (cell.type === "payday" && p.job) {
+    var pay = p.salary;
+    if (p.dreamJob) pay = Math.round(p.salary * (0.5 + Math.random() * 1.3));
+    if (p.fate === "大器晩成" && p.pos >= 90) pay += 20;
+    if (p.salaryDouble) {
+      p.salaryDouble = false;
+      applyMoney(p, pay * 2, "給料日！給料2倍券で" + p.job + "の給料が2倍");
+    } else {
+      applyMoney(p, pay, "給料日！" + p.job + "の給料" + (p.dreamJob ? "（収入の波あり）" : ""));
+    }
+  }
+  if (cell.type === "goal") finishPlayer(p);
+  return cell;
+}
+function decideTitle(p) {
+  var talentSum = p.talent.study + p.talent.body + p.talent.charm + p.talent.luck;
+  if (p.breakdown && p.breakdown.assets >= 2500) return "大金持ちの人生";
+  if (p.fate === "波乱万丈" || p.loans >= 5) return "波乱万丈な人生";
+  if (p.children >= 2 && p.happiness >= 25) return "家族円満な人生";
+  if (p.happiness >= 35) return "幸せな人生";
+  if (talentSum >= 30) return "才能開花の人生";
+  if (p.salary >= 100) return "仕事一筋の人生";
+  return "長生き名人の人生";
+}
+function finishPlayer(p) {
+  if (p.finished) return;
+  p.finished = true;
+  G.goalCount++;
+  p.rank = G.goalCount;
+  var bonus = (GOAL_BONUS[Math.min(p.rank, 4) - 1] || 0) + (p.fate === "健康長寿" ? 100 : 0);
+  var houseSale = p.house ? Math.round(p.house * (0.8 + Math.random() * 0.7)) + p.houseBonus : 0;
+  var stockSale = p.shares * G.stockPrice;
+  var childBonus = p.children * CHILD_BONUS;
+  var loanRepay = p.loans * LOAN_REPAY;
+  var happyValue = p.happiness * HAPPY_VALUE;
+  var kidFuture = (p.kids || []).reduce(function (sum, k) { return sum + k.futureBonus; }, 0);
+  var goldSale = ((p.items && p.items.gold) || 0) * G.goldPrice;
+  var omiyageBonus = p.collect.omiyage.length * 30 + (p.collect.omiyage.length >= 5 ? 200 : 0);
+  var assets = p.cash + houseSale + stockSale + goldSale + p.collect.gem * 150 + omiyageBonus - loanRepay;
+  var memoryValue = p.collect.album * MEMORY_VALUE;
+  var trophyValue = p.collect.trophy * TROPHY_VALUE;
+  var childTotal = childBonus + kidFuture;
+  p.breakdown = { cash: p.cash, bonus: bonus, houseSale: houseSale, stockSale: stockSale, childBonus: childBonus,
+    loanRepay: loanRepay, happiness: p.happiness, happyValue: happyValue, kidFuture: kidFuture,
+    assets: assets, memoryValue: memoryValue, memories: p.collect.album, trophyValue: trophyValue,
+    trophies: p.collect.trophy, childTotal: childTotal };
+  p.total = assets + happyValue + memoryValue + childTotal + trophyValue + bonus;
+  p.title = decideTitle(p);
+  p.memories.push("100歳：100歳のお祝いでゴール（称号「" + p.title + "」）");
+  logMsg("🎂 " + p.name + "が" + p.rank + "着で100歳ゴール！長生きボーナス" + fmt(bonus) + "、総資産" + fmt(p.total) + "、称号「" + p.title + "」。");
+}
+
+function makeChoice(title, text, options, cpuIndex) {
+  return { title: title, text: text, options: options, cpuIndex: cpuIndex };
+}
+function decidePersonality(p) {
+  var t = p.talent;
+  var max = Math.max(t.study, t.body, t.charm, t.luck);
+  if (t.study === max) p.personality = t.study >= 8 ? "天才肌" : "努力家";
+  else if (t.charm === max) p.personality = "人気者";
+  else if (t.body === max) p.personality = "元気者";
+  else p.personality = "マイペース";
+  return p.personality;
+}
+function branchChoice(p) {
+  decidePersonality(p);
+  return makeChoice("🎓 進路選択", p.name + "（性格：" + p.personality + "）、どちらの道へ進む？", [
+    { label: "大学へ進む", desc: "費用" + fmt(UNI_COST) + "を払う（足りなければ借金）。就職マスで給料の高い職業に就ける。学力が高いと有利。", apply: function () {
+        p.pathChosen = true; p.uni = true; p.path = "uni";
+        applyMoney(p, -UNI_COST, "大学へ進学。学費を払った");
+        return p.name + "は大学へ進学した！高給の職業を目指そう。";
+      } },
+    { label: "専門学校へ進む", desc: "費用" + fmt(150) + "を払う。就職マスで専門職（給料中〜高め）に就ける。", apply: function () {
+        p.pathChosen = true; p.uni = false; p.path = "senmon";
+        applyMoney(p, -150, "専門学校へ進学。学費を払った");
+        return p.name + "は専門学校へ進学した！手に職をつけよう。";
+      } },
+    { label: "すぐ就職する", desc: "今すぐ就職面接チャレンジ。すぐ給料が入るが給料は低め。", apply: function () {
+        p.pathChosen = true; p.uni = false; p.path = "job";
+        p.pendingChallenge = "interview";
+        return p.name + "はすぐ就職の道へ。就職面接チャレンジに挑戦！";
+      } }
+  ], p.talent.study >= 6 ? 0 : Math.random() < 0.45 ? 0 : Math.random() < 0.6 ? 1 : 2);
+}
+function houseChoice(p) {
+  if (p.house) {
+    return makeChoice("🏡 リフォーム", p.name + "の家（購入価格" + fmt(p.house) + "）をリフォームする？", [
+      { label: "リフォームする（" + fmt(200) + "）", desc: "ゴール時の売却額が" + fmt(300) + "上乗せされる見込み。", apply: function () {
+          p.houseStage = 2;
+          applyMoney(p, -200, "家をリフォームした"); p.houseBonus += 300;
+          return p.name + "は家をリフォームした。売却額アップが見込める！";
+        } },
+      { label: "しない", desc: "今のまま暮らす。", apply: function () { p.houseStage = 2; return p.name + "はリフォームを見送った。"; } }
+    ], p.cash >= 300 ? 0 : 1);
+  }
+  var tiers = [
+    { label: "小さな家 " + fmt(800), price: 800 },
+    { label: "一戸建て " + fmt(1500), price: 1500 },
+    { label: "豪邸 " + fmt(2500), price: 2500 }
+  ];
+  var options = tiers.map(function (t) {
+    return { label: t.label + "を買う", desc: "ゴール時に売却して精算（価格は0.8〜1.5倍に変動）。足りなければ借金になる。", apply: function () {
+      p.houseStage = p.pos >= ADULT_START + 70 ? 2 : 1;
+      p.house = t.price;
+      p.happiness += 3;
+      p.pendingChallenge = "moving";
+      var payPrice = t.price;
+      if (hasItem(p, "discount")) {
+        consumeItem(p, "discount");
+        payPrice = Math.round(t.price * 0.8);
+        logMsg(p.name + "：🏷️ 割引クーポンで家が20%割引になった！");
+      }
+      applyMoney(p, -payPrice, t.label + "を購入した");
+      return p.name + "は" + t.label + "を買った！";
+    } };
+  });
+  options.push({ label: "買わない", desc: "賃貸暮らしを続ける。", apply: function () { p.houseStage = p.pos >= ADULT_START + 70 ? 2 : 1; return p.name + "は家の購入を見送った。"; } });
+  var cpu = 3;
+  if (p.cash >= 1600) cpu = 1; else if (p.cash >= 700) cpu = 0;
+  if (p.cash >= 2800 && Math.random() < 0.4) cpu = 2;
+  return makeChoice("🏡 家の購入", p.name + "、マイホームを買う？（所持金 " + fmt(p.cash) + "）", options, cpu);
+}
+function insuranceChoice(p) {
+  if (p.insAuto && p.insFire) return null;
+  var options = [];
+  if (!p.insAuto) options.push({ label: "自動車保険に入る（" + fmt(INS_AUTO_PRICE) + "）", desc: "交通事故の支払いが免除される。", apply: function () {
+    p.insAuto = true; applyMoney(p, -INS_AUTO_PRICE, "自動車保険に加入");
+    return p.name + "は自動車保険に入った。";
+  } });
+  if (!p.insFire) options.push({ label: "火災保険に入る（" + fmt(INS_FIRE_PRICE) + "）", desc: "火災の支払いが免除される。", apply: function () {
+    p.insFire = true; applyMoney(p, -INS_FIRE_PRICE, "火災保険に加入");
+    return p.name + "は火災保険に入った。";
+  } });
+  if (!p.insAuto && !p.insFire) options.push({ label: "両方入る（" + fmt(INS_BOTH_PRICE) + "・割引）", desc: "自動車＋火災の両方に加入。", apply: function () {
+    p.insAuto = true; p.insFire = true; applyMoney(p, -INS_BOTH_PRICE, "自動車・火災保険に加入");
+    return p.name + "は両方の保険に入った。";
+  } });
+  options.push({ label: "入らない", desc: "事故が起きたら全額自己負担。", apply: function () { return p.name + "は保険に入らなかった。"; } });
+  var cpu = options.length - 1;
+  if (p.cash >= 250) cpu = (!p.insAuto && !p.insFire) ? 2 : 0;
+  else if (p.cash >= 120) cpu = 0;
+  return makeChoice("🛡️ 保険", p.name + "、保険に入る？（所持金 " + fmt(p.cash) + "）", options, cpu);
+}
+function stockChoice(p) {
+  var price = G.stockPrice;
+  var options = [1, 5, 10].map(function (n) {
+    return { label: n + "株買う（" + fmt(price * n) + "）", desc: "現在の株価は1株" + fmt(price) + "。株価変動マスやゴール精算で値上がり・値下がりする。", apply: function () {
+      p.shares += n; applyMoney(p, -price * n, "株を" + n + "株買った");
+      return p.name + "は株を" + n + "株買った（保有" + p.shares + "株）。";
+    } };
+  });
+  if (p.shares > 0) options.push({ label: "全部売る（" + fmt(price * p.shares) + "）", desc: "保有" + p.shares + "株を今の株価で売却する。", apply: function () {
+    var gain = price * p.shares; p.shares = 0;
+    applyMoney(p, gain, "株を全部売った");
+    return p.name + "は株を全部売って" + fmt(gain) + "手に入れた。";
+  } });
+  options.push({ label: "買わない", desc: "様子を見る。", apply: function () { return p.name + "は株を見送った。"; } });
+  var cpu = options.length - 1;
+  if (price <= 60 && p.cash >= price * 5 + 200) cpu = 1;
+  else if (price <= 45 && p.cash >= price + 150) cpu = 0;
+  if (price >= 120 && p.shares > 0) cpu = 3;
+  return makeChoice("📊 株・投資", p.name + "、株を買う？（株価1株" + fmt(price) + "／所持金 " + fmt(p.cash) + "／保有" + p.shares + "株）", options, cpu);
+}
+function promotionChoice(p) {
+  if (!p.job) { assignJob(p); return null; }
+  var pool = p.path === "uni" ? JOBS_UNI : p.path === "senmon" ? JOBS_SENMON : JOBS_NORMAL;
+  var avg = pool.reduce(function (s, j) { return s + j.salary; }, 0) / pool.length;
+  return makeChoice("⬆️ 昇進・転職", p.name + "（" + p.job + "・給料" + fmt(p.salary) + "）、どうする？", [
+    { label: "今の仕事で昇進", desc: "給料が" + fmt(10) + "上がる。", apply: function () {
+        p.salary += 10; p.happiness += 1;
+        logMsg(p.name + "：昇進して給料が" + fmt(p.salary) + "になった！");
+        return p.name + "は昇進！給料は" + fmt(p.salary) + "に。";
+      } },
+    { label: "転職に挑戦", desc: "新しい職業に変わる。給料が上がるか下がるかは運次第。", apply: function () {
+        var old = p.job, oldSalary = p.salary;
+        var job = pick(pool); p.job = job.name; p.salary = job.salary;
+        logMsg(p.name + "：" + old + "から" + job.name + "へ転職。給料は" + fmt(oldSalary) + "→" + fmt(job.salary) + "。");
+        return p.name + "は" + job.name + "へ転職！給料は" + fmt(job.salary) + "になった。";
+      } }
+  ], p.salary < avg - 5 ? 1 : 0);
+}
+
+
+var FRIEND_NAMES = ["ゆうた", "さくら", "けん", "みゆ", "だいち", "あや", "そう", "りな", "かいと", "ほのか"];
+var FATE_CARDS = [
+  { name: "大器晩成", desc: "後半（60歳以降）の給料が毎回+20万円になる。" },
+  { name: "波乱万丈", desc: "お金イベントの増減が1.5倍になる。良いことも悪いことも大きい。" },
+  { name: "幸運の星", desc: "運の才能が+3される。" },
+  { name: "健康長寿", desc: "病気の支払いが半額になり、100歳ゴールで長生きボーナス+100万円。" },
+  { name: "家族円満", desc: "幸福度+5。家族との絆が深まる。" },
+  { name: "仕事一筋", desc: "学力+2。将来の仕事に活きる。" }
+];
+function drawFate(p) {
+  var card = pick(FATE_CARDS);
+  p.fate = card.name;
+  if (card.name === "幸運の星") p.talent.luck += 3;
+  if (card.name === "家族円満") p.happiness += 5;
+  if (card.name === "仕事一筋") p.talent.study += 2;
+  var msg = "🃏 " + p.name + "（" + ageOf(p.pos) + "歳）は運命カード「" + card.name + "」を引いた！" + card.desc;
+  logMsg(msg);
+  p.memories.push(ageOf(p.pos) + "歳：運命カード「" + card.name + "」");
+  return msg;
+}
+function childChoice(p, kind) {
+  if (kind === "toyChoice") {
+    return makeChoice("🧸 おもちゃか貯金か", p.name + "（" + ageOf(p.pos) + "歳）、お小遣いをどうする？（貯金箱 " + p.piggy + "万円）", [
+      { label: "おもちゃを買う", desc: "貯金箱-3万円、幸福度+2。", apply: function () {
+          p.piggy = Math.max(0, p.piggy - 3); p.happiness += 2;
+          return p.name + "はおもちゃを買って大喜び！幸福度+2。";
+        } },
+      { label: "貯金箱に貯める", desc: "貯金箱+3万円。大人になったときの元手になる。", apply: function () {
+          p.piggy += 3;
+          return p.name + "はお小遣いを貯金箱に貯めた（" + p.piggy + "万円）。";
+        } }
+    ], Math.random() < 0.5 ? 0 : 1);
+  }
+  if (kind === "lessons") {
+    var lessons = [
+      { label: "ピアノ", key: "charm", desc: "魅力+2" },
+      { label: "サッカー", key: "body", desc: "体力+2" },
+      { label: "そろばん", key: "study", desc: "学力+2" },
+      { label: "絵画教室", key: "charm", desc: "魅力+1・学力+1" }
+    ];
+    return makeChoice("🎹 習い事選び", p.name + "（" + ageOf(p.pos) + "歳）、習い事を選んで才能を伸ばそう（貯金箱-2万円）。",
+      lessons.map(function (l) {
+        return { label: l.label, desc: l.desc, apply: function () {
+          p.piggy = Math.max(0, p.piggy - 2);
+          p.talent[l.key] += l.label === "絵画教室" ? 1 : 2;
+          if (l.label === "絵画教室") p.talent.study += 1;
+          p.memories.push(ageOf(p.pos) + "歳：習い事は" + l.label);
+          return p.name + "は" + l.label + "を始めた！" + l.desc + "。";
+        } };
+      }), randInt(0, 3));
+  }
+  if (kind === "club") {
+    var clubs = [
+      { label: "運動部", key: "body", desc: "体力+2" },
+      { label: "文化部", key: "charm", desc: "魅力+2" },
+      { label: "帰宅部", key: "luck", desc: "運+1・友達ができる" }
+    ];
+    return makeChoice("⚽ 部活選び", p.name + "（" + ageOf(p.pos) + "歳）、部活を選ぼう。",
+      clubs.map(function (c) {
+        return { label: c.label, desc: c.desc, apply: function () {
+          p.talent[c.key] += c.label === "帰宅部" ? 1 : 2;
+          if (c.label === "帰宅部") p.friends.push(pick(FRIEND_NAMES));
+          p.memories.push(ageOf(p.pos) + "歳：部活は" + c.label);
+          return p.name + "は" + c.label + "に入った！" + c.desc + "。";
+        } };
+      }), randInt(0, 2));
+  }
+  // parttime
+  return makeChoice("🍔 アルバイト", p.name + "（" + ageOf(p.pos) + "歳）、高校時代の過ごし方は？", [
+    { label: "アルバイトで稼ぐ", desc: "貯金箱+8万円。ただし学力が下がるかもしれない。", apply: function () {
+        p.piggy += 8;
+        if (Math.random() < 0.5 && p.talent.study > 0) p.talent.study--;
+        return p.name + "はアルバイトで稼いで貯金箱が" + p.piggy + "万円になった。";
+      } },
+    { label: "勉強に集中する", desc: "学力+2。", apply: function () {
+        p.talent.study += 2;
+        return p.name + "は勉強に集中して学力が伸びた（" + p.talent.study + "）。";
+      } }
+  ], p.talent.study >= 6 ? 1 : 0);
+}
+
+function resolveLanding(p) {
+  var cell = BOARD[p.pos];
+  var res = { message: "", sound: null, choice: null, challenge: null };
+  switch (cell.type) {
+    case "start":
+      res.message = p.pos === 0 ? "👶 " + p.name + "が誕生した！0歳から人生スタート。" : "🌅 " + p.name + "は大人になった（19歳）。";
+      break;
+    case "childEvent": {
+      var eff = cell.effect || {};
+      if (eff.study) p.talent.study += eff.study;
+      if (eff.body) p.talent.body += eff.body;
+      if (eff.charm) p.talent.charm += eff.charm;
+      if (eff.luck) p.talent.luck += eff.luck;
+      if (eff.piggy) p.piggy = Math.max(0, p.piggy + eff.piggy);
+      if (eff.happiness) p.happiness += eff.happiness;
+      if (eff.friend) p.friends.push(pick(FRIEND_NAMES));
+      if (eff.memory) addMemory(p, 1, eff.memory);
+      res.message = cell.icon + " " + p.name + "（" + ageOf(p.pos) + "歳）：" + cell.text +
+        (eff.friend ? " 友達の" + p.friends[p.friends.length - 1] + "ができた。" : "");
+      logMsg(res.message);
+      res.sound = "child";
+      break;
+    }
+    case "childChoice": res.choice = childChoice(p, cell.kind); break;
+    case "fate":
+      res.message = drawFate(p);
+      res.sound = "marriage";
+      break;
+    case "firstLove": {
+      p.firstLove = pick(SPOUSE_NAMES);
+      p.happiness += 2;
+      p.memories.push(ageOf(p.pos) + "歳：初恋の人" + p.firstLove + "さんと出会う");
+      res.message = "💘 " + p.name + "（" + ageOf(p.pos) + "歳）は" + p.firstLove + "さんに初恋をした。幸福度+2。大人になって再会できるかも…";
+      logMsg(res.message);
+      res.sound = "marriage";
+      break;
+    }
+    case "friendHelp":
+      if (p.friends.length) {
+        var helpAmt = randInt(50, 150);
+        applyMoney(p, helpAmt, "友達の" + p.friends[0] + "からの仕事紹介");
+        res.message = "🤝 子どもの頃の友達" + p.friends[0] + "が仕事を紹介してくれた！" + fmt(helpAmt) + "もらった。";
+      } else {
+        p.friends.push(pick(FRIEND_NAMES));
+        res.message = "🤝 " + p.name + "は新しい友達" + p.friends[0] + "ができた。";
+      }
+      logMsg(res.message);
+      res.sound = "money";
+      break;
+    case "reunion":
+      p.happiness += 3;
+      addMemory(p, 1, "初恋の人と再会");
+      res.message = "💞 " + p.name + "は初恋の人" + (p.firstLove || "あの人") + "さんと再会した。懐かしい気持ちで幸福度+3。";
+      logMsg(res.message);
+      res.sound = "marriage";
+      break;
+    case "oldEvent": {
+      var oldCost = cell.amt;
+      if (cell.label === "夫婦旅行" && !p.married) oldCost = -30;
+      applyMoney(p, oldCost, cell.label);
+      p.happiness += 3;
+      addMemory(p, 1, cell.label);
+      res.message = cell.icon + " " + p.name + "（" + ageOf(p.pos) + "歳）：" + cell.text + "幸福度+3（費用" + fmt(-oldCost) + "）。";
+      res.sound = "child";
+      break;
+    }
+    case "branch":
+      if (!p.pathChosen) res.choice = branchChoice(p);
+      else res.message = p.name + "は進路選択マスを通過した。";
+      break;
+    case "job":
+      if (!p.job) res.challenge = { kind: "interview" };
+      else res.message = p.name + "は" + p.job + "として働いている（給料" + fmt(p.salary) + "）。";
+      break;
+    case "challenge": {
+      var kind = cell.kind;
+      var needsSpouse = kind === "spouseQuiz" || kind === "datePlan" || kind === "housework" || kind === "familyTrip";
+      if ((needsSpouse && !p.married) || (kind === "homework" && (!p.kids || p.kids.length === 0))) {
+        kind = ["change", "quiz", "numtouch"][cell.i % 3]; // 家族がいない場合は仕事チャレンジに置き換え
+      }
+      res.challenge = { kind: kind };
+      break;
+    }
+    case "payday":
+      res.message = p.job ? "💴 " + p.name + "の給料日！給料" + fmt(p.salary) + "が入った。" : p.name + "はまだ無職で給料なし…";
+      res.sound = p.job ? "money" : null;
+      break;
+    case "marriage":
+      if (!p.married) {
+        res.challenge = { kind: "propose" };
+      } else {
+        applyMoney(p, 50, "結婚記念日のお祝い");
+        res.message = "💐 " + p.name + "の結婚記念日。お祝い" + fmt(50) + "をもらった。";
+        res.sound = "money";
+      }
+      break;
+    case "child":
+      if (p.married) {
+        res.challenge = { kind: "childcare" };
+      } else {
+        applyMoney(p, 30, "親戚の子のお世話のお礼");
+        res.message = p.name + "は親戚の子を預かり、お礼に" + fmt(30) + "もらった。";
+        res.sound = "money";
+      }
+      break;
+    case "grandchild":
+      if (p.children > 0) {
+        p.happiness += 3;
+        applyMoney(p, -50, "孫誕生のお祝いを贈った");
+        res.message = "🧸 " + p.name + "に孫が生まれた！お祝いに" + fmt(50) + "贈った。";
+      } else {
+        applyMoney(p, 40, "地域の子どもたちと交流");
+        res.message = p.name + "は地域の子どもたちと交流し、謝礼" + fmt(40) + "をもらった。";
+        res.sound = "money";
+      }
+      break;
+    case "house": res.choice = houseChoice(p); break;
+    case "shop": res.choice = shopChoice(p); break;
+    case "itemget":
+      res.message = "🎁 " + gainRandomItem(p, "イベントで入手");
+      res.sound = "money";
+      break;
+    case "insurance": {
+      var c = insuranceChoice(p);
+      if (c) res.choice = c;
+      else { applyMoney(p, 30, "保険の無事故割引"); res.message = "🛡️ " + p.name + "は保険加入済み。無事故割引で" + fmt(30) + "戻ってきた。"; res.sound = "money"; }
+      break;
+    }
+    case "stock": res.choice = stockChoice(p); break;
+    case "stockprice": {
+      var rate = 0.6 + Math.random() * 1.0;
+      var old = G.stockPrice;
+      G.stockPrice = Math.max(10, Math.min(250, Math.round(G.stockPrice * rate)));
+      G.goldPrice += 15;
+      var dir = G.stockPrice >= old ? "上がった" : "下がった";
+      res.message = "📊 株価が" + fmt(old) + "→" + fmt(G.stockPrice) + "に" + dir + "！" +
+        (p.shares ? " " + p.name + "の保有株（" + p.shares + "株）は" + fmt(p.shares * G.stockPrice) + "の価値。" : "") +
+        " 金塊の価格は1個" + fmt(G.goldPrice) + "になった。";
+      logMsg(res.message);
+      res.sound = G.stockPrice >= old ? "money" : "pay";
+      break;
+    }
+    case "promotion": {
+      if (p.job && hasItem(p, "promotionLetter")) {
+        consumeItem(p, "promotionLetter");
+        p.salary += 20; p.happiness += 1;
+        res.message = "✉️ " + p.name + "は昇進推薦状で確実に昇進！給料は" + fmt(p.salary) + "になった。";
+        logMsg(res.message);
+        res.sound = "money";
+        break;
+      }
+      var pc = promotionChoice(p);
+      if (pc) res.choice = pc;
+      else res.message = p.name + "は" + p.job + "に就職した（給料" + fmt(p.salary) + "）。";
+      break;
+    }
+    case "accidentCar":
+      if (p.insAuto) {
+        res.message = "💥 " + p.name + "は交通事故を起こしたが、自動車保険で支払いは免除された！";
+        logMsg(res.message); res.sound = "child";
+      } else if (hasItem(p, "lawyer")) {
+        consumeItem(p, "lawyer");
+        res.message = "💥 " + p.name + "は交通事故を起こしたが、弁護士カードで支払いは免除された！";
+        logMsg(res.message); res.sound = "child";
+      } else if (p.friends.length && Math.random() < 0.3) {
+        applyMoney(p, -75, "交通事故（友達が半分助けてくれた）");
+        res.message = "💥 " + p.name + "は交通事故！友達の" + p.friends[0] + "が半分助けてくれて" + fmt(75) + "で済んだ。";
+        logMsg(res.message); res.sound = "child";
+      } else {
+        applyMoney(p, -150, "交通事故の修理・賠償");
+        res.message = "💥 " + p.name + "は交通事故！保険に入っておらず" + fmt(150) + "払った…";
+        res.sound = "pay";
+      }
+      break;
+    case "accidentFire": {
+      var dmg = p.house ? 300 : 80;
+      if (p.insFire) {
+        res.message = "🔥 " + p.name + "の家で火災があったが、火災保険で支払いは免除された！";
+        logMsg(res.message); res.sound = "child";
+      } else if (hasItem(p, "lawyer")) {
+        consumeItem(p, "lawyer");
+        res.message = "🔥 " + p.name + "の家で火災があったが、弁護士カードで支払いは免除された！";
+        logMsg(res.message); res.sound = "child";
+      } else {
+        applyMoney(p, -dmg, p.house ? "火災の修理費" : "火災で家財が被害");
+        res.message = "🔥 " + p.name + "は火災の被害！" + fmt(dmg) + "払った…";
+        res.sound = "pay";
+      }
+      break;
+    }
+    case "goal":
+      res.message = "🎂 " + p.name + "が100歳ゴール（" + p.rank + "着）！総資産は" + fmt(p.total) + "、称号「" + p.title + "」。";
+      res.sound = "goal";
+      break;
+    default: {
+      var amt = cell.amt;
+      if (cell.kind === "theft") {
+        if (p.collect.gem > 0) {
+          p.collect.gem--;
+          res.message = "🦹 " + p.name + "の宝石が泥棒に盗まれた！（残り" + p.collect.gem + "個）";
+          res.sound = "pay";
+        } else {
+          applyMoney(p, -30, "泥棒に財布をすられた");
+          res.message = "🦹 " + p.name + "は泥棒に財布をすられ、" + fmt(30) + "失った…";
+          res.sound = "pay";
+        }
+        logMsg(res.message);
+        break;
+      }
+      if (cell.kind === "lottery") {
+        var r = Math.random();
+        amt = r < 0.08 ? 500 : r < 0.3 ? 100 : r < 0.6 ? 20 : -20;
+        applyMoney(p, amt, cell.label);
+        res.message = cell.icon + " " + p.name + "：" + cell.text + (amt > 0 ? " " + fmt(amt) + "当たった！" : " はずれ…" + fmt(-amt) + "の出費。");
+      } else if (cell.kind === "tax") {
+        amt = -Math.max(20, Math.round(p.cash * 0.1));
+        applyMoney(p, amt, cell.label);
+        res.message = cell.icon + " " + p.name + "：" + cell.text + " " + fmt(-amt) + "払った。";
+      } else {
+        var note = "";
+        if (p.fate === "波乱万丈" && amt !== 0) amt = Math.round(amt * 1.5);
+        if (amt < 0 && (cell.label === "病気" || cell.label === "大きな病気") && (hasItem(p, "suppli") || p.fate === "健康長寿")) {
+          amt = Math.ceil(amt / 2);
+          note = " 健康サプリで医療費が半額になった。";
+        }
+        if (amt < 0 && (cell.label === "車の修理" || cell.label === "家電故障") && hasItem(p, "repair")) {
+          consumeItem(p, "repair");
+          amt = 0;
+          note = " 修理無料券で無料になった！";
+        }
+        if (amt < 0 && hasItem(p, "omamori")) {
+          consumeItem(p, "omamori");
+          amt = 0;
+          note = " お守りが悪いイベントを無効にしてくれた！";
+        }
+        applyMoney(p, amt, cell.label);
+        res.message = cell.icon + " " + p.name + "：" + cell.text + "（" + (amt >= 0 ? "+" : "") + fmt(amt) + "）" + note;
+        if (amt <= -80 && hasItem(p, "timeMachine")) {
+          consumeItem(p, "timeMachine");
+          applyMoney(p, -amt, "タイムマシンで無かったことにした");
+          res.message += " ⏰ タイムマシンで無かったことになった！";
+        }
+      }
+      res.sound = amt >= 0 ? "money" : "pay";
+    }
+  }
+  if (res.message) G.lastEvent = res.message;
+  return res;
+}
+
+/* ===== 家族（配偶者・子ども） ===== */
+var SPOUSE_NAMES = ["はるか", "けんた", "みさき", "たくや", "あおい", "しょう", "ゆい", "だいき", "なな", "りょう"];
+var FOOD_POOL = ["寿司", "ラーメン", "カレー", "パスタ", "焼肉", "そば", "オムライス", "餃子"];
+var TRIP_POOL = ["温泉", "海", "山", "京都", "北海道", "沖縄", "テーマパーク", "キャンプ"];
+var GIFT_POOL = ["花束", "本", "アクセサリー", "スイーツ", "時計", "旅行券"];
+var KID_NAMES = ["そら", "はな", "ゆう", "あかり", "れん", "みお", "そうた", "ひまり", "かい", "つむぎ", "りく", "めい"];
+var KID_PERSONALITIES = ["勉強好き", "スポーツ好き", "芸術好き", "音楽好き", "自然好き"];
+var GROWTH_STAGES = ["入園", "運動会・発表会", "受験", "卒業・就職"];
+var GROWTH_OFFSETS = [6, 16, 26, 36]; // 誕生マスからの距離で成長イベント発生
+function makeSpouse() {
+  var month = randInt(1, 12), day = randInt(1, 28);
+  var season = month >= 3 && month <= 5 ? "春" : month >= 6 && month <= 8 ? "夏" : month >= 9 && month <= 11 ? "秋" : "冬";
+  return {
+    name: pick(SPOUSE_NAMES), food: pick(FOOD_POOL), trip: pick(TRIP_POOL), gift: pick(GIFT_POOL),
+    anniversary: season + "の" + month + "月" + day + "日"
+  };
+}
+function makeKid(p) {
+  var name = (p.pendingKidNames && p.pendingKidNames.length) ? p.pendingKidNames.shift() : pick(KID_NAMES);
+  return { name: name, personality: pick(KID_PERSONALITIES), stage: 0, futureBonus: 0, bornPos: p.pos };
+}
+function dueGrowth(p) {
+  if (!p.kids) return null;
+  for (var i = 0; i < p.kids.length; i++) {
+    var k = p.kids[i];
+    if (k.stage < GROWTH_STAGES.length && p.pos >= k.bornPos + GROWTH_OFFSETS[k.stage]) {
+      return { kidIdx: i, stageIdx: k.stage };
+    }
+  }
+  return null;
+}
+function startGrowth(p) {
+  var dg = dueGrowth(p);
+  if (!dg) return false;
+  p.kids[dg.kidIdx].stage++;
+  p.pendingGrowth = dg;
+  return true;
+}
+
+/* ===== チャレンジ（仕事・人生イベント・みんなで対戦・家族） ===== */
+var QUIZ_POOL = [
+  { q: "1年は何か月？", options: ["10か月", "12か月", "14か月"], answer: 1 },
+  { q: "日本の首都はどこ？", options: ["大阪", "京都", "東京"], answer: 2 },
+  { q: "水の化学式は？", options: ["H2O", "CO2", "O2"], answer: 0 },
+  { q: "7×8 はいくつ？", options: ["54", "56", "64"], answer: 1 },
+  { q: "オリンピックは何年に一度開かれる？", options: ["2年", "3年", "4年"], answer: 2 },
+  { q: "一番大きな惑星は？", options: ["木星", "土星", "地球"], answer: 0 },
+  { q: "「ありがとう」を英語で言うと？", options: ["Sorry", "Thank you", "Hello"], answer: 1 },
+  { q: "三角形の内角の和は？", options: ["90度", "180度", "270度"], answer: 1 },
+  { q: "日本の通貨単位は？", options: ["ウォン", "ドル", "円"], answer: 2 },
+  { q: "1時間は何分？", options: ["60分", "90分", "100分"], answer: 0 },
+  { q: "虹は一般に何色と言われる？", options: ["5色", "7色", "9色"], answer: 1 },
+  { q: "富士山がある県は？", options: ["長野県と山梨県", "静岡県と山梨県", "神奈川県と静岡県"], answer: 1 }
+];
+var INTERVIEW_POOL = [
+  { q: "面接官「志望動機を教えてください」", options: ["給料が良さそうだから", "御社の仕事に魅力を感じ、自分の強みを活かしたいから", "家から近いから"], answer: 1 },
+  { q: "面接官「あなたの長所は？」", options: ["粘り強く最後までやり遂げることです", "特にありません", "寝るのが得意です"], answer: 0 },
+  { q: "面接官「チームで意見が対立したら？」", options: ["自分の意見を押し通す", "黙って従う", "相手の意見も聞き、落としどころを探す"], answer: 2 },
+  { q: "面接官「失敗した経験は？」", options: ["失敗から学び、改善した経験を話す", "失敗したことはないと言う", "他人のせいにする"], answer: 0 },
+  { q: "面接官「入社したら何をしたい？」", options: ["早く帰りたい", "仕事を覚えて戦力になりたい", "分かりません"], answer: 1 },
+  { q: "面接官「最後に質問はありますか？」", options: ["特にありません", "給料日はいつですかだけ聞く", "入社までに準備すべきことを聞く"], answer: 2 }
+];
+var CHALLENGE_TITLE = {
+  change: "🧮 おつり計算チャレンジ", numtouch: "🔢 数字タッチチャレンジ", quiz: "❓ 仕事クイズ",
+  rhythm: "🎵 リズムチャレンジ", health: "🏃 健康チャレンジ", interview: "💼 就職面接チャレンジ",
+  propose: "💗 プロポーズチャレンジ", childcare: "👶 子育てチャレンジ", moving: "📦 引っ越しチャレンジ",
+  versusQuiz: "⚡ 早押しクイズ大会", versusJanken: "✊ じゃんけん大会",
+  spouseQuiz: "💑 夫婦クイズ", datePlan: "🌹 デート計画チャレンジ", housework: "🧺 家事分担チャレンジ",
+  homework: "✏️ 宿題お手伝いチャレンジ", familyTrip: "🧳 家族旅行チャレンジ", growth: "🌱 子どもの成長イベント",
+  baby: "👶 赤ちゃんチャレンジ", kinder: "🎒 幼稚園チャレンジ", schoolQuiz: "✏️ 授業クイズ",
+  sports: "🏃 スポーツチャレンジ", study: "📚 勉強チャレンジ"
+};
+function isVersus(kind) { return kind === "versusQuiz" || kind === "versusJanken"; }
+/* CPU・シミュレーション用：チャレンジ結果を確率で決める */
+function simulateChallenge(kind, p) {
+  if (kind === "interview") {
+    var score = 0;
+    var iprob = 0.62 + (p && p.talent ? Math.max(0, p.talent.study - 4) * 0.03 + Math.max(0, p.talent.charm - 4) * 0.02 : 0);
+    for (var i = 0; i < 3; i++) if (Math.random() < iprob) score++;
+    return { success: score >= 2, score: score };
+  }
+  if (kind === "propose") {
+    var r = Math.random();
+    return { success: r < 0.55, score: r < 0.55 ? 2 : r < 0.85 ? 1 : 0 };
+  }
+  if (kind === "childcare") {
+    var cok = Math.random() < 0.65;
+    return { success: cok, score: cok ? 1 : 0, kidCount: Math.random() < 0.12 ? 2 : 1 };
+  }
+  if (kind === "spouseQuiz") {
+    var field = pick(["food", "trip", "gift", "anniversary"]);
+    var sok = Math.random() < 0.65;
+    return { success: sok, score: sok ? 1 : 0, field: field };
+  }
+  if (kind === "datePlan" || kind === "homework") {
+    var dscore = 0;
+    var dprob = 0.55 + (kind === "homework" && p && hasItem(p, "desk") ? 0.15 : 0);
+    for (var di = 0; di < 3; di++) if (Math.random() < dprob) dscore++;
+    return { success: dscore >= 2, score: dscore };
+  }
+  if (kind === "familyTrip") {
+    var tscore = (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.6 ? 1 : 0);
+    return { success: tscore >= 1, score: tscore, cost: pick([50, 100, 180]) };
+  }
+  var rate = { change: 0.65, numtouch: 0.6, quiz: 0.6, rhythm: 0.6, health: 0.62, moving: 0.65, housework: 0.65, growth: 0.65,
+    baby: 0.7, kinder: 0.65, schoolQuiz: 0.6, sports: 0.6, study: 0.6 }[kind] || 0.6;
+  if (p && p.talent) rate += (p.talent.luck - 2) * 0.01;
+  if (p && (kind === "change" || kind === "numtouch" || kind === "quiz") && hasItem(p, "pc")) rate += 0.12;
+  if (p && kind === "housework" && hasItem(p, "robot")) rate += 0.18;
+  var ok = Math.random() < rate;
+  return { success: ok, score: ok ? 1 : 0 };
+}
+/* チャレンジ結果を反映してメッセージを返す（対戦系を除く） */
+function applyChallengeResult(p, kind, result) {
+  var msg = "";
+  if (kind === "interview") {
+    if (p.talent.study >= 7 && result.score < 3) result = { success: true, score: result.score + 1 };
+    if (!p.job) assignJob(p);
+    var up = result.score * 10;
+    p.salary += up;
+    p.happiness += result.score;
+    if (result.success) p.workWins++;
+    if (result.score >= 3) gainItem(p, "trophy", "就職面接全問正解");
+    msg = "💼 " + p.name + "の就職面接は3問中" + result.score + "問正解！" + p.job + "に就職し、給料は" + fmt(p.salary) + "になった。";
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "propose") {
+    p.married = true;
+    p.spouse = makeSpouse();
+    var gift = (result.score >= 2 ? 200 : result.score === 1 ? 150 : 100) + p.talent.charm * 5 +
+      (p.personality === "人気者" ? 50 : 0);
+    if (p.firstLove && Math.random() < 0.4) {
+      // 初恋の人と再会して結婚
+      p.spouse.name = p.firstLove;
+      logMsg(p.name + "：初恋の人" + p.firstLove + "さんと再会して結婚した！");
+    }
+    p.happiness += 5 + (result.success ? 3 : 0);
+    if (hasItem(p, "ring")) { p.happiness += 5; logMsg(p.name + "：💍 結婚指輪で幸福度が大きく上がった！"); }
+    addMemory(p, 1, p.spouse.name + "さんと結婚");
+    applyMoney(p, gift, "結婚！みんなからお祝い金");
+    msg = "💒 " + p.name + "のプロポーズは" + (result.success ? "大成功！" : result.score === 1 ? "成功！" : "なんとか成功…") +
+      "配偶者の" + p.spouse.name + "さんと結婚して、お祝い金" + fmt(gift) + "をもらった。" +
+      p.spouse.name + "さんの好きな食べ物は" + p.spouse.food + "、好きな旅行先は" + p.spouse.trip +
+      "、結婚記念日は" + p.spouse.anniversary + "。覚えておこう！幸福度+" + (5 + (result.success ? 3 : 0)) + "。";
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "childcare") {
+    var n = result.kidCount || 1;
+    var born = [];
+    for (var bi = 0; bi < n; bi++) { var kid = makeKid(p); p.kids.push(kid); born.push(kid); }
+    p.children = p.kids.length;
+    p.happiness += 4 + (result.success ? 2 : 0);
+    addMemory(p, 1, born.map(function (k) { return k.name; }).join("と") + "が誕生");
+    applyMoney(p, 50, "子ども誕生のお祝い");
+    msg = "👶 " + p.name + "に" + born.map(function (k) { return k.name + "（" + k.personality + "）"; }).join("と") +
+      "が生まれた！（子ども計" + p.children + "人）" +
+      (result.success ? "子育てチャレンジ成功で幸福度アップ！" : "子育ては大変だけど幸せ。") + "お祝い" + fmt(50) + "。";
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "moving") {
+    if (result.success) {
+      p.happiness += 2;
+      applyMoney(p, 50, "引っ越し祝い");
+      msg = "📦 " + p.name + "の引っ越しが無事完了！引っ越し祝い" + fmt(50) + "と幸福度+2。";
+    } else {
+      msg = "📦 " + p.name + "の引っ越しは少しバタバタしたけど、新生活スタート！";
+    }
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "spouseQuiz") {
+    var labels = { food: "好きな食べ物", trip: "好きな旅行先", gift: "欲しいプレゼント", anniversary: "結婚記念日" };
+    var field2 = result.field || "food";
+    if (result.success) {
+      p.happiness += 3;
+      msg = "💑 " + p.name + "は配偶者" + p.spouse.name + "さんの" + labels[field2] + "をちゃんと覚えていた！幸福度+3。";
+    } else if (hasItem(p, "presentTicket")) {
+      consumeItem(p, "presentTicket");
+      msg = "💦 " + p.name + "は配偶者" + p.spouse.name + "さんの" + labels[field2] + "を間違えた…正解は「" + p.spouse[field2] + "」。プレゼント券でプレゼント代は無料になった。";
+    } else {
+      applyMoney(p, -20, "夫婦クイズ不正解でお詫びのプレゼント代");
+      msg = "💦 " + p.name + "は配偶者" + p.spouse.name + "さんの" + labels[field2] + "を間違えた…正解は「" + p.spouse[field2] + "」。お詫びのプレゼント代" + fmt(20) + "。";
+    }
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "datePlan") {
+    applyMoney(p, -30, "デート代（予算30万円）");
+    p.happiness += result.score * 2;
+    if (result.score >= 3) { gainItem(p, "trophy", "デート大成功"); addMemory(p, 1, "最高のデート"); }
+    msg = "🌹 " + p.name + "と" + p.spouse.name + "さんのデートは" +
+      (result.score >= 3 ? "好みにぴったり合って大成功！幸福度+6。" :
+       result.score === 2 ? "とても喜んでもらえた！幸福度+4。" :
+       result.score === 1 ? "まあまあ楽しめた。幸福度+2。" : "好みと合わず、少し無駄遣いになってしまった…") +
+      "（デート代" + fmt(30) + "）";
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "housework") {
+    if (result.success) {
+      var robotBonus = hasItem(p, "robot") ? 1 : 0;
+      p.happiness += 3 + robotBonus;
+      msg = "🧺 " + p.name + "は家事分担をばっちりこなした！" + p.spouse.name + "さんの機嫌も良く、幸福度+" + (3 + robotBonus) + "。";
+    } else {
+      msg = "🧺 " + p.name + "の家事は少し雑だったけど、" + p.spouse.name + "さんは笑って許してくれた。";
+    }
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "homework") {
+    var target = p.kids.slice().sort(function (a, b) { return a.futureBonus - b.futureBonus; })[0];
+    target.futureBonus += result.score * (20 + (hasItem(p, "desk") ? 10 : 0));
+    if (result.score >= 3) gainItem(p, "trophy", "宿題お手伝い全問正解");
+    p.happiness += result.score;
+    msg = "✏️ " + p.name + "は" + target.name + "の宿題を手伝い、3問中" + result.score + "問正解に導いた！" +
+      "幸福度+" + result.score + "、" + target.name + "の将来ボーナス+" + fmt(result.score * (20 + (hasItem(p, "desk") ? 10 : 0))) + "。";
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "familyTrip") {
+    var cost = result.cost || 100;
+    var ticketBonus = 0;
+    if (hasItem(p, "travelTicket")) {
+      consumeItem(p, "travelTicket");
+      cost = 0; ticketBonus = 3;
+      logMsg(p.name + "：✈️ 旅行券で家族旅行が無料になった！");
+    }
+    applyMoney(p, -cost, "家族旅行の費用");
+    p.happiness += 2 + result.score * 2 + ticketBonus;
+    addMemory(p, 1, "家族旅行");
+    msg = "🧳 " + p.name + "一家の家族旅行！" +
+      (result.score >= 2 ? "行き先も写真も大成功で、最高の思い出になった！" :
+       result.score === 1 ? "楽しい旅行になった。" : "少しドタバタしたけど、家族の絆は深まった。") +
+      "幸福度+" + (2 + result.score * 2 + ticketBonus) + "（費用" + fmt(cost) + "）。";
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "growth") {
+    var g = p.pendingGrowth || { kidIdx: 0, stageIdx: 0 };
+    p.pendingGrowth = null;
+    var gkid = p.kids[g.kidIdx];
+    var stageName = GROWTH_STAGES[g.stageIdx];
+    var gain = result.success ? (g.stageIdx >= 2 ? 100 : 50) : 10;
+    gkid.futureBonus += gain;
+    p.happiness += result.success ? 2 : 0;
+    if (result.success) addMemory(p, 1, gkid.name + "の" + stageName);
+    msg = "🌱 " + p.name + "の子" + gkid.name + "（" + gkid.personality + "）の" + stageName + "！" +
+      (result.success ? "大成功で将来ボーナス+" + fmt(gain) + "、幸福度+2。" : "がんばったね。将来ボーナス+" + fmt(gain) + "。");
+    logMsg(msg);
+    return msg;
+  }
+  if (kind === "baby" || kind === "kinder" || kind === "schoolQuiz" || kind === "sports" || kind === "study") {
+    var talentKey = kind === "baby" ? pick(["charm", "body"]) : kind === "sports" || kind === "kinder" ? "body" : "study";
+    var talentName = { study: "学力", body: "体力", charm: "魅力", luck: "運" }[talentKey];
+    if (result.success) {
+      p.talent[talentKey]++;
+      p.happiness += 1;
+      p.piggy += 1;
+      msg = "🌟 " + p.name + "（" + ageOf(p.pos) + "歳）は" + CHALLENGE_TITLE[kind] + "に成功！" + talentName + "の才能が伸びた（" + p.talent[talentKey] + "）。おやつポイントで貯金箱+1万円。";
+    } else {
+      msg = "🌱 " + p.name + "（" + ageOf(p.pos) + "歳）は" + CHALLENGE_TITLE[kind] + "に挑戦した。次はがんばろう！";
+    }
+    logMsg(msg);
+    return msg;
+  }
+  // 仕事・人生イベントの単独チャレンジ
+  var reward = ({ change: 80, numtouch: 80, quiz: 100, rhythm: 60, health: 60 }[kind] || 60) +
+    ((kind === "change" || kind === "numtouch" || kind === "quiz") && hasItem(p, "salesCar") ? 30 : 0);
+  if (result.success) {
+    p.happiness += 2;
+    applyMoney(p, reward, CHALLENGE_TITLE[kind] + "成功ボーナス");
+    msg = "🎉 " + p.name + "は" + CHALLENGE_TITLE[kind] + "に成功！" + fmt(reward) + "と幸福度+2を手に入れた。";
+    if (kind === "change" || kind === "numtouch" || kind === "quiz") {
+      p.workWins++;
+      if (p.job && p.workWins % 3 === 0) {
+        p.salary += 10;
+        msg += " 仕事の成功が" + p.workWins + "回たまって昇進！給料は" + fmt(p.salary) + "に。";
+        logMsg(p.name + "：仕事チャレンジ成功" + p.workWins + "回で昇進。給料" + fmt(p.salary) + "。");
+      }
+    }
+  } else {
+    applyMoney(p, -10, CHALLENGE_TITLE[kind] + "は惜しくも失敗");
+    msg = "💦 " + p.name + "は" + CHALLENGE_TITLE[kind] + "に失敗…出費" + fmt(10) + "。次はがんばろう！";
+  }
+  logMsg(msg);
+  return msg;
+}
+/* 対戦チャレンジの結果反映。winnerIdx が null なら勝者なし（じゃんけんは winners 配列） */
+function applyVersusResult(kind, outcome) {
+  var msg = outcome.detail || "";
+  if (kind === "versusQuiz") {
+    if (outcome.winnerIdx !== null && outcome.winnerIdx !== undefined) {
+      var w = G.players[outcome.winnerIdx];
+      w.happiness += 3;
+      applyMoney(w, 150, "早押しクイズ大会の優勝賞金");
+      gainItem(w, "trophy", "早押しクイズ大会優勝");
+      if (Math.random() < 0.5) gainRandomItem(w, "早押しクイズ大会優勝のごほうび");
+      msg += " 🏆 優勝は" + w.name + "！賞金" + fmt(150) + "と幸福度+3。";
+    } else {
+      msg += " 正解者がいなかったので賞金はなし。";
+    }
+  } else if (kind === "versusJanken") {
+    var winners = outcome.winners || [];
+    var participants = outcome.participants || G.players.map(function (_, i) { return i; });
+    if (winners.length && winners.length < participants.length) {
+      var pot = 0;
+      participants.forEach(function (idx) {
+        if (winners.indexOf(idx) === -1) { applyMoney(G.players[idx], -30, "じゃんけん大会の負け分"); pot += 30; }
+      });
+      var share = Math.floor(pot / winners.length);
+      winners.forEach(function (idx) {
+        G.players[idx].happiness += 2;
+        applyMoney(G.players[idx], share, "じゃんけん大会の勝ち分");
+      });
+      msg += " 🏆 勝者は" + winners.map(function (i) { return G.players[i].name; }).join("・") +
+        "！負けた人から少しずつ集めて1人" + fmt(share) + "と幸福度+2。";
+    } else {
+      msg += " あいこが続いて勝者は決まらなかった。";
+    }
+  }
+  logMsg(msg);
+  return msg;
+}
+/* CPU同士・シミュレーション用の対戦結果 */
+function activeIndices() {
+  var list = [];
+  G.players.forEach(function (pl, idx) { if (!pl.finished) list.push(idx); });
+  return list;
+}
+function simulateVersus(kind) {
+  var participants = activeIndices();
+  if (kind === "versusQuiz") {
+    var best = null, bestTime = Infinity;
+    participants.forEach(function (idx) {
+      if (Math.random() < 0.65) {
+        var t = 1.5 + Math.random() * 4.5;
+        if (t < bestTime) { bestTime = t; best = idx; }
+      }
+    });
+    return { winnerIdx: best, participants: participants, detail: "⚡ 早押しクイズ大会を開催！" };
+  }
+  var hands = ["グー", "チョキ", "パー"];
+  for (var round = 0; round < 3; round++) {
+    var picks = participants.map(function () { return randInt(0, 2); });
+    var uniq = picks.filter(function (v, i) { return picks.indexOf(v) === i; });
+    if (uniq.length === 2) {
+      var winHand = (uniq[0] - uniq[1] + 3) % 3 === 2 ? uniq[0] : uniq[1]; // グー0>チョキ1>パー2>グー0
+      var winners = [];
+      picks.forEach(function (h, i) { if (h === winHand) winners.push(participants[i]); });
+      return { winners: winners, participants: participants, detail: "✊ じゃんけん大会！" + participants.map(function (idx, i) { return G.players[idx].name + "は" + hands[picks[i]]; }).join("、") + "。" };
+    }
+  }
+  return { winners: [], participants: participants, detail: "✊ じゃんけん大会はあいこ続き！" };
+}
+function jankenWinners(picks) {
+  var uniq = picks.filter(function (v, i) { return picks.indexOf(v) === i; });
+  if (uniq.length !== 2) return null;
+  var winHand = (uniq[0] - uniq[1] + 3) % 3 === 2 ? uniq[0] : uniq[1];
+  var winners = [];
+  picks.forEach(function (h, idx) { if (h === winHand) winners.push(idx); });
+  return winners;
+}
+
+
+/* ===== アイテム使用 ===== */
+function useItemCore(p, id, opts) {
+  opts = opts || {};
+  var item = ITEM_BY_ID[id];
+  if (!item || !hasItem(p, id)) return "";
+  var msg = "";
+  if (id === "pointCard") {
+    if (p.points <= 0) return p.name + "のポイントはまだ貯まっていない。";
+    var pts = p.points; p.points = 0;
+    applyMoney(p, pts, "ポイントカードを換金した");
+    msg = p.name + "はポイント" + pts + "ポイントを" + fmt(pts) + "に換金した。";
+    logMsg(msg);
+    return msg;
+  }
+  consumeItem(p, id);
+  switch (id) {
+    case "reroll":
+      p.extraTurns++;
+      msg = p.name + "は🔄もう一度ルーレット券を使った。この番のあともう1回回せる！";
+      break;
+    case "diceAdjust":
+      p.diceBonus = Math.min(3, p.diceBonus + (opts.number || 2));
+      msg = p.name + "は🎲出目調整券を使った。次の出目に+" + p.diceBonus + "される。";
+      break;
+    case "perfectStop":
+      p.nextRoll = opts.number || 7;
+      msg = p.name + "は🎯ぴったり停止券を使った。次の出目は" + p.nextRoll + "に決まった！";
+      break;
+    case "warp": {
+      var from = p.pos;
+      for (var i = 0; i < 3 && !p.finished; i++) {
+        var cell = stepOnce(p);
+        if (isStopCell(p, cell)) break;
+      }
+      msg = p.name + "は🌀ワープチケットで" + from + "マス目から" + p.pos + "マス目へワープした！";
+      break;
+    }
+    case "pullback":
+      p.pos = Math.max(0, p.pos - 3);
+      msg = p.name + "は↩️引き返し券で" + p.pos + "マス目まで戻った。";
+      break;
+    case "youth":
+      p.pos = Math.max(0, p.pos - 5);
+      p.happiness += 2;
+      msg = p.name + "は🧪若返りドリンクで" + p.pos + "マス目まで戻ってやり直し！幸福度+2。";
+      break;
+    case "salaryDouble":
+      p.salaryDouble = true;
+      msg = p.name + "は💴給料2倍券を使った。次の給料が2倍になる！";
+      break;
+    case "bonusBag": {
+      var bag = randInt(50, 200);
+      applyMoney(p, bag, "ボーナス袋を開けた");
+      msg = p.name + "は🧧ボーナス袋を開けて" + fmt(bag) + "手に入れた！";
+      break;
+    }
+    case "inheritance":
+      applyMoney(p, 500, "遺産相続");
+      msg = p.name + "は📜遺産相続券で遺産" + fmt(500) + "を受け取った！";
+      break;
+    case "debtErase":
+      if (p.loans > 0) { p.loans--; msg = p.name + "は✂️借金帳消し券で借用書を1枚帳消しにした！（残り" + p.loans + "枚）"; }
+      else msg = p.name + "は✂️借金帳消し券を使ったが、借金はなかった…";
+      break;
+    case "meishi":
+      if (Math.random() < 0.5 || !p.job) {
+        var intro = randInt(50, 150);
+        applyMoney(p, intro, "人脈の名刺の紹介料");
+        msg = p.name + "は🪪人脈の名刺で紹介を受け、" + fmt(intro) + "もらった！";
+      } else {
+        p.salary += 5;
+        msg = p.name + "は🪪人脈の名刺で良い仕事を紹介され、給料が" + fmt(p.salary) + "になった！";
+      }
+      break;
+    case "swap": {
+      var target = G.players[opts.targetIdx];
+      if (target && !target.finished && target !== p) {
+        var tmp = p.pos; p.pos = target.pos; target.pos = tmp;
+        msg = p.name + "は🔀位置交換カードで" + target.name + "と場所を交換した！（" + p.name + "は" + p.pos + "マス目、" + target.name + "は" + target.pos + "マス目）";
+      } else msg = p.name + "は🔀位置交換カードを使ったが、交換相手がいなかった…";
+      break;
+    }
+    case "osusowake": {
+      var richest = null;
+      G.players.forEach(function (pl) { if (pl !== p && !pl.finished && (!richest || pl.cash > richest.cash)) richest = pl; });
+      if (richest && richest.cash > 0) {
+        var share = Math.min(100, Math.max(10, Math.floor(richest.cash * 0.1)));
+        applyMoney(richest, -share, p.name + "へおすそ分け");
+        applyMoney(p, share, richest.name + "からおすそ分け");
+        msg = p.name + "は🤲おすそ分けカードで、一番お金持ちの" + richest.name + "から" + fmt(share) + "もらった！";
+      } else msg = p.name + "は🤲おすそ分けカードを使ったが、もらえる相手がいなかった…";
+      break;
+    }
+    case "skipCard": {
+      var st = G.players[opts.targetIdx];
+      if (st && !st.finished && st !== p) {
+        st.skipNext = true;
+        msg = p.name + "は💤1回休みカードを使った！" + st.name + "は次の番に1回休みになる。";
+      } else msg = p.name + "は💤1回休みカードを使ったが、対象がいなかった…";
+      break;
+    }
+    case "happySwap": {
+      var happiest = null;
+      G.players.forEach(function (pl) { if (pl !== p && !pl.finished && (!happiest || pl.happiness > happiest.happiness)) happiest = pl; });
+      if (happiest && happiest.happiness > p.happiness) {
+        var transfer = Math.floor((happiest.happiness - p.happiness) / 2);
+        happiest.happiness -= transfer;
+        p.happiness += transfer;
+        msg = p.name + "は💞幸福度交換カードで" + happiest.name + "と幸福度を入れ替えた！幸福度+" + transfer + "。";
+      } else msg = p.name + "は💞幸福度交換カードを使ったが、自分が一番幸福だった…";
+      break;
+    }
+    default:
+      msg = p.name + "は" + item.icon + "「" + item.name + "」を使った。";
+  }
+  logMsg(msg);
+  return msg;
+}
+function cpuUseItems(p) {
+  if (p.pos < ADULT_START) return;
+  var used = 0;
+  function tryUse(id, cond, opts) {
+    if (used >= 2 || !hasItem(p, id) || !cond) return;
+    useItemCore(p, id, opts || {});
+    used++;
+  }
+  var others = G.players.filter(function (pl) { return pl !== p && !pl.finished; });
+  var leader = others.slice().sort(function (a, b) { return b.pos - a.pos; })[0];
+  var happiest = others.slice().sort(function (a, b) { return b.happiness - a.happiness; })[0];
+  tryUse("debtErase", p.loans > 0);
+  tryUse("inheritance", true);
+  tryUse("bonusBag", true);
+  tryUse("salaryDouble", !!p.job);
+  tryUse("meishi", true);
+  tryUse("pointCard", p.points >= 50);
+  tryUse("reroll", p.pos < 70);
+  tryUse("perfectStop", p.pos < 80, { number: bestRollFor(p) });
+  tryUse("diceAdjust", p.pos < 80, { number: 2 });
+  tryUse("warp", p.pos < 60);
+  tryUse("osusowake", others.some(function (pl) { return pl.cash > p.cash + 200; }));
+  tryUse("skipCard", !!leader && leader.pos > p.pos + 10, { targetIdx: G.players.indexOf(leader) });
+  tryUse("happySwap", !!happiest && happiest.happiness > p.happiness + 8);
+  tryUse("swap", !!leader && leader.pos > p.pos + 18, { targetIdx: G.players.indexOf(leader) });
+}
+function bestRollFor(p) {
+  for (var r = 1; r <= 10 && p.pos + r < GOAL; r++) {
+    var t = BOARD[p.pos + r].type;
+    if (t === "payday" || t === "shop" || t === "challenge") return r;
+  }
+  return 8;
+}
+/* ターン開始時の自動処理（宝くじ発表・家族写真・おもちゃ維持費） */
+function preTurnPassives(p) {
+  p.turnCount++;
+  var msgs = [];
+  if (hasItem(p, "lottery") && Math.random() < 0.25) {
+    if (Math.random() < 0.3) {
+      consumeItem(p, "lottery");
+      applyMoney(p, 300, "宝くじ当選");
+      msgs.push("🎟️ " + p.name + "の宝くじが当たった！" + fmt(300) + "獲得！");
+    } else {
+      msgs.push("🎟️ " + p.name + "の宝くじは今回はずれ。次回に期待！");
+    }
+  }
+  if (hasItem(p, "photo") && p.married && p.turnCount % 3 === 0) {
+    p.happiness += 1;
+    msgs.push("🖼️ " + p.name + "は家族写真を見てほっこり。幸福度+1。");
+  }
+  if ((p.items.toy || 0) >= 2) {
+    applyMoney(p, -10, "おもちゃ・ゲーム機の維持費");
+    msgs.push("🎮 " + p.name + "はおもちゃを買いすぎて維持費" + fmt(10) + "がかかった。");
+  }
+  msgs.forEach(function (m) { logMsg(m); });
+  return msgs;
+}
+function mandatoryAction(p) {
+  if (p.finished) return null;
+  if (!p.pathChosen && p.pos >= ADULT_START + 2) return { choice: branchChoice(p) };
+  if (p.pathChosen && !p.job && p.pos >= ADULT_START + 10) return { challenge: { kind: "interview" } };
+  if (!p.married && p.pos >= ADULT_START + 28) return { challenge: { kind: "propose" } };
+  if ((p.pos >= ADULT_START + 42 && p.houseStage === 0) || (p.pos >= ADULT_START + 70 && p.houseStage < 2)) return { choice: houseChoice(p) };
+  return null;
+}
+function resolveMandatorySync(p) {
+  var guard = 0;
+  var action;
+  while ((action = mandatoryAction(p)) && guard++ < 5 && !p.finished) {
+    if (action.choice) {
+      var msg = action.choice.options[action.choice.cpuIndex].apply();
+      logMsg(msg); G.lastEvent = msg;
+    }
+    if (action.challenge) {
+      var result = simulateChallenge(action.challenge.kind, p);
+      G.lastEvent = applyChallengeResult(p, action.challenge.kind, result);
+      challengeReward(p, action.challenge.kind, result);
+    }
+    while (p.pendingChallenge) {
+      var pk = p.pendingChallenge; p.pendingChallenge = null;
+      var presult = simulateChallenge(pk, p);
+      G.lastEvent = applyChallengeResult(p, pk, presult);
+      challengeReward(p, pk, presult);
+    }
+  }
+}
+function unresolvedStop(p) {
+  var cell = BOARD[p.pos];
+  return (cell.type === "branch" || cell.type === "marriage" || cell.type === "house" || cell.type === "job") && isStopCell(p, cell);
+}
+function resolveSync(p) {
+  var res = resolveLanding(p);
+  if (res.choice) {
+    var msg = res.choice.options[res.choice.cpuIndex].apply();
+    logMsg(msg); G.lastEvent = msg;
+  }
+  if (res.challenge) {
+    var result = simulateChallenge(res.challenge.kind, p);
+    var cmsg = isVersus(res.challenge.kind)
+      ? applyVersusResult(res.challenge.kind, simulateVersus(res.challenge.kind))
+      : applyChallengeResult(p, res.challenge.kind, result);
+    G.lastEvent = cmsg;
+    challengeReward(p, res.challenge.kind, result);
+  }
+  while (p.pendingChallenge) {
+    var pk = p.pendingChallenge; p.pendingChallenge = null;
+    var presult = simulateChallenge(pk, p);
+    G.lastEvent = applyChallengeResult(p, pk, presult);
+    challengeReward(p, pk, presult);
+  }
+}
+
+/* ゲーム中の暫定総合人生ポイント（家・株などは概算） */
+function provisionalPoints(p) {
+  var omiyageBonus = p.collect.omiyage.length * 30 + (p.collect.omiyage.length >= 5 ? 200 : 0);
+  var assets = p.cash + p.house + p.shares * G.stockPrice + ((p.items && p.items.gold) || 0) * G.goldPrice +
+    p.collect.gem * 150 + omiyageBonus - p.loans * LOAN_REPAY;
+  var kidFuture = (p.kids || []).reduce(function (sum, k) { return sum + k.futureBonus; }, 0);
+  return assets + p.happiness * HAPPY_VALUE + p.collect.album * MEMORY_VALUE +
+    p.children * CHILD_BONUS + kidFuture + p.collect.trophy * TROPHY_VALUE;
+}
+function categoryAwards() {
+  function winners(scoreFn) {
+    var best = -Infinity;
+    G.players.forEach(function (p) { best = Math.max(best, scoreFn(p)); });
+    if (best <= 0) return { names: [], score: best };
+    return { names: G.players.filter(function (p) { return scoreFn(p) === best; }).map(function (p) { return p.name; }), score: best };
+  }
+  return [
+    { title: "💰 お金持ち王", result: winners(function (p) { return p.breakdown ? p.breakdown.assets : p.cash; }), unit: "万円" },
+    { title: "😊 幸せ王", result: winners(function (p) { return p.happiness; }), unit: "幸福度" },
+    { title: "👨‍👩‍👧 家族王", result: winners(function (p) {
+        return p.children * 100 + (p.kids || []).reduce(function (sum, k) { return sum + k.futureBonus; }, 0) + (p.married ? 50 : 0);
+      }), unit: "家族ポイント" },
+    { title: "📔 思い出王", result: winners(function (p) { return p.collect.album; }), unit: "つの思い出" }
+  ];
+}
+function currentPlayer() { return G.players[G.turn]; }
+function endTurn() {
+  if (G.players.every(function (p) { return p.finished; })) { G.over = true; return; }
+  var cur = currentPlayer();
+  if (cur && !cur.finished && cur.extraTurns > 0) { cur.extraTurns--; return; }
+  do { G.turn = (G.turn + 1) % G.players.length; } while (G.players[G.turn].finished);
+}
+function playTurnSync(roll) {
+  var p = currentPlayer();
+  if (p.skipNext) {
+    p.skipNext = false;
+    logMsg(p.name + "は1回休みカードの効果でこの番はお休み。");
+    endTurn();
+    return;
+  }
+  if (startGrowth(p)) {
+    var gresult = simulateChallenge("growth", p);
+    G.lastEvent = applyChallengeResult(p, "growth", gresult);
+    challengeReward(p, "growth", gresult);
+  }
+  preTurnPassives(p);
+  resolveMandatorySync(p);
+  if (p.finished) { endTurn(); return; }
+  cpuUseItems(p);
+  resolveMandatorySync(p);
+  var steps = roll || p.nextRoll || Math.min(10, randInt(1, 10) + p.diceBonus);
+  p.nextRoll = null; p.diceBonus = 0;
+  for (var s = 0; s < steps; s++) {
+    var cell = stepOnce(p);
+    if (p.finished) break;
+    if (isStopCell(p, cell)) break;
+  }
+  if (!p.finished) resolveSync(p);
+  endTurn();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { BOARD: BOARD, newGame: newGame, playTurnSync: playTurnSync, resolveLanding: resolveLanding,
+    stepOnce: stepOnce, applyMoney: applyMoney, simulateChallenge: simulateChallenge,
+    applyChallengeResult: applyChallengeResult, simulateVersus: simulateVersus, applyVersusResult: applyVersusResult,
+    ITEMS: ITEMS, gainItem: gainItem, useItemCore: useItemCore, itemCount: itemCount,
+    provisionalPoints: provisionalPoints, categoryAwards: categoryAwards, ageOf: ageOf,
+    get G() { return G; } };
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+if (typeof document !== "undefined") {
+  var COLORS = [
+    { name: "赤", value: "#e53935" }, { name: "青", value: "#1e88e5" },
+    { name: "緑", value: "#43a047" }, { name: "黄", value: "#f9a825" },
+    { name: "紫", value: "#8e24aa" }, { name: "橙", value: "#fb8c00" }
+  ];
+  var DEFAULTS = [
+    { type: "human", name: "あなた", color: 0 },
+    { type: "cpu", name: "CPU 1", color: 1 },
+    { type: "cpu", name: "CPU 2", color: 2 },
+    { type: "cpu", name: "CPU 3", color: 3 }
+  ];
+  var soundOn = true, busy = false, lastConfig = null, wheelAngle = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var audioCtx = null;
+  function tone(freq, dur, delay, type) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.16, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { /* 音が出なくてもゲームは続行 */ }
+  }
+  function playSound(kind) {
+    if (!soundOn || !kind) return;
+    if (kind === "spin") { for (var i = 0; i < 8; i++) tone(500 + i * 60, 0.07, i * 0.16, "square"); }
+    else if (kind === "step") tone(700, 0.06, 0, "triangle");
+    else if (kind === "money") { tone(880, 0.12, 0); tone(1175, 0.12, 0.1); tone(1568, 0.2, 0.2); }
+    else if (kind === "pay") { tone(392, 0.15, 0); tone(311, 0.22, 0.13); }
+    else if (kind === "marriage") { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, i * 0.16, "triangle"); }); }
+    else if (kind === "child") { tone(1047, 0.14, 0); tone(1319, 0.2, 0.12); }
+    else if (kind === "goal") { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, 0.26, i * 0.17, "triangle"); }); }
+  }
+
+  function buildSetup() {
+    var rows = $("setupRows");
+    rows.innerHTML = "";
+    DEFAULTS.forEach(function (d, idx) {
+      var row = document.createElement("div");
+      row.className = "setup-row";
+      var colorOptions = COLORS.map(function (c, ci) {
+        return '<option value="' + ci + '"' + (ci === d.color ? " selected" : "") + ">" + c.name + "</option>";
+      }).join("");
+      row.innerHTML =
+        '<span class="dot" id="dot' + idx + '" style="background:' + COLORS[d.color].value + '"></span>' +
+        '<input type="text" id="name' + idx + '" value="' + d.name + '" maxlength="10" aria-label="プレイヤー' + (idx + 1) + 'の名前">' +
+        '<select id="type' + idx + '" aria-label="プレイヤー' + (idx + 1) + 'の種類">' +
+          '<option value="human"' + (d.type === "human" ? " selected" : "") + ">人間</option>" +
+          '<option value="cpu"' + (d.type === "cpu" ? " selected" : "") + ">CPU</option>" +
+          '<option value="off">なし</option>' +
+        "</select>" +
+        '<select id="color' + idx + '" aria-label="プレイヤー' + (idx + 1) + 'の色">' + colorOptions + "</select>";
+      rows.appendChild(row);
+      row.querySelector("#color" + idx).addEventListener("change", function (e) {
+        $("dot" + idx).style.background = COLORS[Number(e.target.value)].value;
+      });
+    });
+  }
+  function readConfig() {
+    var configs = [];
+    for (var i = 0; i < 4; i++) {
+      var type = $("type" + i).value;
+      if (type === "off") continue;
+      var name = $("name" + i).value.trim() || ("プレイヤー" + (i + 1));
+      configs.push({ type: type, name: name, color: COLORS[Number($("color" + i).value)].value });
+    }
+    return configs;
+  }
+
+  function buildBoardDom() {
+    var legend = $("stageLegend");
+    legend.innerHTML = STAGES.map(function (s) {
+      return '<span style="background:' + s.color + '">' + s.name + "</span>";
+    }).join("");
+    var board = $("board");
+    board.innerHTML = "";
+    var cols = 10, rows = Math.ceil(BOARD_SIZE / cols);
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var idx = r % 2 === 0 ? r * cols + c : r * cols + (cols - 1 - c);
+        if (idx >= BOARD_SIZE) { board.appendChild(document.createElement("div")); continue; }
+        var cell = BOARD[idx];
+        var div = document.createElement("div");
+        div.className = "cell" + (cell.stop ? " stop" : "");
+        div.id = "cell" + idx;
+        div.style.background = stageOf(idx).color;
+        var amtHtml = "";
+        if (cell.type === "event" && cell.amt) {
+          amtHtml = '<span class="amt ' + (cell.amt > 0 ? "plus" : "minus") + '">' + (cell.amt > 0 ? "+" : "") + cell.amt + "万</span>";
+        }
+        div.innerHTML = '<span class="num">' + idx + '</span><span class="icon">' + cell.icon + '</span>' +
+          '<span class="lbl">' + cell.label + "</span>" + amtHtml +
+          '<div class="tokens" id="tokens' + idx + '"></div>';
+        board.appendChild(div);
+      }
+    }
+    var wheel = $("wheel");
+    wheel.innerHTML = "";
+    for (var n = 1; n <= 10; n++) {
+      var span = document.createElement("span");
+      span.className = "wnum";
+      span.textContent = n;
+      var a = (n - 1) * 36 + 18;
+      span.style.transform = "rotate(" + a + "deg) translateY(-66px) rotate(" + (-a) + "deg)";
+      wheel.appendChild(span);
+    }
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function render() {
+    if (!G) return;
+    for (var i = 0; i < BOARD_SIZE; i++) {
+      var t = $("tokens" + i); if (t) t.innerHTML = "";
+      var cellEl = $("cell" + i); if (cellEl) cellEl.classList.remove("current");
+    }
+    G.players.forEach(function (p) {
+      var holder = $("tokens" + p.pos);
+      if (!holder) return;
+      var tok = document.createElement("span");
+      tok.className = "token";
+      tok.style.background = p.color;
+      tok.title = p.name;
+      tok.textContent = p.name.charAt(0);
+      if (p.married) tok.innerHTML += '<span class="spouse">💗</span>';
+      holder.appendChild(tok);
+    });
+    var cur = currentPlayer();
+    if (!G.over && cur) {
+      var curCell = $("cell" + cur.pos);
+      if (curCell) curCell.classList.add("current");
+      $("turnDot").style.background = cur.color;
+      $("turnText").textContent = cur.name + " の番" + (cur.type === "cpu" ? "（CPU）" : "") + " ・ " + ageOf(cur.pos) + "歳 " + stageOf(cur.pos).name + "（" + cur.pos + "マス目）";
+    } else {
+      $("turnText").textContent = "全員ゴール！結果発表";
+    }
+    $("players").innerHTML = G.players.map(function (p, idx) {
+      var tags = "";
+      if (p.married && p.spouse) tags += '<span class="tag">💒 ' + escapeHtml(p.spouse.name) + "さん</span>";
+      (p.kids || []).forEach(function (k) {
+        tags += '<span class="tag">👶 ' + escapeHtml(k.name) + "（" + k.personality + "）</span>";
+      });
+      if (p.house) tags += '<span class="tag">🏡 家 ' + fmt(p.house) + "</span>";
+      if (p.insAuto) tags += '<span class="tag">🚗 自動車保険</span>';
+      if (p.insFire) tags += '<span class="tag">🔥 火災保険</span>';
+      if (p.shares) tags += '<span class="tag">📊 株' + p.shares + "株（" + fmt(p.shares * G.stockPrice) + "）</span>";
+      if (p.loans) tags += '<span class="tag">📄 借用書' + p.loans + "枚</span>";
+      if (p.uni && !p.job) tags += '<span class="tag">🎓 大学生</span>';
+      var itemLine = Object.keys(p.items || {}).map(function (id) {
+        return ITEM_BY_ID[id].icon + ITEM_BY_ID[id].name + (p.items[id] > 1 ? "×" + p.items[id] : "");
+      }).join(" ");
+      var collectLine = [];
+      if (p.collect.omiyage.length) collectLine.push("🗾お土産" + p.collect.omiyage.length + "種");
+      if (p.collect.trophy) collectLine.push("🏆トロフィー" + p.collect.trophy);
+      if (p.collect.gem) collectLine.push("💎宝石" + p.collect.gem);
+      if (p.collect.album) collectLine.push("📔思い出" + p.collect.album);
+      if (p.points) collectLine.push("💳" + p.points + "pt");
+      var status = p.finished
+        ? "🎂 " + p.rank + "着で100歳ゴール！総資産 " + fmt(p.total) + "／称号「" + p.title + "」"
+        : (p.pos < ADULT_START ? stageOf(p.pos).name : p.job ? p.job + "・給料 " + fmt(p.salary) : "職業なし") + " ／ " + p.pos + "マス目（" + stageOf(p.pos).name + "）";
+      return '<div class="pcard' + (!G.over && idx === G.turn ? " active" : "") + '">' +
+        '<div class="pname"><span class="dot" style="background:' + p.color + '"></span>' + escapeHtml(p.name) +
+        (p.type === "cpu" ? " 🤖" : "") + "</div>" +
+        '<div class="cash">' + (p.pos < ADULT_START ? "🐷 貯金箱 " + p.piggy + "万円" : fmt(p.cash)) + "</div>" +
+        "<div>🎂 " + ageOf(p.pos) + "歳 ／ 😊 幸福度 " + p.happiness + "（換算 " + fmt(p.happiness * HAPPY_VALUE) + "）</div>" +
+        "<div>⭐ 暫定総合人生ポイント 約" + fmt(provisionalPoints(p)) + "</div>" +
+        "<div>才能 学力" + p.talent.study + "・体力" + p.talent.body + "・魅力" + p.talent.charm + "・運" + p.talent.luck +
+        (p.personality ? "／性格：" + p.personality : "") + (p.fate ? "／運命：" + p.fate : "") + "</div>" +
+        (p.friends.length ? "<div>🤝 友達：" + p.friends.map(escapeHtml).join("・") + "</div>" : "") +
+        "<div>" + status + "</div><div>" + tags + "</div>" +
+        ((p.married || (p.kids && p.kids.length)) ? '<button class="family-btn" data-family="' + idx + '">👨‍👩‍👧 家族詳細</button> ' : "") +
+        '<button class="family-btn" data-items="' + idx + '">🎒 アイテム</button>' +
+        (itemLine || collectLine.length ? "<div>" + escapeHtml(itemLine) + (collectLine.length ? " " + collectLine.join(" ") : "") + "</div>" : "") +
+        "</div>";
+    }).join("");
+    $("log").innerHTML = G.log.slice(0, 60).map(function (s) { return "<div>" + escapeHtml(s) + "</div>"; }).join("");
+    var btn = $("spinBtn");
+    if (G.over) { btn.disabled = true; btn.textContent = "🏆 ゲーム終了"; }
+    else if (busy) { btn.disabled = true; btn.textContent = "…"; }
+    else if (cur && cur.type === "cpu") { btn.disabled = true; btn.textContent = "🤖 " + cur.name + " の番…"; }
+    else { btn.disabled = false; btn.textContent = "🎡 ルーレットを回す"; }
+    var itemBtn = $("itemBtn");
+    if (itemBtn) itemBtn.disabled = busy || G.over || !cur || cur.type !== "human" || cur.pos < ADULT_START;
+    if (itemBtn && cur && cur.pos < ADULT_START) itemBtn.textContent = "🎒 アイテム（大人になってから）";
+    else if (itemBtn) itemBtn.textContent = "🎒 アイテムを使う・見る";
+  }
+  function setBanner(text) { $("eventBanner").textContent = text; }
+  function scrollToPlayer(p) {
+    var el = $("cell" + p.pos), box = $("boardScroll");
+    if (el && box) box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2), behavior: "smooth" });
+  }
+  function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function showModal(html) { $("modalBox").innerHTML = html; $("modalBg").classList.add("open"); }
+  function hideModal() { $("modalBg").classList.remove("open"); }
+  function showChoice(p, choice) {
+    return new Promise(function (resolve) {
+      var html = "<h2>" + escapeHtml(choice.title) + "</h2><p>" + escapeHtml(choice.text) + "</p>";
+      choice.options.forEach(function (opt, i) {
+        html += '<button class="opt-btn" data-i="' + i + '">' + escapeHtml(opt.label) +
+          (opt.desc ? "<small>" + escapeHtml(opt.desc) + "</small>" : "") + "</button>";
+      });
+      showModal(html);
+      var btns = $("modalBox").querySelectorAll(".opt-btn");
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          hideModal();
+          resolve(choice.options[Number(b.getAttribute("data-i"))].apply());
+        });
+      });
+    });
+  }
+
+
+  /* ---- チャレンジ用ミニゲーム（人間プレイヤー用） ---- */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function questionModal(title, text, options, answer) {
+    return new Promise(function (resolve) {
+      var start = Date.now();
+      var html = "<h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(text) + "</p>";
+      options.forEach(function (opt, i) {
+        html += '<button class="opt-btn" data-i="' + i + '">' + escapeHtml(opt) + "</button>";
+      });
+      showModal(html);
+      $("modalBox").querySelectorAll(".opt-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          hideModal();
+          resolve({ correct: Number(b.getAttribute("data-i")) === answer, ms: Date.now() - start });
+        });
+      });
+    });
+  }
+  function numTouchModal(title, desc, timeSec) {
+    return new Promise(function (resolve) {
+      var nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      var next = 1, timeLeft = timeSec || 15, done = false;
+      showModal("<h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(desc) + "</p>" +
+        '<div class="mini-status" id="miniStatus">次は 1 ／ 残り' + timeLeft + '秒</div>' +
+        '<div class="numgrid">' + nums.map(function (n) {
+          return '<button class="num-btn" data-n="' + n + '">' + n + "</button>";
+        }).join("") + "</div>");
+      var timer = setInterval(function () {
+        timeLeft -= 0.1;
+        var st = $("miniStatus");
+        if (st) st.textContent = "次は " + next + " ／ 残り" + Math.max(0, timeLeft).toFixed(1) + "秒";
+        if (timeLeft <= 0 && !done) { done = true; clearInterval(timer); hideModal(); resolve({ success: false, score: 0 }); }
+      }, 100);
+      $("modalBox").querySelectorAll(".num-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (done) return;
+          var n = Number(b.getAttribute("data-n"));
+          if (n === next) {
+            b.classList.add("done"); b.disabled = true; next++; playSound("step");
+            if (next > 9) { done = true; clearInterval(timer); hideModal(); resolve({ success: true, score: 1 }); }
+          } else {
+            b.classList.add("wrong");
+            setTimeout(function () { b.classList.remove("wrong"); }, 300);
+            timeLeft -= 1;
+          }
+        });
+      });
+    });
+  }
+  function gaugeModal(title, desc, rounds) {
+    return new Promise(function (resolve) {
+      var positions = [], round = 0;
+      function playRound() {
+        round++;
+        var pos = 0, dir = 1, stopped = false;
+        showModal("<h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(desc) + "</p>" +
+          '<div class="mini-status">' + round + " / " + rounds + " 回目：緑のゾーンで止めよう！</div>" +
+          '<div class="gauge"><div class="gauge-zone"></div><div class="gauge-cursor" id="gaugeCursor"></div></div>' +
+          '<button class="big-btn" id="gaugeStop">✋ ストップ！</button>');
+        var cursor = $("gaugeCursor");
+        var iv = setInterval(function () {
+          pos += dir * 1.7;
+          if (pos >= 100) { pos = 100; dir = -1; }
+          if (pos <= 0) { pos = 0; dir = 1; }
+          if (cursor) cursor.style.left = pos + "%";
+        }, 16);
+        $("gaugeStop").addEventListener("click", function () {
+          if (stopped) return;
+          stopped = true; clearInterval(iv);
+          positions.push(pos);
+          playSound(pos >= 40 && pos <= 60 ? "child" : "pay");
+          if (round < rounds) setTimeout(playRound, 450);
+          else { hideModal(); resolve(positions); }
+        });
+      }
+      playRound();
+    });
+  }
+
+  function showFamilyDetail(idx) {
+    var p = G.players[idx];
+    var html = "<h2>👨‍👩‍👧 " + escapeHtml(p.name) + "の家族</h2>";
+    if (p.spouse) {
+      html += "<p>💒 配偶者：" + escapeHtml(p.spouse.name) + "さん<br>" +
+        "好きな食べ物：" + escapeHtml(p.spouse.food) + "<br>" +
+        "好きな旅行先：" + escapeHtml(p.spouse.trip) + "<br>" +
+        "欲しいプレゼント：" + escapeHtml(p.spouse.gift) + "<br>" +
+        "結婚記念日：" + escapeHtml(p.spouse.anniversary) + "</p>";
+    }
+    if (p.kids && p.kids.length) {
+      html += "<p>" + p.kids.map(function (k) {
+        return "👶 " + escapeHtml(k.name) + "（" + k.personality + "）／成長段階：" +
+          (k.stage >= GROWTH_STAGES.length ? "卒業済み" : "次は" + GROWTH_STAGES[k.stage]) +
+          "／将来ボーナス " + fmt(k.futureBonus);
+      }).join("<br>") + "</p>";
+    }
+    if (!p.spouse && (!p.kids || !p.kids.length)) html += "<p>まだ家族はいません。</p>";
+    html += '<button class="opt-btn" id="okBtn">閉じる</button>';
+    showModal(html);
+    $("okBtn").addEventListener("click", hideModal);
+  }
+  function choiceModal(title, text, options) {
+    return new Promise(function (resolve) {
+      var html = "<h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(text) + "</p>";
+      options.forEach(function (opt, i) {
+        html += '<button class="opt-btn" data-i="' + i + '">' + escapeHtml(opt) + "</button>";
+      });
+      showModal(html);
+      $("modalBox").querySelectorAll(".opt-btn").forEach(function (b) {
+        b.addEventListener("click", function () { hideModal(); resolve(Number(b.getAttribute("data-i"))); });
+      });
+    });
+  }
+  function laundryModal(title, desc, timeSec) {
+    return new Promise(function (resolve) {
+      var colors = [
+        { name: "白", bg: "#ffffff" }, { name: "赤", bg: "#ef9a9a" }, { name: "青", bg: "#90caf9" }
+      ];
+      var target = pick(colors);
+      var items = shuffle([0, 0, 0, 1, 1, 1, 2, 2, 2]);
+      var emojis = ["👕", "👖", "🧦", "👚", "🩳"];
+      var remain = items.filter(function (c) { return colors[c] === target; }).length;
+      var timeLeft = timeSec || 15, done = false;
+      showModal("<h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(desc) + "</p>" +
+        '<div class="mini-status" id="miniStatus">「' + target.name + "」の洗濯物を全部タップ！残り" + remain + "枚／15秒</div>" +
+        '<div class="numgrid">' + items.map(function (c, i) {
+          return '<button class="num-btn" data-c="' + c + '" style="background:' + colors[c].bg + '">' + emojis[i % emojis.length] + "</button>";
+        }).join("") + "</div>");
+      var timer = setInterval(function () {
+        timeLeft -= 0.1;
+        var st = $("miniStatus");
+        if (st) st.textContent = "「" + target.name + "」の洗濯物を全部タップ！残り" + remain + "枚／" + Math.max(0, timeLeft).toFixed(1) + "秒";
+        if (timeLeft <= 0 && !done) { done = true; clearInterval(timer); hideModal(); resolve({ success: false, score: 0 }); }
+      }, 100);
+      $("modalBox").querySelectorAll(".num-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (done || b.disabled) return;
+          if (colors[Number(b.getAttribute("data-c"))] === target) {
+            b.classList.add("done"); b.disabled = true; remain--; playSound("step");
+            if (remain <= 0) { done = true; clearInterval(timer); hideModal(); resolve({ success: true, score: 1 }); }
+          } else {
+            b.classList.add("wrong");
+            setTimeout(function () { b.classList.remove("wrong"); }, 300);
+            timeLeft -= 1;
+          }
+        });
+      });
+    });
+  }
+  function kidNameModal(p) {
+    return new Promise(function (resolve) {
+      var candidates = shuffle(KID_NAMES).slice(0, 3);
+      showModal("<h2>👶 子どもの名前</h2><p>" + escapeHtml(p.name) + "、生まれた子どもの名前を決めよう！候補から選ぶか、自由に入力してね。</p>" +
+        candidates.map(function (n) { return '<button class="opt-btn" data-name="' + n + '">' + n + "</button>"; }).join("") +
+        '<input type="text" id="kidNameInput" maxlength="8" placeholder="自由入力（8文字まで）" style="width:100%;font-size:16px;padding:12px;border:2px solid #e3cfa3;border-radius:10px;margin-top:12px;min-height:52px;">' +
+        '<button class="big-btn" id="kidNameOk">この名前で決定</button>');
+      $("modalBox").querySelectorAll(".opt-btn").forEach(function (b) {
+        b.addEventListener("click", function () { hideModal(); resolve(b.getAttribute("data-name")); });
+      });
+      $("kidNameOk").addEventListener("click", function () {
+        var v = $("kidNameInput").value.trim();
+        hideModal();
+        resolve(v || candidates[0]);
+      });
+    });
+  }
+  var KANJI_POOL = [
+    { q: "「学校」の読み方は？", options: ["がっこう", "がくこう", "がっこ"], answer: 0 },
+    { q: "「天気」の読み方は？", options: ["てんき", "てんぎ", "でんき"], answer: 0 },
+    { q: "「電車」の読み方は？", options: ["でんしゃ", "てんしゃ", "でんちゃ"], answer: 0 },
+    { q: "「家族」の読み方は？", options: ["かぞく", "かそく", "いえぞく"], answer: 0 },
+    { q: "「旅行」の読み方は？", options: ["りょこう", "りょうこう", "りょこ"], answer: 0 }
+  ];
+
+  async function runSoloChallenge(p, kind) {
+    var title = CHALLENGE_TITLE[kind];
+    if (kind === "interview") {
+      var qs = shuffle(INTERVIEW_POOL).slice(0, 3), score = 0;
+      for (var i = 0; i < qs.length; i++) {
+        var r = await questionModal(title + "（" + (i + 1) + "/3）", p.name + "、" + qs[i].q, qs[i].options, qs[i].answer);
+        if (r.correct) { score++; playSound("child"); } else playSound("pay");
+      }
+      return { success: score >= 2, score: score };
+    }
+    if (kind === "quiz") {
+      var q = pick(QUIZ_POOL);
+      var qr = await questionModal(title, p.name + "、" + q.q, q.options, q.answer);
+      return { success: qr.correct, score: qr.correct ? 1 : 0 };
+    }
+    if (kind === "change") {
+      var price = randInt(12, 98) * 10;
+      var pay = price > 500 ? 1000 : 500;
+      var correct = pay - price;
+      var opts = shuffle([correct, correct + 50, Math.max(0, correct - 40)]);
+      var cr = await questionModal(title,
+        p.name + "、" + price + "円の買い物をして" + pay + "円払いました。おつりはいくら？",
+        opts.map(function (o) { return o + "円"; }), opts.indexOf(correct));
+      return { success: cr.correct, score: cr.correct ? 1 : 0 };
+    }
+    if (kind === "numtouch" || kind === "moving") {
+      var ntTime = 15 + (hasItem(p, "pc") ? 5 : 0);
+      return numTouchModal(title, p.name + "、1から9まで順番にタップしよう！制限時間" + ntTime + "秒、間違えると1秒減るよ。", ntTime);
+    }
+    if (kind === "propose") {
+      var pos = (await gaugeModal(title, p.name + "、動くハートを緑のゾーン（真ん中）で止めてプロポーズしよう！", 1))[0];
+      var sc = pos >= 40 && pos <= 60 ? 2 : pos >= 30 && pos <= 70 ? 1 : 0;
+      return { success: sc >= 2, score: sc };
+    }
+    if (kind === "baby" || kind === "kinder" || kind === "sports") {
+      var bpos = (await gaugeModal(title, p.name + "（" + ageOf(p.pos) + "歳）、緑のゾーンで止めよう！", 1))[0];
+      var bok = bpos >= 40 && bpos <= 60;
+      return { success: bok, score: bok ? 1 : 0 };
+    }
+    if (kind === "schoolQuiz" || kind === "study") {
+      var sq = pick(QUIZ_POOL);
+      var sr2 = await questionModal(title, p.name + "（" + ageOf(p.pos) + "歳）、" + sq.q, sq.options, sq.answer);
+      return { success: sr2.correct, score: sr2.correct ? 1 : 0 };
+    }
+    if (kind === "spouseQuiz") {
+      var labels = { food: "好きな食べ物", trip: "好きな旅行先", gift: "欲しいプレゼント", anniversary: "結婚記念日" };
+      var field = pick(["food", "trip", "gift", "anniversary"]);
+      var pool = field === "food" ? FOOD_POOL : field === "trip" ? TRIP_POOL : field === "gift" ? GIFT_POOL : null;
+      var correct = p.spouse[field];
+      var wrongs;
+      if (pool) {
+        wrongs = shuffle(pool.filter(function (x) { return x !== correct; })).slice(0, 2);
+      } else {
+        wrongs = [makeSpouse().anniversary, makeSpouse().anniversary];
+        if (wrongs[0] === correct) wrongs[0] = "春の4月1日";
+        if (wrongs[1] === correct || wrongs[1] === wrongs[0]) wrongs[1] = "秋の10月10日";
+      }
+      var opts2 = shuffle([correct].concat(wrongs));
+      var sr = await questionModal(title, p.name + "、配偶者" + p.spouse.name + "さんの" + labels[field] + "はどれ？（家族詳細は見られないよ）", opts2, opts2.indexOf(correct));
+      return { success: sr.correct, score: sr.correct ? 1 : 0, field: field };
+    }
+    if (kind === "datePlan") {
+      var steps = [
+        { label: "行き先", pref: p.spouse.trip, pool: TRIP_POOL },
+        { label: "食事", pref: p.spouse.food, pool: FOOD_POOL },
+        { label: "プレゼント", pref: p.spouse.gift, pool: GIFT_POOL }
+      ];
+      var dscore = 0;
+      for (var di = 0; di < steps.length; di++) {
+        var st = steps[di];
+        var dopts = shuffle([st.pref].concat(shuffle(st.pool.filter(function (x) { return x !== st.pref; })).slice(0, 2)));
+        var chosen = await choiceModal(title + "（" + (di + 1) + "/3）",
+          p.name + "、予算30万円で" + p.spouse.name + "さんとのデートを計画しよう。" + st.label + "はどれにする？", dopts);
+        if (dopts[chosen] === st.pref) dscore++;
+      }
+      return { success: dscore >= 2, score: dscore };
+    }
+    if (kind === "housework") {
+      var lwTime = 15 + (hasItem(p, "robot") ? 5 : 0);
+      return laundryModal(title, p.name + "、洗濯物を色分けしよう！指定された色だけを全部タップ。制限時間" + lwTime + "秒、間違えると1秒減るよ。", lwTime);
+    }
+    if (kind === "homework") {
+      var hscore = 0;
+      for (var hi = 0; hi < 3; hi++) {
+        var hq;
+        if (hi < 2) {
+          var a = randInt(6, 29), b = randInt(3, 19), sum = a + b;
+          var hopts = shuffle([sum, sum + 2, Math.max(0, sum - 3)]);
+          hq = { q: "算数：" + a + " + " + b + " = ?", options: hopts.map(String), answer: hopts.indexOf(sum) };
+        } else {
+          hq = pick(KANJI_POOL);
+        }
+        var hr = await questionModal(title + "（" + (hi + 1) + "/3）", p.name + "、子どもの宿題を手伝おう。" + hq.q, hq.options, hq.answer);
+        if (hr.correct) hscore++;
+      }
+      return { success: hscore >= 2, score: hscore };
+    }
+    if (kind === "familyTrip") {
+      var dests = shuffle([p.spouse.trip].concat(shuffle(TRIP_POOL.filter(function (x) { return x !== p.spouse.trip; })).slice(0, 2)));
+      var costs = dests.map(function (d, i) { return [50, 100, 180][i]; });
+      var destIdx = await choiceModal(title, p.name + "、家族旅行の行き先を選ぼう（費用がかかるよ）。",
+        dests.map(function (d, i) { return d + "（" + fmt(costs[i]) + "）"; }));
+      var photoPos = (await gaugeModal("📸 写真撮影", "家族写真を撮ろう！緑のゾーンで止めるとベストショット。", 1))[0];
+      var tscore = (dests[destIdx] === p.spouse.trip ? 1 : 0) + (photoPos >= 40 && photoPos <= 60 ? 1 : 0);
+      return { success: tscore >= 1, score: tscore, cost: costs[destIdx] };
+    }
+    if (kind === "growth") {
+      var g = p.pendingGrowth || { kidIdx: 0, stageIdx: 0 };
+      var gkid = p.kids[g.kidIdx];
+      var stageName = GROWTH_STAGES[g.stageIdx];
+      var gtitle = "🌱 " + gkid.name + "の" + stageName;
+      if (g.stageIdx >= 2) {
+        var gq = pick(QUIZ_POOL);
+        var gr = await questionModal(gtitle, gkid.name + "（" + gkid.personality + "）の" + stageName + "チャレンジ！" + gq.q, gq.options, gq.answer);
+        return { success: gr.correct, score: gr.correct ? 1 : 0 };
+      }
+      if (g.stageIdx === 1) {
+        var gpos = (await gaugeModal(gtitle, gkid.name + "（" + gkid.personality + "）のかけっこ・発表会！緑のゾーンで止めよう。", 1))[0];
+        var gok = gpos >= 40 && gpos <= 60;
+        return { success: gok, score: gok ? 1 : 0 };
+      }
+      var gpositions = await gaugeModal(gtitle, gkid.name + "（" + gkid.personality + "）の入園式！リズムに合わせて緑のゾーンで3回中2回止めよう。", 3);
+      var ghits = gpositions.filter(function (x) { return x >= 40 && x <= 60; }).length;
+      return { success: ghits >= 2, score: ghits };
+    }
+    if (kind === "childcare") {
+      var cpositions = await gaugeModal(title, p.name + "、赤ちゃんをあやそう。緑のゾーンで止めて3回中2回成功でクリア。", 3);
+      var chits = cpositions.filter(function (x) { return x >= 40 && x <= 60; }).length;
+      return { success: chits >= 2, score: chits, kidCount: Math.random() < 0.12 ? 2 : 1 };
+    }
+    // rhythm / health
+    var desc = p.name + "、リズムに合わせて緑のゾーンで止めよう！3回中2回成功でクリア。";
+    var positions = await gaugeModal(title, desc, 3);
+    var hits = positions.filter(function (x) { return x >= 40 && x <= 60; }).length;
+    return { success: hits >= 2, score: hits };
+  }
+  function resultModal(msg) {
+    return new Promise(function (resolve) {
+      showModal("<h2>結果発表</h2><p>" + escapeHtml(msg) + '</p><button class="opt-btn" id="okBtn">OK</button>');
+      $("okBtn").addEventListener("click", function () { hideModal(); resolve(); });
+    });
+  }
+  async function runVersus(kind) {
+    var participants = activeIndices();
+    var anyHuman = participants.some(function (idx) { return G.players[idx].type === "human"; });
+    var msg;
+    if (kind === "versusQuiz") {
+      var entries = [];
+      for (var pi = 0; pi < participants.length; pi++) {
+        var i = participants[pi];
+        var pl = G.players[i];
+        if (pl.type === "human") {
+          var q = pick(QUIZ_POOL);
+          var r = await questionModal("⚡ 早押しクイズ大会", pl.name + "の番！" + q.q + "（速く正解した人が優勝）", q.options, q.answer);
+          entries.push({ idx: i, correct: r.correct, time: r.ms / 1000 });
+        } else {
+          entries.push({ idx: i, correct: Math.random() < 0.65, time: 1.5 + Math.random() * 4.5 });
+        }
+      }
+      var best = null;
+      entries.forEach(function (e) { if (e.correct && (!best || e.time < best.time)) best = e; });
+      var detail = "⚡ 早押しクイズ大会！" + entries.map(function (e) {
+        return G.players[e.idx].name + (e.correct ? "は正解（" + e.time.toFixed(1) + "秒）" : "は不正解");
+      }).join("、") + "。";
+      msg = applyVersusResult(kind, { winnerIdx: best ? best.idx : null, participants: participants, detail: detail });
+    } else {
+      var hands = ["グー✊", "チョキ✌️", "パー✋"], winners = null, detail2 = "";
+      for (var round = 0; round < 3 && !winners; round++) {
+        var picks = [];
+        for (var pj2 = 0; pj2 < participants.length; pj2++) {
+          var pj = G.players[participants[pj2]];
+          if (pj.type === "human") {
+            var hand = await new Promise(function (resolve) {
+              showModal("<h2>✊ じゃんけん大会</h2><p>" + escapeHtml(pj.name) + "、何を出す？（" + (round + 1) + "回目）</p>" +
+                hands.map(function (h, hi) { return '<button class="opt-btn" data-h="' + hi + '">' + h + "</button>"; }).join(""));
+              $("modalBox").querySelectorAll(".opt-btn").forEach(function (b) {
+                b.addEventListener("click", function () { hideModal(); resolve(Number(b.getAttribute("data-h"))); });
+              });
+            });
+            picks.push(hand);
+          } else {
+            picks.push(randInt(0, 2));
+          }
+        }
+        detail2 = "✊ じゃんけん大会！" + participants.map(function (idx, k) { return G.players[idx].name + "は" + hands[picks[k]]; }).join("、") + "。";
+        var localWinners = jankenWinners(picks);
+        winners = localWinners ? localWinners.map(function (k) { return participants[k]; }) : null;
+        if (!winners && anyHuman && round < 2) await resultModal(detail2 + " あいこ！もう一度。");
+      }
+      msg = applyVersusResult(kind, { winners: winners || [], participants: participants, detail: detail2 });
+    }
+    setBanner(msg);
+    playSound("goal");
+    render();
+    if (anyHuman) await resultModal(msg);
+    return msg;
+  }
+  async function runChallenge(p, kind) {
+    if (isVersus(kind)) { await runVersus(kind); return; }
+    var result;
+    if (p.type === "human") {
+      result = await runSoloChallenge(p, kind);
+      if (kind === "childcare") {
+        p.pendingKidNames = [];
+        for (var ki = 0; ki < (result.kidCount || 1); ki++) {
+          p.pendingKidNames.push(await kidNameModal(p));
+        }
+      }
+    } else {
+      setBanner("🤖 " + p.name + " が" + CHALLENGE_TITLE[kind] + "に挑戦中…");
+      render();
+      await delay(700);
+      result = simulateChallenge(kind, p);
+    }
+    var msg = applyChallengeResult(p, kind, result);
+    var rewardMsg = challengeReward(p, kind, result);
+    if (rewardMsg) msg += " 🎁 " + rewardMsg;
+    setBanner(msg);
+    playSound(kind === "propose" ? "marriage" : (kind === "childcare" || kind === "growth") ? "child" : result.success ? "money" : "pay");
+    render();
+    await delay(p.type === "cpu" ? 700 : 300);
+  }
+
+
+  function showZukan() {
+    var groups = { use: "▶ 自分の番のはじめに使う", auto: "⚡ 自動発動", passive: "✨ 持っているだけで効果", collect: "🗂️ 収集系（所持上限の対象外）" };
+    var html = "<h2>📚 アイテム図鑑（全40種）</h2>";
+    Object.keys(groups).forEach(function (type) {
+      html += "<p><strong>" + groups[type] + "</strong><br>" + ITEMS.filter(function (it) { return it.type === type; }).map(function (it) {
+        return it.icon + " <strong>" + it.name + "</strong>" +
+          (it.rarity === "epic" ? "（激レア）" : it.rarity === "rare" ? "（レア）" : "") +
+          (it.price ? " " + fmt(it.price) : "") + "：" + it.desc;
+      }).join("<br>") + "</p>";
+    });
+    html += '<button class="opt-btn" id="okBtn">閉じる</button>';
+    showModal(html);
+    $("okBtn").addEventListener("click", hideModal);
+  }
+  function showInventory(idx) {
+    var p = G.players[idx];
+    var canUse = !busy && !G.over && idx === G.turn && p.type === "human";
+    var html = "<h2>🎒 " + escapeHtml(p.name) + "のアイテム（" + itemCount(p) + "/" + ITEM_CAP + "個）</h2>";
+    var ids = Object.keys(p.items || {});
+    if (!ids.length) html += "<p>アイテムを持っていません。ショップ・チャレンジのごほうび・イベントで手に入ります。</p>";
+    ids.forEach(function (id) {
+      var it = ITEM_BY_ID[id];
+      html += '<div style="border-bottom:1px dashed #ecd9b4;padding:8px 0;">' +
+        "<strong>" + it.icon + " " + it.name + (p.items[id] > 1 ? " ×" + p.items[id] : "") + "</strong><br>" +
+        '<span style="font-size:13.5px;color:#6b5138;">' + it.desc + "</span>" +
+        (canUse && (it.type === "use" || id === "pointCard")
+          ? '<br><button class="family-btn" data-use="' + id + '">使う</button>' : "") +
+        "</div>";
+    });
+    html += "<p>🗂️ 収集系（上限外）：🗾お土産 " + p.collect.omiyage.length + "種類" +
+      (p.collect.omiyage.length ? "（" + p.collect.omiyage.join("・") + "）" : "") +
+      "／🏆トロフィー " + p.collect.trophy + "個／💎宝石 " + p.collect.gem + "個／📔思い出 " + p.collect.album + "つ" +
+      (p.points ? "<br>💳 ポイント：" + p.points + "pt" : "") + "</p>";
+    if (canUse) html += "<p>使うアイテムはルーレットを回す前に使ってね。</p>";
+    html += '<button class="opt-btn" id="okBtn">閉じる</button>';
+    showModal(html);
+    $("okBtn").addEventListener("click", hideModal);
+    $("modalBox").querySelectorAll("[data-use]").forEach(function (b) {
+      b.addEventListener("click", function () { useItemUI(p, b.getAttribute("data-use")); });
+    });
+  }
+  async function useItemUI(p, id) {
+    var opts = {};
+    if (id === "swap" || id === "skipCard") {
+      var targets = G.players.map(function (pl, i) { return { pl: pl, i: i }; })
+        .filter(function (t) { return t.pl !== p && !t.pl.finished; });
+      if (!targets.length) { hideModal(); setBanner("対象のプレイヤーがいません。"); return; }
+      var chosen = await choiceModal(ITEM_BY_ID[id].icon + " " + ITEM_BY_ID[id].name, "誰に使う？",
+        targets.map(function (t) { return t.pl.name + "（" + t.pl.pos + "マス目）"; }));
+      opts.targetIdx = targets[chosen].i;
+    }
+    if (id === "perfectStop") {
+      var num = await choiceModal("🎯 ぴったり停止券", "次の出目をいくつにする？",
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+      opts.number = num + 1;
+    }
+    if (id === "diceAdjust") {
+      var adj = await choiceModal("🎲 出目調整券", "出目にいくつ足す？", ["+1", "+2", "+3"]);
+      opts.number = adj + 1;
+    }
+    busy = true;
+    var msg = useItemCore(p, id, opts);
+    setBanner(msg);
+    playSound("money");
+    render(); scrollToPlayer(p);
+    if (!p.finished) await resolveMandatoryUi(p);
+    busy = false;
+    render();
+    showInventory(G.players.indexOf(p));
+  }
+  async function resolveMandatoryUi(p) {
+    var guard = 0;
+    var action;
+    while ((action = mandatoryAction(p)) && guard++ < 5 && !p.finished) {
+      if (action.choice) {
+        var msg;
+        if (p.type === "human") { render(); msg = await showChoice(p, action.choice); }
+        else { await delay(500); msg = action.choice.options[action.choice.cpuIndex].apply(); }
+        logMsg(msg); setBanner(msg);
+        playSound("money");
+        render();
+      }
+      if (action.challenge) await runChallenge(p, action.challenge.kind);
+      while (p.pendingChallenge) {
+        var pk = p.pendingChallenge; p.pendingChallenge = null;
+        await runChallenge(p, pk);
+      }
+    }
+  }
+  async function resolveUi(p) {
+    var res = resolveLanding(p);
+    if (res.choice) {
+      var msg;
+      if (p.type === "human") { render(); msg = await showChoice(p, res.choice); }
+      else { await delay(500); msg = res.choice.options[res.choice.cpuIndex].apply(); }
+      logMsg(msg); setBanner(msg);
+      playSound("money");
+      render();
+    } else if (res.message) {
+      setBanner(res.message);
+      playSound(res.sound);
+    }
+    if (res.challenge) await runChallenge(p, res.challenge.kind);
+    while (p.pendingChallenge) {
+      var pk = p.pendingChallenge; p.pendingChallenge = null;
+      await runChallenge(p, pk);
+    }
+  }
+
+  async function takeTurn() {
+    if (busy || !G || G.over) return;
+    busy = true;
+    var p = currentPlayer();
+    render();
+    if (p.skipNext) {
+      p.skipNext = false;
+      var skipMsg = "💤 " + p.name + "は1回休みカードの効果でこの番はお休み。";
+      logMsg(skipMsg); setBanner(skipMsg);
+      render();
+      await delay(1100);
+      endTurn();
+      busy = false;
+      render();
+      if (G.over) { showResults(); return; }
+      if (currentPlayer().type === "cpu") setTimeout(takeTurn, 650);
+      return;
+    }
+    if (startGrowth(p)) {
+      await runChallenge(p, "growth");
+      render();
+    }
+    var passiveMsgs = preTurnPassives(p);
+    if (passiveMsgs.length) { setBanner(passiveMsgs.join(" ")); render(); await delay(700); }
+    if (!p.finished) { await resolveMandatoryUi(p); render(); }
+    if (p.type === "cpu" && !p.finished) {
+      cpuUseItems(p);
+      render();
+      if (!p.finished) { await resolveMandatoryUi(p); render(); }
+    }
+    if (p.finished) {
+      endTurn();
+      busy = false;
+      render();
+      if (G.over) { showResults(); return; }
+      if (currentPlayer().type === "cpu") setTimeout(takeTurn, 650);
+      return;
+    }
+    var roll = p.nextRoll || Math.min(10, randInt(1, 10) + p.diceBonus);
+    p.nextRoll = null; p.diceBonus = 0;
+    playSound("spin");
+    wheelAngle += 1440 + (10 - roll) * 36 + randInt(-10, 10);
+    $("wheel").style.transform = "rotate(" + wheelAngle + "deg)";
+    $("wheelCenter").textContent = "?";
+    setBanner(p.name + " がルーレットを回している…");
+    await delay(1650);
+    $("wheelCenter").textContent = roll;
+    setBanner("🎡 " + p.name + " は " + roll + " が出た！" + roll + "マス進む。");
+    logMsg(p.name + "：ルーレット " + roll);
+    render();
+    await delay(450);
+    for (var s = 0; s < roll; s++) {
+      var before = p.cash;
+      var cell = stepOnce(p);
+      playSound(p.cash > before ? "money" : "step");
+      render(); scrollToPlayer(p);
+      await delay(340);
+      if (p.finished) break;
+      if (isStopCell(p, cell)) {
+        if (s < roll - 1) setBanner("✋ 「" + cell.label + "」は必ず止まるマス！ここでストップ。");
+        break;
+      }
+    }
+    if (p.finished) {
+      playSound("goal");
+      setBanner("🎂 " + p.name + " が " + p.rank + "着で100歳ゴール！総資産 " + fmt(p.total) + "、称号「" + p.title + "」。");
+      render();
+      await delay(1100);
+    } else {
+      await resolveUi(p);
+      render(); scrollToPlayer(p);
+      await delay(p.type === "cpu" ? 850 : 350);
+    }
+    endTurn();
+    busy = false;
+    render();
+    if (G.over) { showResults(); return; }
+    var next = currentPlayer();
+    scrollToPlayer(next);
+    if (next.type === "cpu") setTimeout(takeTurn, 650);
+  }
+
+  function showResults() {
+    playSound("goal");
+    var ranked = G.players.slice().sort(function (a, b) { return b.total - a.total; });
+    var medals = ["🥇", "🥈", "🥉", "🎖️"];
+    var html = "<h2>🎂 最終結果発表</h2><p>全員が100歳ゴール！総合人生ポイントの多い順に表彰します。</p>";
+    ranked.forEach(function (p, i) {
+      var b = p.breakdown;
+      function row(label, value) {
+        return "<tr><td>" + label + '</td><td style="text-align:right;font-weight:700;">' + fmt(value) + "</td></tr>";
+      }
+      html += '<div class="rank-row' + (i === 0 ? " first" : "") + '">' +
+        '<div class="rank-medal">' + medals[i] + "</div>" +
+        '<div class="rank-body"><span class="rname">' + (i + 1) + "位 " + escapeHtml(p.name) + "「" + p.title + "」</span>（" + p.rank + "着で100歳ゴール）" +
+        '<table style="width:100%;border-collapse:collapse;margin-top:6px;">' +
+        row("総資産（所持金・家・株・金塊・宝石等の売却－借金返済）", b.assets) +
+        row("幸福度換算（幸福度" + b.happiness + "×" + HAPPY_VALUE + "万円）", b.happyValue) +
+        row("思い出アルバム（" + b.memories + "つ×" + MEMORY_VALUE + "万円）", b.memoryValue) +
+        row("子どもボーナス（人数＋将来ボーナス）", b.childTotal) +
+        row("トロフィー・勲章（" + b.trophies + "個×" + TROPHY_VALUE + "万円）", b.trophyValue) +
+        row("100歳・長生き・先着ボーナス", b.bonus) +
+        '<tr style="border-top:2px solid #e0b978;"><td><strong>総合人生ポイント</strong></td><td style="text-align:right;font-weight:900;color:#1e7d32;">' + fmt(p.total) + "</td></tr>" +
+        "</table></div></div>";
+    });
+    html += "<h2>🏅 カテゴリ表彰</h2><p>" + categoryAwards().map(function (a) {
+      return a.title + "：" + (a.result.names.length
+        ? a.result.names.map(escapeHtml).join("・") + "（" + a.result.score.toLocaleString("ja-JP") + a.unit + "）"
+        : "該当なし");
+    }).join("<br>") + "</p>";
+    html += "<h2>📔 あなたの人生</h2>" + ranked.map(function (p) {
+      return "<p><strong>" + escapeHtml(p.name) + "「" + p.title + "」</strong><br>" +
+        p.memories.map(escapeHtml).join("<br>") + "</p>";
+    }).join("");
+    var hasKids = G.players.some(function (p) { return p.kids && p.kids.length; });
+    html += (hasKids ? '<button class="big-btn" id="nextGenBtn">👨‍👩‍👧 世代交代して2周目（子どもで遊ぶ）</button>' : "") +
+            '<button class="big-btn" id="againBtn">🔄 同じメンバーでもう一度</button>' +
+            '<button class="opt-btn" id="backBtn">設定に戻る</button>';
+    showModal(html);
+    if (hasKids) $("nextGenBtn").addEventListener("click", function () {
+      var configs = [], inherit = [];
+      G.players.forEach(function (p, i) {
+        var kid = p.kids && p.kids[0];
+        configs.push({ type: p.type, name: kid ? kid.name : p.name, color: p.color });
+        inherit.push({
+          cash: Math.min(300, Math.max(0, Math.floor(p.total * 0.1))),
+          talent: {
+            study: Math.floor(p.talent.study / 3), body: Math.floor(p.talent.body / 3),
+            charm: Math.floor(p.talent.charm / 3), luck: Math.floor(p.talent.luck / 3)
+          }
+        });
+      });
+      hideModal();
+      startGame(configs, inherit);
+    });
+    $("againBtn").addEventListener("click", function () { hideModal(); startGame(lastConfig); });
+    $("backBtn").addEventListener("click", function () { hideModal(); backToSetup(); });
+  }
+
+  var RULE_PAGES = [
+    { title: "📖 ルール（1/8）目的と進み方", body:
+      "・1〜4人で遊びます。人間／CPUを選べます。\n" +
+      "・自分の番にルーレット（1〜10）を回し、出た数だけコマを進めます。\n" +
+      "・盤面は全120マス。赤ちゃん→幼稚園→小学校→中学校・高校→大学／専門→社会人→結婚・家庭→中年→老後→100歳ゴールと一生が進みます。\n" +
+      "・全員が100歳ゴールしたら精算し、総合人生ポイントが一番多い人の優勝です。\n" +
+      "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。" },
+    { title: "📖 ルール（2/8）進路・職業・給料", body:
+      "・大人になる進路選択で「大学へ進む」「専門学校へ進む」「すぐ就職」かを選びます。\n" +
+      "・大学：費用300万円（専門学校は150万円）を払います（足りなければ借金）。就職マスで医師・弁護士など給料の高い職業に就けます。\n" +
+      "・すぐ就職：その場で職業が決まり、すぐ給料が入りますが給料は低めです。\n" +
+      "・給料日マスを通過・到達するたびに給料が入ります。\n" +
+      "・昇進・転職マスでは「昇進（給料+10万円）」か「転職に挑戦（職業が変わる）」かを選べます。" },
+    { title: "📖 ルール（3/8）結婚・家・保険・株", body:
+      "・結婚マスで結婚し、お祝い金150万円。配偶者がコマに乗ります（💗表示）。\n" +
+      "・子ども誕生マスで子どもが増え、最終精算で1人につき100万円のボーナスになります。\n" +
+      "・家の購入マスでは価格帯を選んで買えます。ゴール時に売却（0.8〜1.5倍に変動）して精算します。\n" +
+      "・保険マスで自動車保険・火災保険に入れます。事故・火災の支払いが免除されます。\n" +
+      "・株マスで株を買えます。株価変動マスで値段が動き、ゴール時にその株価で売却します。" },
+    { title: "📖 ルール（4/8）借金とゴール精算", body:
+      "・お金がマイナスになると自動で借用書（1枚100万円）を借ります。\n" +
+      "・ゴール精算では借用書1枚につき150万円（利息込み）を返済します。借りすぎ注意！\n" +
+      "・100歳ゴールには長生き・先着ボーナスがあります（1着500万・2着300万・3着150万・4着50万円）。\n" +
+      "・総合人生ポイント ＝ 総資産（所持金＋家・株・金塊・宝石等の売却－借金返済）＋ 幸福度×50万円 ＋ 思い出×20万円 ＋ 子どもボーナス ＋ トロフィー×100万円 ＋ 長生き・先着ボーナス。お金だけでも幸福度だけでも勝ち切れないバランスです。結果画面では内訳表と「お金持ち王・幸せ王・家族王・思い出王」のカテゴリ表彰も表示されます。ゲーム中はプレイヤー一覧に暫定ポイント（概算）が出ます。\n" +
+      "・ゴールした人は順位待ちになり、残りの人でゲームが続きます。" },
+    { title: "📖 ルール（5/8）チャレンジと幸福度", body:
+      "・盤面の約1/4はチャレンジマスです。おつり計算・数字タッチ（1から順にタップ）・仕事クイズ・リズム・健康チャレンジなどに挑戦できます。\n" +
+      "・大事な場面でもチャレンジが発生します。就職面接（3択クイズ、正解数で給料アップ）、プロポーズ（動くハートを良い位置で止める）、子育て・引っ越しなど。\n" +
+      "・早押しクイズ大会とじゃんけん大会は全員参加の対戦チャレンジです。勝つと賞金と幸福度がもらえます。\n" +
+      "・成功するとお金と幸福度が増え、失敗しても少額の出費だけです。仕事チャレンジの成功が3回たまるごとに昇進して給料が上がります。\n" +
+      "・幸福度は結婚・子ども・家の購入などでも増え、最終精算で1ポイント＝50万円に換算されます。CPUのチャレンジは自動で処理され、結果はログに残ります。" },
+    { title: "📖 ルール（6/8）家族チャレンジ", body:
+      "・結婚すると配偶者の名前・好きな食べ物・好きな旅行先・結婚記念日が決まります。「家族詳細」ボタンで確認できますが、夫婦クイズの最中は見られません。覚えておこう！\n" +
+      "・家族チャレンジには、夫婦クイズ（不正解はプレゼント代）、デート計画（好みに合う組み合わせで大成功）、家事分担（洗濯物の色分け）、宿題お手伝い、家族旅行があります。結婚前・子どもがいない人には仕事チャレンジに置き換わります。\n" +
+      "・子どもが生まれると名前（候補から選択・自由入力可）と性格が決まります。入園・運動会・受験・卒業の成長イベントが節目で発生し、成功すると子どもの将来ボーナスが増えて最終精算に加算されます。\n" +
+      "・家族要素で増えた幸福度と将来ボーナスは、結果画面の内訳で確認できます。" },
+    { title: "📖 ルール（7/8）アイテム40種", body:
+      "・アイテムは40種類。入手方法は「アイテムショップのマスで買う」「チャレンジ成功のごほうび」「イベントマスでもらう」の3通りです。強いアイテムほどレアで出にくくなっています。\n" +
+      "・所持上限は5個まで（ご当地お土産・トロフィー・宝石・思い出アルバムの収集系は上限外）。上限のときに手に入れたアイテムは売って30万円になります。\n" +
+      "・使うアイテムは原則自分の番のはじめ（ルーレット前）に「🎒 アイテム」ボタンから使います。お守り・へそくり・タイムマシンなどは自動発動します。CPUは自動で使います。\n" +
+      "・進み方・お金・ピンチ回避・仕事・家族・対戦・収集の各アイテムの効果は「📚 図鑑」でいつでも確認できます。位置交換やワープでも、必ず止まるマスの処理は省略されません。" },
+    { title: "📖 ルール（8/8）一生まるごと版", body:
+      "・0歳の赤ちゃんから始まり、幼稚園・小学校・中学校・高校を経て、進路選択で大学／専門学校／就職へ分岐します。社会人・結婚・子育て・老後を経て100歳ゴールです。年齢はマス位置に対応して表示されます。\n" +
+      "・才能は学力・体力・魅力・運の4つ。子どもの頃のチャレンジ・習い事・部活で伸び、就職面接・結婚・チャレンジ成功率に影響します。才能が高いとスポーツ選手・芸能人・起業家・発明家などの夢の職業に就けることもあります。\n" +
+      "・性格（努力家・天才肌・人気者・元気者・マイペース）は才能の伸び方で決まります。運命カード（大器晩成・波乱万丈など）は人生の節目で引き、効果が続きます。\n" +
+      "・子どもの頃のお金は貯金箱に貯まり、大人になるとき元手になります。友達や初恋の人は大人になってからも登場します。子ども時代は大人向けアイテムは使えません。\n" +
+      "・全員ゴール後は称号と「あなたの人生」振り返りが表示され、子どもで2周目を遊ぶ世代交代も選べます（親の資産の一部と才能の一部を引き継ぎます）。" }
+  ];
+  var rulePage = 0;
+  function showRules() {
+    var page = RULE_PAGES[rulePage];
+    showModal("<h2>" + page.title + "</h2><p>" + escapeHtml(page.body) + "</p>" +
+      '<div class="rules-nav">' +
+      '<button class="sub-btn" id="rulePrev"' + (rulePage === 0 ? " disabled" : "") + ">← 前へ</button>" +
+      '<span class="page">' + (rulePage + 1) + " / " + RULE_PAGES.length + "</span>" +
+      (rulePage < RULE_PAGES.length - 1
+        ? '<button class="sub-btn" id="ruleNext">次へ →</button>'
+        : '<button class="sub-btn" id="ruleClose">閉じる</button>') +
+      "</div>");
+    var prev = $("rulePrev"), next = $("ruleNext"), close = $("ruleClose");
+    if (prev) prev.addEventListener("click", function () { if (rulePage > 0) { rulePage--; showRules(); } });
+    if (next) next.addEventListener("click", function () { rulePage++; showRules(); });
+    if (close) close.addEventListener("click", hideModal);
+  }
+
+  function startGame(configs, inherit) {
+    lastConfig = configs;
+    newGame(configs, inherit);
+    busy = false; wheelAngle = 0;
+    $("wheel").style.transform = "rotate(0deg)";
+    $("wheelCenter").textContent = "?";
+    $("setupView").style.display = "none";
+    $("gameView").style.display = "block";
+    setBanner("ゲームスタート！0歳の赤ちゃんから100歳を目指そう。");
+    render();
+    scrollToPlayer(currentPlayer());
+    if (currentPlayer().type === "cpu") setTimeout(takeTurn, 800);
+  }
+  function backToSetup() {
+    busy = false;
+    $("gameView").style.display = "none";
+    $("setupView").style.display = "block";
+  }
+  function syncSoundButtons() {
+    $("soundBtn1").textContent = soundOn ? "🔊 効果音 ON" : "🔇 効果音 OFF";
+    $("soundBtn2").textContent = soundOn ? "🔊 音" : "🔇 音";
+  }
+  function alert2(msg) {
+    showModal("<h2>お知らせ</h2><p>" + escapeHtml(msg) + '</p><button class="opt-btn" id="okBtn">OK</button>');
+    $("okBtn").addEventListener("click", hideModal);
+  }
+
+  $("players").addEventListener("click", function (e) {
+    if (!G || !e.target.closest) return;
+    var famBtn = e.target.closest("[data-family]");
+    if (famBtn) { showFamilyDetail(Number(famBtn.getAttribute("data-family"))); return; }
+    var itemBtn2 = e.target.closest("[data-items]");
+    if (itemBtn2) showInventory(Number(itemBtn2.getAttribute("data-items")));
+  });
+  $("itemBtn").addEventListener("click", function () { if (G) showInventory(G.turn); });
+  $("zukanBtn").addEventListener("click", showZukan);
+  buildSetup();
+  buildBoardDom();
+  syncSoundButtons();
+  $("startBtn").addEventListener("click", function () {
+    var configs = readConfig();
+    if (configs.length === 0) { alert2("プレイヤーを1人以上選んでください。"); return; }
+    startGame(configs);
+  });
+  $("spinBtn").addEventListener("click", function () {
+    if (G && currentPlayer() && currentPlayer().type === "human") takeTurn();
+  });
+  $("rulesBtn1").addEventListener("click", function () { rulePage = 0; showRules(); });
+  $("rulesBtn2").addEventListener("click", function () { rulePage = 0; showRules(); });
+  $("soundBtn1").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
+  $("soundBtn2").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
+  $("quitBtn").addEventListener("click", backToSetup);
+}
+</script>
+</body>
+</html>
