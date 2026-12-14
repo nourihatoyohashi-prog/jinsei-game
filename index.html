@@ -44,6 +44,18 @@
     font-size: 16px; font-weight: 700; color: #8a5a1d;
   }
   .sub-btn:disabled { opacity: .45; }
+  .player-count-panel { background: linear-gradient(180deg,#fff6e3,#ffedc9); border: 2px solid #e0b978; border-radius: 16px; padding: 14px; margin-bottom: 8px; }
+  .setup-heading { font-size: 21px; font-weight: 900; color: #7a4a12; margin: 2px 0 10px; }
+  .setup-heading.small { font-size: 16px; margin-top: 14px; }
+  .count-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .breakdown-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .count-btn { min-height: 58px; border-radius: 14px; border: 3px solid #d9a441; background: #fffdf7; color: #7a4a12; font-size: 19px; font-weight: 900; padding: 8px 6px; box-shadow: 0 3px 0 rgba(160,110,40,.35); }
+  .count-btn small { display: block; font-size: 12px; font-weight: 800; color: #8a6a45; margin-top: 2px; }
+  .breakdown-btns .count-btn { flex: 1 1 138px; font-size: 16px; }
+  .count-btn.selected { background: linear-gradient(180deg,#ff9a3d,#f2761b); border-color: #c25a10; color: #fff; box-shadow: 0 4px 0 #a84c0d, 0 0 0 3px rgba(242,118,27,.25); }
+  .count-btn.selected small { color: #fff3d6; }
+  .count-btn:disabled { opacity: .55; cursor: default; }
+  .setup-summary { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fffdf7; border: 2px dashed #d9a441; text-align: center; font-size: 16px; font-weight: 900; color: #5d3a0e; }
   .setup-actions { display: flex; gap: 10px; margin-top: 12px; }
   .setup-actions .sub-btn { flex: 1; }
   .howto { margin-top: 14px; font-size: 13.5px; line-height: 1.7; color: #6b5138; }
@@ -345,6 +357,13 @@
     <h1 class="title">🎲 人生ゲーム</h1>
     <p class="subtitle">0歳の赤ちゃんから100歳まで！才能・性格・運命カード・家族・アイテム40種で一生を駆け抜けよう！</p>
     <div class="card">
+      <div class="player-count-panel" id="playerCountPanel">
+        <div class="setup-heading">👥 何人で遊ぶ？</div>
+        <div class="count-btns" id="totalCountBtns" role="group" aria-label="合計人数"></div>
+        <div class="setup-heading small">人間とCPUの内訳</div>
+        <div class="breakdown-btns" id="breakdownBtns" role="group" aria-label="人間とCPUの内訳"></div>
+        <div class="setup-summary" id="setupSummary" aria-live="polite"></div>
+      </div>
       <div id="setupRows"></div>
       <button class="big-btn" id="startBtn">▶ ゲームスタート</button>
       <div class="setup-actions">
@@ -353,7 +372,7 @@
       </div>
       <div class="sync-panel" id="syncPanel"></div>
       <p class="howto">
-        1〜4人で遊べます（人間／CPU／なし を選択）。0歳から始めて、赤ちゃん・幼稚園・小学校・中高・大学／専門／就職・社会人・結婚・子育て・老後を経て100歳ゴールまでの一生を遊びます。
+        まず「何人で遊ぶ？」で合計人数（1〜4人）と人間／CPUの内訳を選んでください。名前と色も変更できます。0歳から始めて、赤ちゃん・幼稚園・小学校・中高・大学／専門／就職・社会人・結婚・子育て・老後を経て100歳ゴールまでの一生を遊びます。
         子どもの頃の才能（学力・体力・魅力・運）や性格、運命カード、友達、初恋が大人の人生に効いてきます。最終順位は総合人生ポイント（総資産＋幸福度×50万円＋思い出×20万円＋子どもボーナス＋トロフィー＋長生きボーナス）で決まります。
       </p>
     </div>
@@ -2435,6 +2454,7 @@ if (typeof document !== "undefined") {
     { type: "cpu", name: "CPU 2", color: 2 },
     { type: "cpu", name: "CPU 3", color: 3 }
   ];
+  var setupTotal = 4, setupHumans = 1; // 初期値: 人間1＋CPU3の合計4人
   var soundOn = true, busy = false, lastConfig = null, wheelAngle = 0, wheelSpinEndsAt = 0;
   var syncPeer = null, syncConns = [], syncRole = null, syncCode = null;
   var syncPhase = "idle", syncStatusMsg = "", syncLastMode = null, syncAttempt = 0, syncCreateRetries = 0;
@@ -2753,12 +2773,97 @@ if (typeof document !== "undefined") {
     else if (kind === "card") { tone(740, 0.08, 0, "triangle"); tone(1108, 0.14, 0.08, "triangle"); }
   }
 
+  function breakdownOptions(total) {
+    if (total === 1) return [
+      { total: 1, humans: 1, label: "🧑 人間1人だけ", sub: "ひとりで一生を遊ぶ" },
+      { total: 4, humans: 1, label: "🧑 人間1人＋🤖 CPU3人", sub: "合計4人で対戦" }
+    ];
+    var opts = [];
+    for (var humans = total; humans >= 1; humans--) {
+      var cpus = total - humans;
+      opts.push({ total: total, humans: humans,
+        label: "🧑 人間" + humans + "人" + (cpus ? "＋🤖 CPU" + cpus + "人" : "だけ"),
+        sub: cpus === 0 ? "みんなで交代プレイ" : humans === 1 ? "CPUと対戦" : "人間同士＋CPU" });
+    }
+    return opts;
+  }
+  function isDefaultSetupName(name) {
+    return !name || name === "あなた" || /^プレイヤー[1-4]$/.test(name) || /^CPU [1-3]$/.test(name);
+  }
+  function renderCountSelection() {
+    var totalBox = $("totalCountBtns"), breakdownBox = $("breakdownBtns"), summary = $("setupSummary");
+    if (!totalBox || !breakdownBox || !summary) return;
+    var guest = syncRole === "guest" && syncPhase === "connected";
+    totalBox.innerHTML = [1, 2, 3, 4].map(function (n) {
+      var selected = setupTotal === n;
+      return '<button type="button" class="count-btn' + (selected ? " selected" : "") + '" data-total-count="' + n + '"' +
+        ' aria-pressed="' + selected + '"' + (guest ? " disabled" : "") + ">" + n + "人" +
+        "<small>" + (n === 1 ? "ひとり／CPU対戦" : "合計" + n + "人") + "</small></button>";
+    }).join("");
+    // 1人のときは「人間1人だけ」と「人間1＋CPU3（合計4人）」の両方を見せる。
+    // 合計4人・人間1人の選択中は、1人の内訳としてではなく4人の内訳として強調する。
+    var optionTotal = setupTotal;
+    breakdownBox.innerHTML = breakdownOptions(optionTotal).map(function (o) {
+      var selected = setupTotal === o.total && setupHumans === o.humans;
+      return '<button type="button" class="count-btn' + (selected ? " selected" : "") + '" data-breakdown-total="' + o.total +
+        '" data-breakdown-humans="' + o.humans + '" aria-pressed="' + selected + '"' + (guest ? " disabled" : "") + ">" +
+        o.label + "<small>" + o.sub + "</small></button>";
+    }).join("");
+    var cpus = setupTotal - setupHumans;
+    summary.textContent = "🧑 人間" + setupHumans + "人" + (cpus ? "＋🤖 CPU" + cpus + "人" : "") +
+      "の合計" + setupTotal + "人で遊びます";
+  }
+  function applySetupSelection(total, humans, keepRowTypes) {
+    setupTotal = Math.max(1, Math.min(4, Number(total) || 4));
+    setupHumans = Math.max(1, Math.min(setupTotal, Number(humans) || 1));
+    var cpuNo = 0;
+    for (var i = 0; i < 4; i++) {
+      var row = $("setupRow" + i), typeEl = $("type" + i), nameEl = $("name" + i);
+      if (!row || !typeEl || !nameEl) continue;
+      var active = i < setupTotal;
+      row.style.display = active ? "grid" : "none";
+      if (!active) { typeEl.value = "off"; continue; }
+      if (!keepRowTypes) typeEl.value = i < setupHumans ? "human" : "cpu";
+      if (typeEl.value === "cpu") {
+        cpuNo++;
+        if (isDefaultSetupName(nameEl.value.trim())) nameEl.value = "CPU " + cpuNo;
+      } else if (isDefaultSetupName(nameEl.value.trim())) {
+        nameEl.value = i === 0 ? "あなた" : "プレイヤー" + (i + 1);
+      }
+    }
+    renderCountSelection();
+  }
+  function syncSetupSelectionFromRows(rows, configs) {
+    var active = (configs && configs.length) ? configs : (rows || []).filter(function (r) { return r && r.type !== "off"; });
+    if (!active.length) return;
+    var humans = active.filter(function (r) { return r.type === "human"; }).length;
+    // ホストが手動で人間/CPUを入れ替えた場合も、人数と内訳の表示を実態に合わせる。
+    setupTotal = Math.max(1, Math.min(4, active.length));
+    setupHumans = Math.max(1, Math.min(setupTotal, humans || 1));
+    for (var i = 0; i < 4; i++) {
+      var row = $("setupRow" + i);
+      if (row) row.style.display = i < setupTotal ? "grid" : "none";
+    }
+    renderCountSelection();
+  }
+  function refreshSetupSelectionFromManualRows() {
+    var configs = readConfig();
+    if (!configs.length) return;
+    setupTotal = configs.length;
+    setupHumans = Math.max(1, configs.filter(function (c) { return c.type === "human"; }).length);
+    for (var i = 0; i < 4; i++) {
+      var row = $("setupRow" + i);
+      if (row) row.style.display = i < setupTotal ? "grid" : "none";
+    }
+    renderCountSelection();
+  }
   function buildSetup() {
     var rows = $("setupRows");
     rows.innerHTML = "";
     DEFAULTS.forEach(function (d, idx) {
       var row = document.createElement("div");
       row.className = "setup-row";
+      row.id = "setupRow" + idx;
       var colorOptions = COLORS.map(function (c, ci) {
         return '<option value="' + ci + '"' + (ci === d.color ? " selected" : "") + ">" + c.name + "</option>";
       }).join("");
@@ -2768,20 +2873,32 @@ if (typeof document !== "undefined") {
         '<select id="type' + idx + '" aria-label="プレイヤー' + (idx + 1) + 'の種類">' +
           '<option value="human"' + (d.type === "human" ? " selected" : "") + ">人間</option>" +
           '<option value="cpu"' + (d.type === "cpu" ? " selected" : "") + ">CPU</option>" +
-          '<option value="off">なし</option>' +
         "</select>" +
         '<select id="color' + idx + '" aria-label="プレイヤー' + (idx + 1) + 'の色">' + colorOptions + "</select>";
       rows.appendChild(row);
       row.querySelector("#color" + idx).addEventListener("change", function (e) {
         $("dot" + idx).style.background = COLORS[Number(e.target.value)].value;
       });
+      row.querySelector("#type" + idx).addEventListener("change", function () {
+        // 行ごとの手動変更も人数・内訳表示へ反映する。
+        refreshSetupSelectionFromManualRows();
+        if (syncRole === "host") {
+          syncPruneAssignments();
+          syncEnsureHostClaim();
+          syncBroadcastSoon();
+          syncRenderPanel(true);
+        }
+      });
     });
+    applySetupSelection(setupTotal, setupHumans);
   }
   function readConfig() {
     var configs = [];
     for (var i = 0; i < 4; i++) {
-      var type = $("type" + i).value;
-      if (type === "off") continue;
+      var typeEl = $("type" + i);
+      if (!typeEl) continue;
+      var type = typeEl.value;
+      if (type !== "human" && type !== "cpu") continue;
       var name = $("name" + i).value.trim() || ("プレイヤー" + (i + 1));
       configs.push({ type: type, name: name, color: COLORS[Number($("color" + i).value)].value });
     }
@@ -3975,6 +4092,17 @@ if (typeof document !== "undefined") {
     var participants = activeIndices();
     var anyHuman = participants.some(function (idx) { return G.players[idx].type === "human"; });
     var msg;
+    if (participants.length < 2 && kind === "versusJanken") {
+      var solo = G.players[participants[0] != null ? participants[0] : G.turn];
+      solo.happiness += 1;
+      msg = "✊ じゃんけん大会は対戦相手がいないのでお休み。" + solo.name + "は一人で練習して幸福度+1。";
+      logMsg(msg);
+      setBanner(msg);
+      playSound("pop");
+      render();
+      if (anyHuman) await resultModal(msg);
+      return msg;
+    }
     if (kind === "versusQuiz") {
       var entries = [];
       for (var pi = 0; pi < participants.length; pi++) {
@@ -4483,7 +4611,7 @@ if (typeof document !== "undefined") {
 
   var RULE_PAGES = [
     { title: "📖 ルール（1/9）目的と進み方", body:
-      "・1〜4人で遊びます。人間／CPUを選べます。\n" +
+      "・開始画面で「何人で遊ぶ？」から合計人数（1〜4人）を選び、次に人間とCPUの内訳（例：人間2人＋CPU2人）を選びます。1人のときは「人間1人だけ」と「人間1人＋CPU3人で対戦」が選べます。名前と色も変更できます。\n" +
       "・自分の番にルーレット（1〜10）を回し、出た数だけコマを進めます。\n" +
       "・盤面は全144マス。赤ちゃん→幼稚園→小学校→中学校・高校→大学／専門→社会人→結婚・家庭→中年→老後→100歳ゴールと一生が進みます。\n" +
       "・全員が100歳ゴールしたら精算し、総合人生ポイントが一番多い人の優勝です。\n" +
@@ -4537,7 +4665,7 @@ if (typeof document !== "undefined") {
       "・子ども時代の悪いマスは借金ではなく、幸福度や機嫌が少し下がる程度で、笑い話の思い出として残ることもあります。夜泣きや寝坊のあとは次のチャレンジが少し難しくなり、毛布が洗濯中の間は幸福度が上がりにくくなります（一時効果はプレイヤー情報に表示され、期限が来たら消えます）。" },
     { title: "📖 ルール（9/9）同期プレイ", body:
       "・別々のスマホで一緒に遊べます。進行役がスタート画面の「部屋を作る」を押すと6桁の部屋コードが出るので、参加者は各自のスマホでコードを入れて入室してください。\n" +
-      "・プレイヤー設定（人数・人間／CPU・名前・色）は進行役が決めます。参加者は入室後に、自分が操作するプレイヤーを選びます（選ばないと観戦になります）。\n" +
+      "・プレイヤー設定（人数・人間／CPUの内訳・名前・色）は進行役が開始前に決めます。参加者は入室後に、人間プレイヤーの枠から自分が操作する人を選びます（選ばないと観戦になります）。進行役が人数を減らして担当枠が無くなった参加者は観戦になります。\n" +
       "・全員の画面が同じになり、相手の番では盤面・ルーレット・チャレンジの様子が自分の画面に映る観戦表示になります。操作できるのは自分の番・自分の選択のときだけです。ルーレットの出目、コマの移動、止まったマス、イベント、結果の「次へ」待ちまで、全員が同じ段階・同じ画面で見られます。「次へ」はその番のプレイヤー（CPUの番は進行役）だけが押せます。\n" +
       "・早押しクイズ大会・じゃんけん大会は、参加者が順番に自分の端末で答えます。CPUの番は自動で進み、全画面に映ります。\n" +
       "・接続状態は画面右下のバッジで確認できます（タップで担当変更・退出）。参加者が切断してもゲームは止まらず、進行役が代わりに操作できます。再入室すると担当が戻ります。\n" +
@@ -4811,6 +4939,7 @@ if (typeof document !== "undefined") {
       startBtn.disabled = guest;
       startBtn.textContent = guest ? "⏳ 進行役の開始待ち…" : "▶ ゲームスタート";
     }
+    renderCountSelection();
   }
   function syncClearTimers() {
     [syncTimeoutTimer, syncRequestTimer, syncReconnectTimer].forEach(function (t) { if (t) clearTimeout(t); });
@@ -5272,6 +5401,7 @@ if (typeof document !== "undefined") {
         if ($("color" + i)) $("color" + i).value = row.color;
         if ($("dot" + i)) $("dot" + i).style.background = COLORS[row.color].value;
       });
+      syncSetupSelectionFromRows(m.rows || [], m.configs || []);
       syncApplySetupEnabled();
       if (!(syncLocalModal && $("modalBg").classList.contains("open"))) hideModal();
       syncRenderPanel();
@@ -5480,7 +5610,7 @@ if (typeof document !== "undefined") {
   }, true);
   var syncInputLast = 0;
   document.addEventListener("input", function (e) {
-    if (syncRole === "host" && e.target.closest && e.target.closest("#setupRows")) {
+    if (syncRole === "host" && e.target.closest && e.target.closest("#setupRows, #playerCountPanel")) {
       syncPruneAssignments();
       syncBroadcastSoon();
       syncRenderPanel();
@@ -5496,7 +5626,7 @@ if (typeof document !== "undefined") {
     if (conn) syncSendTo(conn, { type: "inputValue", id: e.target.id, value: e.target.value });
   }, true);
   document.addEventListener("change", function (e) {
-    if (syncRole === "host" && e.target.closest && e.target.closest("#setupRows")) {
+    if (syncRole === "host" && e.target.closest && e.target.closest("#setupRows, #playerCountPanel")) {
       syncPruneAssignments();
       syncEnsureHostClaim();
       syncBroadcastSoon();
@@ -5541,10 +5671,34 @@ if (typeof document !== "undefined") {
   buildBoardDom();
   syncSoundButtons();
   syncRenderPanel(true);
+  $("playerCountPanel").addEventListener("click", function (e) {
+    if (syncRole === "guest") return; // 同期では進行役だけが人数を決める
+    var btn = e.target.closest ? e.target.closest("[data-total-count], [data-breakdown-total]") : null;
+    if (!btn || btn.disabled) return;
+    if (btn.hasAttribute("data-total-count")) {
+      var total = Number(btn.getAttribute("data-total-count"));
+      // 人数を変えたら、今の人間人数をできるだけ保つ（1人だけは人間1人）。
+      applySetupSelection(total, total === 1 ? 1 : Math.min(setupHumans, total));
+    } else {
+      applySetupSelection(Number(btn.getAttribute("data-breakdown-total")),
+        Number(btn.getAttribute("data-breakdown-humans")));
+    }
+    playSound("pop");
+    if (syncRole === "host") {
+      // 担当枠が消えたゲストは観戦になる（syncPruneAssignmentsが担当を解放する）。
+      syncPruneAssignments();
+      syncEnsureHostClaim();
+      syncBroadcastNow();
+      syncRenderPanel(true);
+    }
+  });
   $("startBtn").addEventListener("click", function () {
     if (syncRole === "guest") return;
     var configs = readConfig();
     if (configs.length === 0) { alert2("プレイヤーを1人以上選んでください。"); return; }
+    if (!configs.some(function (c) { return c.type === "human"; })) {
+      alert2("人間プレイヤーを1人以上選んでください。"); return;
+    }
     startGame(configs);
   });
   $("phaseNextBtn").addEventListener("click", function () { pressPhaseNext(false); });
