@@ -5,21 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <title>人生ゲーム</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { touch-action: manipulation; }
   body {
     margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-    background: linear-gradient(180deg, #fff7e0 0%, #ffe9c9 100%); color: #3d2c1e;
+    background:
+      repeating-linear-gradient(93deg, rgba(120,72,20,.10) 0 3px, transparent 3px 90px),
+      repeating-linear-gradient(0deg, rgba(120,72,20,.06) 0 2px, transparent 2px 46px),
+      linear-gradient(180deg, #c98d4e 0%, #b57a3a 55%, #9c652c 100%);
+    color: #3d2c1e;
     min-height: 100vh;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
   button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 10px 10px 18px; }
 
-  .title { text-align: center; margin: 14px 0 2px; font-size: clamp(30px, 7vw, 46px); letter-spacing: .06em; color: #b3541e; text-shadow: 0 2px 0 #ffd98a; }
-  .subtitle { text-align: center; margin: 0 0 16px; color: #7a5c3e; font-size: 14px; }
+  .title { text-align: center; margin: 14px 0 2px; font-size: clamp(30px, 7vw, 46px); letter-spacing: .06em; color: #fff3d6; text-shadow: 0 2px 0 #7a4a12, 0 4px 10px rgba(0,0,0,.35); }
+  .subtitle { text-align: center; margin: 0 0 16px; color: #ffe9c9; font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .card { background: #fffdf7; border: 2px solid #f0d9ae; border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(160,110,40,.12); }
   .setup-row { display: grid; grid-template-columns: 34px 1fr 108px 92px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px dashed #ecd9b4; }
   .setup-row:last-of-type { border-bottom: none; }
@@ -58,16 +63,65 @@
     .setup-row { grid-template-columns: 30px 1fr 96px 84px; }
   }
 
-  .board-box { background: #fffdf7; border: 2px solid #f0d9ae; border-radius: 18px; padding: 10px; }
+  .board-box { position: relative; background: linear-gradient(160deg, #fff8e7, #ffedb8);
+    border: 10px solid #8a5a1d; outline: 3px solid #5d3a0e; border-radius: 22px; padding: 10px;
+    box-shadow: 0 18px 34px rgba(40,20,0,.5), inset 0 0 0 3px #d9a441, inset 0 0 42px rgba(160,110,40,.28); }
+  .board-box.shake { animation: boardShake .5s ease-in-out; }
+  @keyframes boardShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px) rotate(-.4deg)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} }
+  .board-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .board-tools .tool-label { font-size: 12.5px; font-weight: 900; color: #7a4a12; }
+  .board-tool-btn { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 2px solid #c98d2e; background: #fff6e3;
+    font-size: 13.5px; font-weight: 800; color: #8a5a1d; }
+  .board-tool-btn.active { background: #f2761b; color: #fff; border-color: #c25a10; }
+  .kind-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .kind-legend span { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,253,247,.9);
+    border: 1.5px solid rgba(122,74,18,.45); color: #4a3826; }
+  .fx-hint { display: none; margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; text-align: center;
+    font-weight: 900; font-size: 15px; background: #fff3c4; border: 2px dashed #e0a800; color: #7a4a00; }
+  .fx-hint.danger { background: #3b2430; border-color: #e53935; color: #ffcdd2; }
+  .fx-popup { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); z-index: 20; pointer-events: none;
+    font-size: clamp(20px, 5.5vw, 34px); font-weight: 900; color: #1e7d32; text-shadow: 0 2px 0 #fff, 0 4px 14px rgba(0,0,0,.35);
+    opacity: 0; white-space: nowrap; }
+  .fx-popup.show { animation: fxPop 1.5s ease-out forwards; }
+  .fx-popup.bad { color: #c62828; }
+  @keyframes fxPop { 0%{opacity:0; transform:translate(-50%,-30%) scale(.6)} 18%{opacity:1; transform:translate(-50%,-55%) scale(1.12)}
+    35%{transform:translate(-50%,-62%) scale(1)} 75%{opacity:1} 100%{opacity:0; transform:translate(-50%,-95%) scale(1)} }
+  .confetti-box { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 19; border-radius: 14px; }
+  .confetti { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: confettiFall 1.7s ease-in forwards; }
+  @keyframes confettiFall { to { transform: translateY(560px) rotate(680deg); opacity: .15; } }
+  .dark-flash { position: absolute; inset: 0; background: rgba(20,8,24,.55); opacity: 0; pointer-events: none; z-index: 18; border-radius: 14px; }
+  .dark-flash.show { animation: darkFlash .8s ease-out forwards; }
+  @keyframes darkFlash { 0%{opacity:0} 25%{opacity:1} 100%{opacity:0} }
   .stage-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
   .stage-legend span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #4a3826; }
-  .board-scroll { position: relative; max-height: 72vh; overflow-y: auto; border-radius: 12px; scroll-behavior: smooth; }
+  .board-scroll { position: relative; max-height: 72vh; overflow: auto; border-radius: 12px; scroll-behavior: smooth;
+    background: rgba(255,255,255,.35); box-shadow: inset 0 2px 12px rgba(122,74,18,.35); }
+  .board-scroll.follow .board { zoom: 1.55; }
+  .board-scroll.overview { max-height: 78vh; }
+  .board-scroll.overview .board { zoom: .52; }
   @media (max-width: 860px) { .board-scroll { max-height: 54vh; } }
   .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; padding: 4px; }
   .cell {
-    position: relative; min-height: 74px; border-radius: 10px; padding: 3px 3px 20px; text-align: center;
-    border: 1.5px solid rgba(120,85,40,.25); font-size: 10.5px; line-height: 1.25; overflow: hidden;
+    position: relative; min-height: 74px; border-radius: 12px; padding: 3px 3px 22px; text-align: center;
+    border: 2px solid rgba(93,58,14,.5); font-size: 10.5px; line-height: 1.25; overflow: hidden;
+    box-shadow: 0 3px 0 rgba(93,58,14,.45), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -8px 12px rgba(122,74,18,.14);
   }
+  .cell::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(255,255,255,.35); }
+  .cell.kind-good { box-shadow: 0 3px 0 rgba(93,58,14,.45), inset 0 0 0 3px #f9a825, inset 0 -10px 14px rgba(249,168,37,.35); }
+  .cell.kind-bad { box-shadow: 0 3px 0 rgba(60,10,20,.55), inset 0 0 0 3px #c62828, inset 0 -10px 14px rgba(198,40,40,.3); }
+  .cell.kind-challenge { box-shadow: 0 3px 0 rgba(20,50,90,.5), inset 0 0 0 3px #1e88e5, inset 0 -10px 14px rgba(30,136,229,.28); }
+  .cell.kind-payday { box-shadow: 0 3px 0 rgba(20,80,40,.5), inset 0 0 0 3px #43a047, inset 0 -10px 14px rgba(67,160,71,.3); }
+  .cell.kind-life { box-shadow: 0 3px 0 rgba(120,30,80,.5), inset 0 0 0 3px #ec407a, inset 0 -10px 14px rgba(236,64,122,.3); }
+  .cell.kind-shop { box-shadow: 0 3px 0 rgba(80,40,120,.5), inset 0 0 0 3px #8e24aa, inset 0 -10px 14px rgba(142,36,170,.26); }
+  .kind-badge { position: absolute; top: 2px; right: 3px; font-size: 11px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+  .stage-start { position: absolute; left: 0; right: 0; bottom: 17px; font-size: 8.5px; font-weight: 900; color: #fff;
+    background: rgba(93,58,14,.72); padding: 1px 2px; letter-spacing: .04em; }
+  .path-arrow { position: absolute; right: 2px; bottom: 16px; font-size: 10px; color: rgba(93,58,14,.55); font-weight: 900; }
+  .cell.range { outline: 3px dashed rgba(249,168,37,.75); outline-offset: -4px; }
+  .cell.trail { box-shadow: 0 3px 0 rgba(93,58,14,.45), inset 0 0 0 3px rgba(255,213,79,.95), inset 0 0 18px rgba(255,193,7,.75); }
+  .cell.trail::after { content: "👣"; position: absolute; left: 2px; bottom: 15px; font-size: 11px; opacity: .85; }
+  .cell.target { outline: 4px solid #ff6f00; outline-offset: -2px; z-index: 3; animation: targetPulse .55s ease-in-out infinite alternate; }
+  @keyframes targetPulse { from { filter: brightness(1); } to { filter: brightness(1.28); } }
   @media (max-width: 560px) { .cell { min-height: 64px; font-size: 9.5px; padding-bottom: 18px; } }
   .cell .num { position: absolute; top: 2px; left: 4px; font-size: 9px; color: rgba(80,55,25,.55); font-weight: 700; }
   .cell .icon { font-size: 19px; display: block; margin-top: 7px; }
@@ -76,18 +130,29 @@
   .cell .amt { display: block; font-size: 9.5px; font-weight: 800; }
   .cell .amt.plus { color: #1e7d32; } .cell .amt.minus { color: #c62828; }
   .cell.stop { border: 2.5px solid #d84315; box-shadow: inset 0 0 0 2px #fff3e0; }
-  .cell.stop::after { content: "必ず止まる"; position: absolute; top: 2px; right: 3px; font-size: 8px; font-weight: 800; color: #d84315; }
+  .cell.stop .kind-badge { top: auto; bottom: 16px; right: 2px; font-size: 8.5px; font-weight: 900; color: #fff; background: #d84315; border-radius: 4px; padding: 1px 4px; }
   .cell.current { outline: 3px solid #ffb300; outline-offset: -1px; z-index: 2; }
   .tokens { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
   .token {
-    width: 19px; height: 19px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-size: 10px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); position: relative; flex: none;
+    width: 23px; height: 27px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; position: relative; flex: none; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+    box-shadow: 0 4px 5px rgba(0,0,0,.45), inset -3px -4px 6px rgba(0,0,0,.3), inset 3px 4px 6px rgba(255,255,255,.55);
   }
-  .token .spouse { position: absolute; top: -7px; right: -6px; font-size: 9px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .token::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+    border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid rgba(60,35,10,.75); }
+  .token.hop { animation: tokenHop .3s ease-in-out; }
+  @keyframes tokenHop { 0%{transform:translateY(0) scale(1)} 45%{transform:translateY(-13px) scale(1.14)} 100%{transform:translateY(0) scale(1)} }
+  .mini-pin { width: 14px; height: 17px; border-radius: 50% 50% 50% 50% / 42% 42% 62% 62%; border: 1.5px solid #fff; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 8px; color: #fff; font-weight: 900;
+    box-shadow: 0 3px 4px rgba(0,0,0,.4), inset -2px -3px 4px rgba(0,0,0,.3), inset 2px 3px 4px rgba(255,255,255,.55); }
+  .mini-pin.spouse-pin { background: radial-gradient(circle at 35% 30%, #ffd1e3, #ec407a 65%, #ad1457); }
+  .mini-pin.kid-pin { background: radial-gradient(circle at 35% 30%, #fff9c4, #fdd835 65%, #f9a825); color: #6d4c00; }
 
   .panel { display: flex; flex-direction: column; gap: 12px; }
   .roulette-card { text-align: center; }
-  .wheel-wrap { position: relative; width: 176px; height: 176px; margin: 4px auto 8px; }
+  .wheel-wrap { position: relative; width: 176px; height: 176px; margin: 4px auto 8px; filter: drop-shadow(0 8px 10px rgba(60,35,10,.45)); }
+  .wheel-pointer.tick { animation: pointerTick .16s ease-in-out infinite alternate; }
+  @keyframes pointerTick { from { transform: translateX(-50%) rotate(-9deg); } to { transform: translateX(-50%) rotate(9deg); } }
   .wheel-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 22px; color: #d84315; z-index: 3; }
   .wheel {
     width: 176px; height: 176px; border-radius: 50%; border: 6px solid #8a5a1d; position: relative;
@@ -106,7 +171,8 @@
   }
   .players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   @media (max-width: 430px) { .pcard { font-size: 11.5px; padding: 8px 9px; } .pcard .cash { font-size: 15px; } }
-  .pcard { background: #fffdf7; border: 2px solid #ecd9b4; border-radius: 14px; padding: 9px 11px; font-size: 12.5px; line-height: 1.55; }
+  .pcard { background: linear-gradient(165deg, #fffdf7, #fff0cf); border: 3px solid #c98d2e; border-radius: 14px; padding: 9px 11px; font-size: 12.5px; line-height: 1.55;
+    box-shadow: 0 5px 0 rgba(93,58,14,.4), inset 0 0 18px rgba(217,164,65,.18); }
   .pcard.active { border-color: #ffb300; box-shadow: 0 0 0 3px #ffe082; }
   .pcard .pname { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
   .pcard .pname .dot { width: 16px; height: 16px; margin: 0; border-width: 2px; flex: none; }
@@ -123,7 +189,11 @@
     align-items: center; justify-content: center; padding: 16px;
   }
   .modal-bg.open { display: flex; }
-  .modal { background: #fffdf7; border-radius: 20px; padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .modal { background: linear-gradient(165deg, #fffdf7, #fff3d6); border: 3px solid #d9a441; border-radius: 20px; padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    animation: modalPop .28s ease-out; }
+  .modal.card-flip { animation: cardFlip .55s ease-out; transform-origin: center; }
+  @keyframes modalPop { from { transform: scale(.92) translateY(10px); opacity: .4; } to { transform: none; opacity: 1; } }
+  @keyframes cardFlip { 0% { transform: rotateY(88deg) scale(.9); opacity: .2; } 60% { transform: rotateY(-8deg) scale(1.02); opacity: 1; } 100% { transform: none; } }
   .modal h2 { margin: 0 0 10px; font-size: 22px; color: #b3541e; }
   .modal p { line-height: 1.75; font-size: 15.5px; margin: 0 0 12px; white-space: pre-line; }
   .opt-btn {
@@ -150,6 +220,27 @@
   .num-btn.wrong { background: #ffcdd2; }
   .family-btn { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 2px solid #e0b978; background: #fff6e3; font-size: 13px; font-weight: 800; color: #8a5a1d; margin-top: 4px; }
   .mini-status { font-size: 17px; font-weight: 800; text-align: center; color: #8a5a1d; min-height: 26px; }
+  .sync-panel { margin-top: 14px; border: 2px dashed #b39ddb; background: #f6f1ff; border-radius: 14px; padding: 12px 14px; }
+  .sync-title { margin: 0 0 8px; font-size: 16px; color: #5e35b1; }
+  .sync-note { font-size: 13.5px; line-height: 1.65; color: #5d4a7a; margin: 0 0 10px; }
+  .sync-status { font-size: 13.5px; font-weight: 700; line-height: 1.6; color: #6a4c00; margin: 8px 0; }
+  .sync-status-error { color: #b71c1c; }
+  .sync-wide-btn { width: 100%; margin-top: 8px; }
+  .sync-join-row { display: flex; gap: 8px; margin-top: 10px; }
+  .sync-join-row input { flex: 1; font-size: 18px; letter-spacing: .2em; text-align: center; padding: 11px 8px; border: 2px solid #b39ddb; border-radius: 10px; background: #fff; min-height: 52px; min-width: 0; }
+  .sync-code-label { text-align: center; font-size: 12px; font-weight: 800; color: #7e57c2; }
+  .sync-code { text-align: center; font-size: 40px; font-weight: 900; letter-spacing: .3em; text-indent: .3em; color: #4527a0; line-height: 1.25; }
+  .sync-claim-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #d1c4e9; font-size: 14px; }
+  .sync-claim-row .dot { margin: 0; flex: none; width: 20px; height: 20px; }
+  .sync-claim-name { font-weight: 900; }
+  .sync-claim-owner { flex: 1; color: #6b5b8f; font-size: 12.5px; }
+  .sync-small-btn { min-height: 42px; padding: 6px 12px; font-size: 13.5px; flex: none; }
+  #syncBadge { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 40;
+    padding: 5px 10px; border-radius: 999px; background: rgba(94,53,177,.88); color: #fff; font-size: 11px; font-weight: 800;
+    border: 1.5px solid rgba(255,255,255,.7); box-shadow: 0 2px 8px rgba(0,0,0,.25); max-width: 52vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spectate-banner { display: none; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    background: #ede7f6; border: 2px solid #b39ddb; color: #4527a0; text-align: center; }
+  .modal.spectate .opt-btn, .modal.spectate .num-btn, .modal.spectate .big-btn { opacity: .72; }
 </style>
 </head>
 <body>
@@ -165,6 +256,7 @@
         <button class="sub-btn" id="rulesBtn1">📖 ルール説明</button>
         <button class="sub-btn" id="soundBtn1">🔊 効果音 ON</button>
       </div>
+      <div class="sync-panel" id="syncPanel"></div>
       <p class="howto">
         1〜4人で遊べます（人間／CPU／なし を選択）。0歳から始めて、赤ちゃん・幼稚園・小学校・中高・大学／専門／就職・社会人・結婚・子育て・老後を経て100歳ゴールまでの一生を遊びます。
         子どもの頃の才能（学力・体力・魅力・運）や性格、運命カード、友達、初恋が大人の人生に効いてきます。最終順位は総合人生ポイント（総資産＋幸福度×50万円＋思い出×20万円＋子どもボーナス＋トロフィー＋長生きボーナス）で決まります。
@@ -180,10 +272,22 @@
       <button class="icon-btn" id="soundBtn2">🔊 音</button>
       <button class="icon-btn" id="quitBtn">↩ 設定</button>
     </div>
+    <div class="spectate-banner" id="spectateBanner"></div>
     <div class="layout">
-      <div class="board-box">
+      <div class="board-box" id="boardBox">
+        <div class="board-tools">
+          <span class="tool-label">🗺️ 盤面</span>
+          <button class="board-tool-btn" id="viewFollowBtn">🔍 追従表示</button>
+          <button class="board-tool-btn" id="viewOverviewBtn">🗺️ 全体マップ</button>
+          <button class="board-tool-btn" id="fxSpeedBtn">⏩ 演出：標準</button>
+        </div>
         <div class="stage-legend" id="stageLegend"></div>
-        <div class="board-scroll" id="boardScroll"><div class="board" id="board"></div></div>
+        <div class="kind-legend" id="kindLegend"></div>
+        <div class="fx-hint" id="fxHint"></div>
+        <div class="board-scroll follow" id="boardScroll"><div class="board" id="board"></div></div>
+        <div class="dark-flash" id="darkFlash"></div>
+        <div class="confetti-box" id="confettiBox"></div>
+        <div class="fx-popup" id="fxPopup"></div>
       </div>
       <div class="panel">
         <div class="card roulette-card">
@@ -206,6 +310,7 @@
   </div>
 </div>
 
+<button id="syncBadge" style="display:none;" aria-label="同期プレイの状態"></button>
 <div class="modal-bg" id="modalBg">
   <div class="modal" id="modalBox"></div>
 </div>
@@ -231,16 +336,16 @@ var GOAL_BONUS = [500, 300, 150, 50];
 var INS_AUTO_PRICE = 50, INS_FIRE_PRICE = 50, INS_BOTH_PRICE = 90;
 
 var STAGES = [
-  { name: "赤ちゃん",       from: 0,   to: 5,   color: "#fce4ec" },
-  { name: "幼稚園・保育園", from: 6,   to: 9,   color: "#fff9c4" },
-  { name: "小学校",         from: 10,  to: 17,  color: "#c8e6c9" },
-  { name: "中学校・高校",   from: 18,  to: 25,  color: "#bbdefb" },
-  { name: "大学・専門・若手", from: 26, to: 39, color: "#d1c4e9" },
-  { name: "社会人",         from: 40,  to: 57,  color: "#b3e5fc" },
-  { name: "結婚・家庭",     from: 58,  to: 71,  color: "#f8bbd0" },
-  { name: "中年",           from: 72,  to: 89,  color: "#ffe0b2" },
-  { name: "円熟期・退職",   from: 90,  to: 104, color: "#d7ccc8" },
-  { name: "老後・100歳へ",  from: 105, to: 119, color: "#cfd8dc" }
+  { name: "赤ちゃん", icon: "👶",       from: 0,   to: 5,   color: "#fce4ec" },
+  { name: "幼稚園・保育園", icon: "🎒", from: 6,   to: 9,   color: "#fff9c4" },
+  { name: "小学校", icon: "🏫",         from: 10,  to: 17,  color: "#c8e6c9" },
+  { name: "中学校・高校", icon: "🎓",   from: 18,  to: 25,  color: "#bbdefb" },
+  { name: "大学・専門・若手", icon: "📚", from: 26, to: 39, color: "#d1c4e9" },
+  { name: "社会人", icon: "💼",         from: 40,  to: 57,  color: "#b3e5fc" },
+  { name: "結婚・家庭", icon: "💒",     from: 58,  to: 71,  color: "#f8bbd0" },
+  { name: "中年", icon: "🏡",           from: 72,  to: 89,  color: "#ffe0b2" },
+  { name: "円熟期・退職", icon: "🌸",   from: 90,  to: 104, color: "#d7ccc8" },
+  { name: "老後・100歳へ", icon: "🎂",  from: 105, to: 119, color: "#cfd8dc" }
 ];
 var AGE_ANCHORS = [[0,0],[5,3],[9,6],[17,12],[25,18],[29,19],[30,19],[40,24],[58,35],[72,45],[90,60],[105,78],[119,100]];
 function ageOf(pos) {
@@ -1856,6 +1961,18 @@ if (typeof document !== "undefined") {
     { type: "cpu", name: "CPU 3", color: 3 }
   ];
   var soundOn = true, busy = false, lastConfig = null, wheelAngle = 0;
+  var syncPeer = null, syncConns = [], syncRole = null, syncCode = null;
+  var syncPhase = "idle", syncStatusMsg = "", syncLastMode = null, syncAttempt = 0, syncCreateRetries = 0;
+  var syncGuestStateReceived = false, syncReconnectCount = 0, syncConnCount = 0;
+  var syncTimeoutTimer = null, syncRequestTimer = null, syncReconnectTimer = null;
+  var syncTickTimer = null, syncTickCount = 0, syncBroadcastTimer = null;
+  var syncAssignments = {}, syncLobbyConfigs = null, syncHostSpectator = false;
+  var syncActorIdx = null, syncModalKind = null, syncNextModalKind = null, syncLocalModal = false;
+  var syncGuestStarted = false, syncPanelSig = "";
+  var fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false,
+             popup: null, celebrate: null };
+  var fxSeq = 0, fxLastPopupSeq = 0, fxLastCelebrateSeq = 0;
+  var boardViewMode = "follow", fxSpeedMode = 0; // 0標準 1速い 2スキップ気味
   var $ = function (id) { return document.getElementById(id); };
 
   var audioCtx = null;
@@ -1874,6 +1991,7 @@ if (typeof document !== "undefined") {
     } catch (e) { /* 音が出なくてもゲームは続行 */ }
   }
   function playSound(kind) {
+    if (syncRole === "host" && kind) syncSendEvent({ type: "sound", kind: kind });
     if (!soundOn || !kind) return;
     if (kind === "spin") { for (var i = 0; i < 8; i++) tone(500 + i * 60, 0.07, i * 0.16, "square"); }
     else if (kind === "step") tone(700, 0.06, 0, "triangle");
@@ -1882,6 +2000,12 @@ if (typeof document !== "undefined") {
     else if (kind === "marriage") { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, i * 0.16, "triangle"); }); }
     else if (kind === "child") { tone(1047, 0.14, 0); tone(1319, 0.2, 0.12); }
     else if (kind === "goal") { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, 0.26, i * 0.17, "triangle"); }); }
+    else if (kind === "pop") tone(620 + Math.random() * 240, 0.07, 0, "triangle");
+    else if (kind === "salary") { tone(988, 0.1, 0, "square"); tone(1319, 0.12, 0.09, "square"); tone(1760, 0.2, 0.18, "square"); }
+    else if (kind === "fanfare") { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.2, i * 0.11, "square"); }); }
+    else if (kind === "bad") { tone(220, 0.25, 0, "sawtooth"); tone(185, 0.35, 0.16, "sawtooth"); }
+    else if (kind === "danger") { tone(392, 0.12, 0, "square"); tone(392, 0.12, 0.18, "square"); }
+    else if (kind === "card") { tone(740, 0.08, 0, "triangle"); tone(1108, 0.14, 0.08, "triangle"); }
   }
 
   function buildSetup() {
@@ -1919,11 +2043,43 @@ if (typeof document !== "undefined") {
     return configs;
   }
 
+  function cellKind(cell) {
+    if (cell.stop) return "stop";
+    if (cell.type === "challenge") return "challenge";
+    if (cell.type === "payday") return "payday";
+    if (cell.type === "shop" || cell.type === "itemget") return "shop";
+    if (["marriage", "child", "grandchild", "firstLove", "reunion"].indexOf(cell.type) >= 0) return "life";
+    if (cell.type === "accidentCar" || cell.type === "accidentFire") return "bad";
+    if (cell.type === "event" || cell.type === "oldEvent") {
+      if (cell.amt >= 40) return "good";
+      if (cell.amt <= -40) return "bad";
+      return "neutral";
+    }
+    if (["promotion", "friendHelp", "childEvent"].indexOf(cell.type) >= 0) return "good";
+    if (cell.type === "goal") return "life";
+    return "neutral";
+  }
+  var KIND_BADGE = { good: "★", bad: "⚠️", challenge: "🎯", payday: "💴", shop: "🛒", life: "💗", stop: "STOP", neutral: "" };
+  function fxDelay(ms) {
+    var f = fxSpeedMode === 1 ? 0.55 : fxSpeedMode === 2 ? 0.16 : 1;
+    return delay(Math.max(20, Math.round(ms * f)));
+  }
+  function fxPopup(text, bad) {
+    fx.popup = { text: text, bad: !!bad, seq: ++fxSeq };
+    if (syncRole === "host") syncBroadcastSoon();
+  }
+  function fxCelebrate(kind) {
+    fx.celebrate = { kind: kind, seq: ++fxSeq };
+    if (syncRole === "host") syncBroadcastSoon();
+  }
   function buildBoardDom() {
     var legend = $("stageLegend");
     legend.innerHTML = STAGES.map(function (s) {
-      return '<span style="background:' + s.color + '">' + s.name + "</span>";
+      return '<span style="background:' + s.color + '">' + (s.icon || "") + " " + s.name + "</span>";
     }).join("");
+    $("kindLegend").innerHTML =
+      "<span>★ 良いマス</span><span>⚠️ 危ないマス</span><span>🎯 チャレンジ</span><span>💴 給料日</span>" +
+      "<span>🛒 ショップ</span><span>💗 人生イベント</span><span>STOP 必ず止まる</span>";
     var board = $("board");
     board.innerHTML = "";
     var cols = 10, rows = Math.ceil(BOARD_SIZE / cols);
@@ -1933,15 +2089,23 @@ if (typeof document !== "undefined") {
         if (idx >= BOARD_SIZE) { board.appendChild(document.createElement("div")); continue; }
         var cell = BOARD[idx];
         var div = document.createElement("div");
-        div.className = "cell" + (cell.stop ? " stop" : "");
+        var kind = cellKind(cell);
+        div.className = "cell kind-" + kind + (cell.stop ? " stop" : "");
         div.id = "cell" + idx;
-        div.style.background = stageOf(idx).color;
+        div.style.background = "linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,0) 55%), " + stageOf(idx).color;
         var amtHtml = "";
-        if (cell.type === "event" && cell.amt) {
+        if ((cell.type === "event" || cell.type === "oldEvent") && cell.amt) {
           amtHtml = '<span class="amt ' + (cell.amt > 0 ? "plus" : "minus") + '">' + (cell.amt > 0 ? "+" : "") + cell.amt + "万</span>";
         }
-        div.innerHTML = '<span class="num">' + idx + '</span><span class="icon">' + cell.icon + '</span>' +
-          '<span class="lbl">' + cell.label + "</span>" + amtHtml +
+        var stage = stageOf(idx);
+        var stageStart = idx === stage.from && idx > 0
+          ? '<span class="stage-start">' + (stage.icon || "") + " " + stage.name + "</span>" : "";
+        var arrow = idx >= BOARD_SIZE - 1 ? "🎂" : (c === cols - 1 ? "⬇" : (r % 2 === 0 ? "➡" : "⬅"));
+        div.innerHTML = '<span class="num">' + idx + '</span>' +
+          (KIND_BADGE[kind] ? '<span class="kind-badge">' + KIND_BADGE[kind] + "</span>" : "") +
+          '<span class="icon">' + cell.icon + '</span>' +
+          '<span class="lbl">' + cell.label + "</span>" + amtHtml + stageStart +
+          '<span class="path-arrow">' + arrow + "</span>" +
           '<div class="tokens" id="tokens' + idx + '"></div>';
         board.appendChild(div);
       }
@@ -1966,7 +2130,19 @@ if (typeof document !== "undefined") {
     if (!G) return;
     for (var i = 0; i < BOARD_SIZE; i++) {
       var t = $("tokens" + i); if (t) t.innerHTML = "";
-      var cellEl = $("cell" + i); if (cellEl) cellEl.classList.remove("current");
+      var cellEl = $("cell" + i);
+      if (cellEl) cellEl.classList.remove("current", "trail", "target", "range");
+    }
+    (fx.trail || []).forEach(function (pos) {
+      var te = $("cell" + pos); if (te) te.classList.add("trail");
+    });
+    if (fx.target != null && $("cell" + fx.target)) $("cell" + fx.target).classList.add("target");
+    if (!busy && !G.over && currentPlayer() && !currentPlayer().finished) {
+      var cp = currentPlayer();
+      for (var ri = cp.pos + 1; ri <= Math.min(GOAL, cp.pos + 10); ri++) {
+        var re = $("cell" + ri); if (re) re.classList.add("range");
+        if (isStopCell(cp, BOARD[ri])) break;
+      }
     }
     G.players.forEach(function (p) {
       var holder = $("tokens" + p.pos);
@@ -1976,8 +2152,24 @@ if (typeof document !== "undefined") {
       tok.style.background = p.color;
       tok.title = p.name;
       tok.textContent = p.name.charAt(0);
-      if (p.married) tok.innerHTML += '<span class="spouse">💗</span>';
+      tok.style.background = "radial-gradient(circle at 35% 28%, rgba(255,255,255,.85), " + p.color + " 55%, rgba(0,0,0,.35) 130%)";
+      if (fx.moving && G.players[G.turn] === p) tok.classList.add("hop");
       holder.appendChild(tok);
+      if (p.married) {
+        var sp = document.createElement("span");
+        sp.className = "mini-pin spouse-pin"; sp.textContent = "💗"; sp.title = "配偶者";
+        holder.appendChild(sp);
+      }
+      (p.kids || []).slice(0, 3).forEach(function (k) {
+        var kp = document.createElement("span");
+        kp.className = "mini-pin kid-pin"; kp.textContent = k.name.charAt(0); kp.title = k.name;
+        holder.appendChild(kp);
+      });
+      if (p.kids && p.kids.length > 3) {
+        var more = document.createElement("span");
+        more.className = "mini-pin kid-pin"; more.textContent = "+" + (p.kids.length - 3);
+        holder.appendChild(more);
+      }
     });
     var cur = currentPlayer();
     if (!G.over && cur) {
@@ -2028,26 +2220,120 @@ if (typeof document !== "undefined") {
         "</div>";
     }).join("");
     $("log").innerHTML = G.log.slice(0, 60).map(function (s) { return "<div>" + escapeHtml(s) + "</div>"; }).join("");
+    // 止まるかも範囲のドキドキ表示とステージの雰囲気
+    var hintEl = $("fxHint");
+    if (hintEl) {
+      var hintText = fx.hint || "", hintDanger = !!fx.hintDanger;
+      if (!hintText && !busy && !G.over && cur && !cur.finished) {
+        for (var hi = 1; hi <= 2; hi++) {
+          var hc = BOARD[cur.pos + hi];
+          if (!hc) break;
+          var hk = cellKind(hc);
+          if (hk === "bad") { hintText = "⚠️ あと" + hi + "マス先に危ないマス「" + hc.label + "」が近い…"; hintDanger = true; break; }
+          if (hk === "good" && hc.amt >= 80) { hintText = "💰 あと" + hi + "マスで大金マス「" + hc.label + "」！"; break; }
+          if (hk === "life") { hintText = "💗 あと" + hi + "マスで人生イベント「" + hc.label + "」！"; break; }
+        }
+        if (!hintText) hintText = "🎲 光っている範囲（1〜10マス先）のどこかに止まります";
+      }
+      hintEl.textContent = hintText;
+      hintEl.className = "fx-hint" + (hintDanger ? " danger" : "");
+      hintEl.style.display = hintText ? "block" : "none";
+    }
+    if (cur) $("boardBox").style.background =
+      "linear-gradient(160deg, rgba(255,255,255,.65), rgba(255,255,255,0) 60%), " + stageOf(cur.pos).color;
+    if (fx.popup && fx.popup.seq !== fxLastPopupSeq) {
+      fxLastPopupSeq = fx.popup.seq;
+      var pop = $("fxPopup");
+      pop.textContent = fx.popup.text;
+      pop.className = "fx-popup" + (fx.popup.bad ? " bad" : "");
+      void pop.offsetWidth;
+      pop.classList.add("show");
+    }
+    if (fx.celebrate && fx.celebrate.seq !== fxLastCelebrateSeq) {
+      fxLastCelebrateSeq = fx.celebrate.seq;
+      if (fx.celebrate.kind === "bad") {
+        var bb = $("boardBox");
+        bb.classList.remove("shake"); void bb.offsetWidth; bb.classList.add("shake");
+        var df = $("darkFlash");
+        df.classList.remove("show"); void df.offsetWidth; df.classList.add("show");
+      } else {
+        var box = $("confettiBox");
+        var colors = ["#ef5350", "#42a5f5", "#66bb6a", "#ffa726", "#ab47bc", "#fdd835"];
+        for (var ci = 0; ci < 36; ci++) {
+          var piece = document.createElement("span");
+          piece.className = "confetti";
+          piece.style.left = Math.random() * 98 + "%";
+          piece.style.background = colors[ci % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.35) + "s";
+          piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+          box.appendChild(piece);
+          (function (el) { setTimeout(function () { el.remove(); }, 2400); })(piece);
+        }
+      }
+    }
     var btn = $("spinBtn");
+    var mineIdx = syncRole ? syncMyIdx() : null;
+    var curMine = !syncRole || (cur && mineIdx === G.turn);
     if (G.over) { btn.disabled = true; btn.textContent = "🏆 ゲーム終了"; }
     else if (busy) { btn.disabled = true; btn.textContent = "…"; }
     else if (cur && cur.type === "cpu") { btn.disabled = true; btn.textContent = "🤖 " + cur.name + " の番…"; }
+    else if (syncRole === "guest" && !curMine) { btn.disabled = true; btn.textContent = "👀 " + cur.name + " さんの番（観戦中）"; }
+    else if (syncRole === "host" && cur && syncAssignments[G.turn] && syncAssignments[G.turn] !== "host") {
+      btn.disabled = false; btn.textContent = "🎡 ルーレット（" + cur.name + "さんの操作待ち・代わり操作可）";
+    }
     else { btn.disabled = false; btn.textContent = "🎡 ルーレットを回す"; }
     var itemBtn = $("itemBtn");
-    if (itemBtn) itemBtn.disabled = busy || G.over || !cur || cur.type !== "human" || cur.pos < ADULT_START;
+    if (itemBtn) itemBtn.disabled = busy || G.over || !cur || cur.type !== "human" || cur.pos < ADULT_START ||
+      (syncRole === "guest" && !curMine);
     if (itemBtn && cur && cur.pos < ADULT_START) itemBtn.textContent = "🎒 アイテム（大人になってから）";
     else if (itemBtn) itemBtn.textContent = "🎒 アイテムを使う・見る";
+    var sb = $("spectateBanner");
+    if (sb) {
+      if (!syncRole || G.over) { sb.style.display = "none"; }
+      else {
+        var actor = syncEffectiveActor();
+        var actorPlayer = actor != null && actor >= 0 ? G.players[actor] : null;
+        sb.style.display = "block";
+        if (actor === -1) sb.textContent = syncRole === "host" ? "🏆 結果発表（進行役が操作します）" : "👀 結果発表（観戦中）";
+        else if (actorPlayer && actorPlayer.type === "cpu") sb.textContent = "🤖 " + actorPlayer.name + "（CPU）の番です";
+        else if (actor === mineIdx) sb.textContent = "🎯 あなたの番です（" + (actorPlayer ? actorPlayer.name : "") + "）";
+        else if (syncRole === "host") sb.textContent = "👀 " + (actorPlayer ? actorPlayer.name : "") + "さんの操作待ちです（切断時は代わりに操作できます）";
+        else sb.textContent = "👀 " + (actorPlayer ? actorPlayer.name : "") + "さんの番・観戦中（相手の操作とチャレンジが映ります）";
+      }
+    }
+    if (syncRole === "host") { syncBroadcastSoon(); syncRenderPanel(); }
   }
-  function setBanner(text) { $("eventBanner").textContent = text; }
+  function setBanner(text) {
+    $("eventBanner").textContent = text;
+    if (syncRole === "host") syncBroadcastSoon();
+  }
   function scrollToPlayer(p) {
     var el = $("cell" + p.pos), box = $("boardScroll");
-    if (el && box) box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2), behavior: "smooth" });
+    if (el && box && box.scrollTo) { try { box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2), behavior: "smooth" }); } catch (e) {} }
   }
   function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
-  function showModal(html) { $("modalBox").innerHTML = html; $("modalBg").classList.add("open"); }
-  function hideModal() { $("modalBg").classList.remove("open"); }
+  function showModal(html) {
+    syncModalKind = syncNextModalKind || "game";
+    syncNextModalKind = null;
+    syncLocalModal = syncModalKind === "view";
+    $("modalBox").classList.remove("spectate");
+    $("modalBox").classList.toggle("card-flip", /運命カード|アイテム|ショップ|カード/.test(html));
+    if (/運命カード/.test(html)) playSound("card");
+    $("modalBox").innerHTML = html;
+    $("modalBg").classList.add("open");
+    if (syncRole === "host" && syncModalKind === "game") syncBroadcastSoon();
+  }
+  function hideModal() {
+    $("modalBg").classList.remove("open");
+    var wasGame = syncModalKind === "game";
+    syncModalKind = null; syncLocalModal = false;
+    $("modalBox").classList.remove("spectate");
+    if (syncRole === "host" && wasGame) syncBroadcastSoon();
+  }
   function showChoice(p, choice) {
+    if (G) syncActorIdx = G.players.indexOf(p);
+    if (syncRole === "host") syncBroadcastSoon();
     return new Promise(function (resolve) {
       var html = "<h2>" + escapeHtml(choice.title) + "</h2><p>" + escapeHtml(choice.text) + "</p>";
       choice.options.forEach(function (opt, i) {
@@ -2150,6 +2436,7 @@ if (typeof document !== "undefined") {
   }
 
   function showFamilyDetail(idx) {
+    syncNextModalKind = "view";
     var p = G.players[idx];
     var html = "<h2>👨‍👩‍👧 " + escapeHtml(p.name) + "の家族</h2>";
     if (p.spouse) {
@@ -2245,6 +2532,8 @@ if (typeof document !== "undefined") {
   ];
 
   async function runSoloChallenge(p, kind) {
+    if (G) syncActorIdx = G.players.indexOf(p);
+    if (syncRole === "host") syncBroadcastSoon();
     var title = CHALLENGE_TITLE[kind];
     if (kind === "interview") {
       var qs = shuffle(INTERVIEW_POOL).slice(0, 3), score = 0;
@@ -2381,6 +2670,11 @@ if (typeof document !== "undefined") {
     return { success: hits >= 2, score: hits };
   }
   function resultModal(msg) {
+    if (G) {
+      var firstHuman = activeIndices().filter(function (i) { return G.players[i].type === "human"; })[0];
+      syncActorIdx = currentPlayer() && currentPlayer().type === "human" ? G.turn
+        : (firstHuman != null ? firstHuman : -1);
+    }
     return new Promise(function (resolve) {
       showModal("<h2>結果発表</h2><p>" + escapeHtml(msg) + '</p><button class="opt-btn" id="okBtn">OK</button>');
       $("okBtn").addEventListener("click", function () { hideModal(); resolve(); });
@@ -2395,6 +2689,8 @@ if (typeof document !== "undefined") {
       for (var pi = 0; pi < participants.length; pi++) {
         var i = participants[pi];
         var pl = G.players[i];
+        syncActorIdx = i;
+        if (syncRole === "host") syncBroadcastSoon();
         if (pl.type === "human") {
           var q = pick(QUIZ_POOL);
           var r = await questionModal("⚡ 早押しクイズ大会", pl.name + "の番！" + q.q + "（速く正解した人が優勝）", q.options, q.answer);
@@ -2415,6 +2711,8 @@ if (typeof document !== "undefined") {
         var picks = [];
         for (var pj2 = 0; pj2 < participants.length; pj2++) {
           var pj = G.players[participants[pj2]];
+          syncActorIdx = participants[pj2];
+          if (syncRole === "host") syncBroadcastSoon();
           if (pj.type === "human") {
             var hand = await new Promise(function (resolve) {
               showModal("<h2>✊ じゃんけん大会</h2><p>" + escapeHtml(pj.name) + "、何を出す？（" + (round + 1) + "回目）</p>" +
@@ -2453,6 +2751,7 @@ if (typeof document !== "undefined") {
         }
       }
     } else {
+      if (G) syncActorIdx = G.players.indexOf(p);
       setBanner("🤖 " + p.name + " が" + CHALLENGE_TITLE[kind] + "に挑戦中…");
       render();
       await delay(700);
@@ -2469,6 +2768,7 @@ if (typeof document !== "undefined") {
 
 
   function showZukan() {
+    syncNextModalKind = "view";
     var groups = { use: "▶ 自分の番のはじめに使う", auto: "⚡ 自動発動", passive: "✨ 持っているだけで効果", collect: "🗂️ 収集系（所持上限の対象外）" };
     var html = "<h2>📚 アイテム図鑑（全40種）</h2>";
     Object.keys(groups).forEach(function (type) {
@@ -2483,6 +2783,7 @@ if (typeof document !== "undefined") {
     $("okBtn").addEventListener("click", hideModal);
   }
   function showInventory(idx) {
+    syncNextModalKind = "view";
     var p = G.players[idx];
     var canUse = !busy && !G.over && idx === G.turn && p.type === "human";
     var html = "<h2>🎒 " + escapeHtml(p.name) + "のアイテム（" + itemCount(p) + "/" + ITEM_CAP + "個）</h2>";
@@ -2580,6 +2881,7 @@ if (typeof document !== "undefined") {
   async function takeTurn() {
     if (busy || !G || G.over) return;
     busy = true;
+    syncActorIdx = G.turn;
     var p = currentPlayer();
     render();
     if (p.skipNext) {
@@ -2590,6 +2892,7 @@ if (typeof document !== "undefined") {
       await delay(1100);
       endTurn();
       busy = false;
+      syncActorIdx = G.over ? -1 : G.turn;
       render();
       if (G.over) { showResults(); return; }
       if (currentPlayer().type === "cpu") setTimeout(takeTurn, 650);
@@ -2610,6 +2913,7 @@ if (typeof document !== "undefined") {
     if (p.finished) {
       endTurn();
       busy = false;
+      syncActorIdx = G.over ? -1 : G.turn;
       render();
       if (G.over) { showResults(); return; }
       if (currentPlayer().type === "cpu") setTimeout(takeTurn, 650);
@@ -2617,29 +2921,86 @@ if (typeof document !== "undefined") {
     }
     var roll = p.nextRoll || Math.min(10, randInt(1, 10) + p.diceBonus);
     p.nextRoll = null; p.diceBonus = 0;
+    // 止まる予定のマスを先に計算（必須マスで手前に止まる場合はそのマス）
+    var targetPos = p.pos, stepsToTarget = 0;
+    for (var ts = 0; ts < roll && targetPos < GOAL; ts++) {
+      targetPos++; stepsToTarget++;
+      if (isStopCell(p, BOARD[targetPos])) break;
+    }
     playSound("spin");
     wheelAngle += 1440 + (10 - roll) * 36 + randInt(-10, 10);
     $("wheel").style.transform = "rotate(" + wheelAngle + "deg)";
     $("wheelCenter").textContent = "?";
+    document.querySelector(".wheel-pointer").classList.add("tick");
+    fx.trail = []; fx.target = null; fx.remaining = null; fx.hint = ""; fx.hintDanger = false;
     setBanner(p.name + " がルーレットを回している…");
-    await delay(1650);
-    $("wheelCenter").textContent = roll;
-    setBanner("🎡 " + p.name + " は " + roll + " が出た！" + roll + "マス進む。");
-    logMsg(p.name + "：ルーレット " + roll);
     render();
-    await delay(450);
+    await fxDelay(1650);
+    document.querySelector(".wheel-pointer").classList.remove("tick");
+    $("wheelCenter").textContent = roll;
+    fx.target = targetPos;
+    fx.remaining = stepsToTarget;
+    var targetKind = cellKind(BOARD[targetPos]);
+    fx.hint = "🎯 あと" + stepsToTarget + "マス！止まるのは「" + BOARD[targetPos].icon + " " + BOARD[targetPos].label + "」" +
+      (targetKind === "bad" ? "…危ない！" : targetKind === "good" ? "…いいマス！" : "");
+    fx.hintDanger = targetKind === "bad";
+    if (targetKind === "bad") playSound("danger");
+    setBanner("🎡 " + p.name + " は " + roll + " が出た！" + stepsToTarget + "マス進む。");
+    logMsg(p.name + "：ルーレット " + roll);
+    render(); scrollToPlayer(p);
+    await fxDelay(520);
     for (var s = 0; s < roll; s++) {
       var before = p.cash;
+      var stageBefore = stageOf(p.pos);
       var cell = stepOnce(p);
-      playSound(p.cash > before ? "money" : "step");
+      fx.trail.push(p.pos);
+      if (fx.trail.length > 12) fx.trail.shift();
+      fx.moving = true;
+      fx.remaining = Math.max(0, stepsToTarget - s - 1);
+      fx.hint = fx.remaining > 0
+        ? "👣 あと" + fx.remaining + "マス…「" + BOARD[targetPos].label + "」へ"
+        : "🎯 「" + cell.icon + " " + cell.label + "」に止まった！";
+      if (cell.type === "payday" && p.job && p.cash > before) {
+        fxPopup("💴 給料日！+" + (p.cash - before) + "万円");
+        playSound("salary");
+      } else {
+        playSound("pop");
+      }
+      var stageAfter = stageOf(p.pos);
+      if (stageAfter !== stageBefore && !p.finished) {
+        fxPopup((stageAfter.icon || "🎉") + " " + stageAfter.name + "！");
+        fxCelebrate("good");
+        playSound("fanfare");
+        logMsg(p.name + "は「" + stageAfter.name + "」のステージに入った。");
+      }
       render(); scrollToPlayer(p);
-      await delay(340);
+      await fxDelay(p.type === "cpu" ? 250 : 310);
+      fx.moving = false;
       if (p.finished) break;
       if (isStopCell(p, cell)) {
         if (s < roll - 1) setBanner("✋ 「" + cell.label + "」は必ず止まるマス！ここでストップ。");
         break;
       }
     }
+    fx.moving = false;
+    // 止まったマスの演出
+    if (!p.finished) {
+      var landKind = cellKind(BOARD[p.pos]);
+      if (landKind === "good" || landKind === "life") {
+        fxCelebrate("good"); playSound("fanfare");
+        render();
+        await fxDelay(650);
+      } else if (landKind === "bad") {
+        fxCelebrate("bad"); fxPopup("⚠️ " + BOARD[p.pos].label + "…", true); playSound("bad");
+        render();
+        await fxDelay(650);
+      } else if (landKind === "challenge") {
+        fxPopup("🎯 チャレンジ！");
+        render();
+        await fxDelay(420);
+      }
+    }
+    fx.target = null; fx.remaining = null;
     if (p.finished) {
       playSound("goal");
       setBanner("🎂 " + p.name + " が " + p.rank + "着で100歳ゴール！総資産 " + fmt(p.total) + "、称号「" + p.title + "」。");
@@ -2652,6 +3013,8 @@ if (typeof document !== "undefined") {
     }
     endTurn();
     busy = false;
+    fx.hint = ""; fx.hintDanger = false;
+    syncActorIdx = G.over ? -1 : G.turn;
     render();
     if (G.over) { showResults(); return; }
     var next = currentPlayer();
@@ -2660,6 +3023,7 @@ if (typeof document !== "undefined") {
   }
 
   function showResults() {
+    syncActorIdx = -1;
     playSound("goal");
     var ranked = G.players.slice().sort(function (a, b) { return b.total - a.total; });
     var medals = ["🥇", "🥈", "🥉", "🎖️"];
@@ -2717,55 +3081,65 @@ if (typeof document !== "undefined") {
   }
 
   var RULE_PAGES = [
-    { title: "📖 ルール（1/8）目的と進み方", body:
+    { title: "📖 ルール（1/9）目的と進み方", body:
       "・1〜4人で遊びます。人間／CPUを選べます。\n" +
       "・自分の番にルーレット（1〜10）を回し、出た数だけコマを進めます。\n" +
       "・盤面は全120マス。赤ちゃん→幼稚園→小学校→中学校・高校→大学／専門→社会人→結婚・家庭→中年→老後→100歳ゴールと一生が進みます。\n" +
       "・全員が100歳ゴールしたら精算し、総合人生ポイントが一番多い人の優勝です。\n" +
-      "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。" },
-    { title: "📖 ルール（2/8）進路・職業・給料", body:
+      "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。\n" +
+      "・マスの見方：★金色＝良いマス、⚠️赤＝危ないマス、🎯青＝チャレンジマス、💴緑＝給料日（通過でも給料）、🛒紫＝ショップ、💗ピンク＝結婚・子ども等の人生イベント、STOP＝必ず止まるマス。盤面の上にも凡例があります。\n" +
+      "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追従表示／全体マップ」と演出速度は盤面の上のボタンで切り替えられます。" },
+    { title: "📖 ルール（2/9）進路・職業・給料", body:
       "・大人になる進路選択で「大学へ進む」「専門学校へ進む」「すぐ就職」かを選びます。\n" +
       "・大学：費用300万円（専門学校は150万円）を払います（足りなければ借金）。就職マスで医師・弁護士など給料の高い職業に就けます。\n" +
       "・すぐ就職：その場で職業が決まり、すぐ給料が入りますが給料は低めです。\n" +
       "・給料日マスを通過・到達するたびに給料が入ります。\n" +
       "・昇進・転職マスでは「昇進（給料+10万円）」か「転職に挑戦（職業が変わる）」かを選べます。" },
-    { title: "📖 ルール（3/8）結婚・家・保険・株", body:
+    { title: "📖 ルール（3/9）結婚・家・保険・株", body:
       "・結婚マスで結婚し、お祝い金150万円。配偶者がコマに乗ります（💗表示）。\n" +
       "・子ども誕生マスで子どもが増え、最終精算で1人につき100万円のボーナスになります。\n" +
       "・家の購入マスでは価格帯を選んで買えます。ゴール時に売却（0.8〜1.5倍に変動）して精算します。\n" +
       "・保険マスで自動車保険・火災保険に入れます。事故・火災の支払いが免除されます。\n" +
       "・株マスで株を買えます。株価変動マスで値段が動き、ゴール時にその株価で売却します。" },
-    { title: "📖 ルール（4/8）借金とゴール精算", body:
+    { title: "📖 ルール（4/9）借金とゴール精算", body:
       "・お金がマイナスになると自動で借用書（1枚100万円）を借ります。\n" +
       "・ゴール精算では借用書1枚につき150万円（利息込み）を返済します。借りすぎ注意！\n" +
       "・100歳ゴールには長生き・先着ボーナスがあります（1着500万・2着300万・3着150万・4着50万円）。\n" +
       "・総合人生ポイント ＝ 総資産（所持金＋家・株・金塊・宝石等の売却－借金返済）＋ 幸福度×50万円 ＋ 思い出×20万円 ＋ 子どもボーナス ＋ トロフィー×100万円 ＋ 長生き・先着ボーナス。お金だけでも幸福度だけでも勝ち切れないバランスです。結果画面では内訳表と「お金持ち王・幸せ王・家族王・思い出王」のカテゴリ表彰も表示されます。ゲーム中はプレイヤー一覧に暫定ポイント（概算）が出ます。\n" +
       "・ゴールした人は順位待ちになり、残りの人でゲームが続きます。" },
-    { title: "📖 ルール（5/8）チャレンジと幸福度", body:
+    { title: "📖 ルール（5/9）チャレンジと幸福度", body:
       "・盤面の約1/4はチャレンジマスです。おつり計算・数字タッチ（1から順にタップ）・仕事クイズ・リズム・健康チャレンジなどに挑戦できます。\n" +
       "・大事な場面でもチャレンジが発生します。就職面接（3択クイズ、正解数で給料アップ）、プロポーズ（動くハートを良い位置で止める）、子育て・引っ越しなど。\n" +
       "・早押しクイズ大会とじゃんけん大会は全員参加の対戦チャレンジです。勝つと賞金と幸福度がもらえます。\n" +
       "・成功するとお金と幸福度が増え、失敗しても少額の出費だけです。仕事チャレンジの成功が3回たまるごとに昇進して給料が上がります。\n" +
       "・幸福度は結婚・子ども・家の購入などでも増え、最終精算で1ポイント＝50万円に換算されます。CPUのチャレンジは自動で処理され、結果はログに残ります。" },
-    { title: "📖 ルール（6/8）家族チャレンジ", body:
+    { title: "📖 ルール（6/9）家族チャレンジ", body:
       "・結婚すると配偶者の名前・好きな食べ物・好きな旅行先・結婚記念日が決まります。「家族詳細」ボタンで確認できますが、夫婦クイズの最中は見られません。覚えておこう！\n" +
       "・家族チャレンジには、夫婦クイズ（不正解はプレゼント代）、デート計画（好みに合う組み合わせで大成功）、家事分担（洗濯物の色分け）、宿題お手伝い、家族旅行があります。結婚前・子どもがいない人には仕事チャレンジに置き換わります。\n" +
       "・子どもが生まれると名前（候補から選択・自由入力可）と性格が決まります。入園・運動会・受験・卒業の成長イベントが節目で発生し、成功すると子どもの将来ボーナスが増えて最終精算に加算されます。\n" +
       "・家族要素で増えた幸福度と将来ボーナスは、結果画面の内訳で確認できます。" },
-    { title: "📖 ルール（7/8）アイテム40種", body:
+    { title: "📖 ルール（7/9）アイテム40種", body:
       "・アイテムは40種類。入手方法は「アイテムショップのマスで買う」「チャレンジ成功のごほうび」「イベントマスでもらう」の3通りです。強いアイテムほどレアで出にくくなっています。\n" +
       "・所持上限は5個まで（ご当地お土産・トロフィー・宝石・思い出アルバムの収集系は上限外）。上限のときに手に入れたアイテムは売って30万円になります。\n" +
       "・使うアイテムは原則自分の番のはじめ（ルーレット前）に「🎒 アイテム」ボタンから使います。お守り・へそくり・タイムマシンなどは自動発動します。CPUは自動で使います。\n" +
       "・進み方・お金・ピンチ回避・仕事・家族・対戦・収集の各アイテムの効果は「📚 図鑑」でいつでも確認できます。位置交換やワープでも、必ず止まるマスの処理は省略されません。" },
-    { title: "📖 ルール（8/8）一生まるごと版", body:
+    { title: "📖 ルール（8/9）一生まるごと版", body:
       "・0歳の赤ちゃんから始まり、幼稚園・小学校・中学校・高校を経て、進路選択で大学／専門学校／就職へ分岐します。社会人・結婚・子育て・老後を経て100歳ゴールです。年齢はマス位置に対応して表示されます。\n" +
       "・才能は学力・体力・魅力・運の4つ。子どもの頃のチャレンジ・習い事・部活で伸び、就職面接・結婚・チャレンジ成功率に影響します。才能が高いとスポーツ選手・芸能人・起業家・発明家などの夢の職業に就けることもあります。\n" +
       "・性格（努力家・天才肌・人気者・元気者・マイペース）は才能の伸び方で決まります。運命カード（大器晩成・波乱万丈など）は人生の節目で引き、効果が続きます。\n" +
       "・子どもの頃のお金は貯金箱に貯まり、大人になるとき元手になります。友達や初恋の人は大人になってからも登場します。子ども時代は大人向けアイテムは使えません。\n" +
-      "・全員ゴール後は称号と「あなたの人生」振り返りが表示され、子どもで2周目を遊ぶ世代交代も選べます（親の資産の一部と才能の一部を引き継ぎます）。" }
+      "・全員ゴール後は称号と「あなたの人生」振り返りが表示され、子どもで2周目を遊ぶ世代交代も選べます（親の資産の一部と才能の一部を引き継ぎます）。" },
+    { title: "📖 ルール（9/9）同期プレイ", body:
+      "・別々のスマホで一緒に遊べます。進行役がスタート画面の「部屋を作る」を押すと6桁の部屋コードが出るので、参加者は各自のスマホでコードを入れて入室してください。\n" +
+      "・プレイヤー設定（人数・人間／CPU・名前・色）は進行役が決めます。参加者は入室後に、自分が操作するプレイヤーを選びます（選ばないと観戦になります）。\n" +
+      "・全員の画面が同じになり、相手の番では盤面・ルーレット・チャレンジの様子が自分の画面に映る観戦表示になります。操作できるのは自分の番・自分の選択のときだけです。\n" +
+      "・早押しクイズ大会・じゃんけん大会は、参加者が順番に自分の端末で答えます。CPUの番は自動で進み、全画面に映ります。\n" +
+      "・接続状態は画面右下のバッジで確認できます（タップで担当変更・退出）。参加者が切断してもゲームは止まらず、進行役が代わりに操作できます。再入室すると担当が戻ります。\n" +
+      "・同期にはインターネット接続が必要です。つながらないときは、従来どおり1台で交代プレイやCPU対戦が遊べます。" }
   ];
   var rulePage = 0;
   function showRules() {
+    syncNextModalKind = "view";
     var page = RULE_PAGES[rulePage];
     showModal("<h2>" + page.title + "</h2><p>" + escapeHtml(page.body) + "</p>" +
       '<div class="rules-nav">' +
@@ -2782,6 +3156,7 @@ if (typeof document !== "undefined") {
   }
 
   function startGame(configs, inherit) {
+    if (syncRole === "guest") return;
     lastConfig = configs;
     newGame(configs, inherit);
     busy = false; wheelAngle = 0;
@@ -2789,24 +3164,867 @@ if (typeof document !== "undefined") {
     $("wheelCenter").textContent = "?";
     $("setupView").style.display = "none";
     $("gameView").style.display = "block";
+    syncActorIdx = G.turn;
+    fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false, popup: null, celebrate: null };
     setBanner("ゲームスタート！0歳の赤ちゃんから100歳を目指そう。");
     render();
+    if (syncRole === "host") { syncPruneAssignments(); syncBroadcastNow(); }
     scrollToPlayer(currentPlayer());
     if (currentPlayer().type === "cpu") setTimeout(takeTurn, 800);
   }
   function backToSetup() {
     busy = false;
+    syncActorIdx = null;
     $("gameView").style.display = "none";
     $("setupView").style.display = "block";
+    syncApplySetupEnabled();
+    syncRenderPanel(true);
+    if (syncRole === "host") syncBroadcastNow();
   }
   function syncSoundButtons() {
     $("soundBtn1").textContent = soundOn ? "🔊 効果音 ON" : "🔇 効果音 OFF";
     $("soundBtn2").textContent = soundOn ? "🔊 音" : "🔇 音";
   }
   function alert2(msg) {
+    syncNextModalKind = "view";
     showModal("<h2>お知らせ</h2><p>" + escapeHtml(msg) + '</p><button class="opt-btn" id="okBtn">OK</button>');
     $("okBtn").addEventListener("click", hideModal);
   }
+
+
+  /* ============================================================
+     同期プレイ（PeerJS・部屋コード方式／試練の迷宮3Dと同じ方式）
+     ホストの画面が正。ゲストは状態スナップショットで同じ画面を映し、
+     自分の番・自分の選択の操作だけをホストへ転送して反映する。
+     対戦チャレンジは参加者が順番に自分の端末で答える（他は観戦）。
+     ============================================================ */
+  function syncPeerOptions() {
+    return { debug: 0, config: { sdpSemantics: "unified-plan", iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      { urls: "turn:0.peerjs.com:3478", username: "peerjs", credential: "peerjsp" }
+    ] } };
+  }
+  function syncNormalizeCode(raw) {
+    return String(raw || "").replace(/[０-９]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    }).replace(/[^0-9]/g, "");
+  }
+  function syncErrorText(e) {
+    var t = (e && e.type) || "";
+    var map = {
+      "peer-unavailable": "部屋が見つかりません。コードが合っているか、進行役が「部屋ができました」と表示されるまで待ってから入室してください",
+      "unavailable-id": "その部屋コードは既に使われています",
+      "invalid-id": "部屋コードの形式が正しくありません",
+      "network": "同期サーバー（0.peerjs.com）に接続できません。通信環境を確認してください",
+      "server-error": "同期サーバーでエラーが発生しました。少し待って再試行してください",
+      "socket-error": "同期サーバーとの通信でエラーが発生しました",
+      "socket-closed": "同期サーバーとの接続が切れました",
+      "browser-incompatible": "このブラウザは同期プレイ（WebRTC）に対応していません",
+      "ssl-unavailable": "安全な接続（HTTPS）で開いてください",
+      "webrtc": "端末同士の接続（WebRTC）に失敗しました。Wi-Fi/モバイル回線を切り替えて再試行してください"
+    };
+    return map[t] || ("同期エラーが発生しました" + (t ? "（" + t + "）" : ""));
+  }
+  function syncOpenConns() { return syncConns.filter(function (c) { return c && c.open; }); }
+  function syncEffectiveActor() {
+    if (syncActorIdx != null) return syncActorIdx;
+    return G ? G.turn : null;
+  }
+  function syncMyIdx() {
+    if (syncRole === "host") {
+      var keys = Object.keys(syncAssignments);
+      for (var i = 0; i < keys.length; i++) if (syncAssignments[keys[i]] === "host") return Number(keys[i]);
+      return null;
+    }
+    if (syncRole === "guest" && syncPeer && syncPeer.id) {
+      var ks = Object.keys(syncAssignments);
+      for (var j = 0; j < ks.length; j++) if (syncAssignments[ks[j]] === syncPeer.id) return Number(ks[j]);
+    }
+    return null;
+  }
+  function syncConfigs() {
+    if (syncRole === "guest" && syncLobbyConfigs) return syncLobbyConfigs;
+    if (G && $("gameView").style.display === "block") {
+      return G.players.map(function (p) { return { type: p.type, name: p.name, color: p.color }; });
+    }
+    return readConfig();
+  }
+  function syncPruneAssignments() {
+    if (syncRole !== "host") return;
+    var configs = syncConfigs();
+    Object.keys(syncAssignments).forEach(function (k) {
+      var idx = Number(k);
+      if (!configs[idx] || configs[idx].type !== "human") delete syncAssignments[k];
+    });
+    // 接続が切れたゲストの担当は解放する（ホストが代わりに操作できる）
+    var openIds = syncOpenConns().map(function (c) { return c.peer; });
+    Object.keys(syncAssignments).forEach(function (k) {
+      var v = syncAssignments[k];
+      if (v !== "host" && openIds.indexOf(v) < 0) delete syncAssignments[k];
+    });
+  }
+  function syncEnsureHostClaim() {
+    if (syncRole !== "host" || syncHostSpectator) return;
+    syncPruneAssignments();
+    if (syncMyIdx() != null) return;
+    var configs = syncConfigs();
+    for (var i = 0; i < configs.length; i++) {
+      if (configs[i].type === "human" && !syncAssignments[i]) { syncAssignments[i] = "host"; return; }
+    }
+  }
+  function syncAssignmentLabel(idx) {
+    var v = syncAssignments[idx];
+    if (!v) return "未割り当て（進行役が代わり操作可）";
+    if (v === "host") return "進行役の端末";
+    if (syncRole === "guest" && syncPeer && v === syncPeer.id) return "あなたの端末";
+    return "参加者の端末";
+  }
+  function syncBadgeText() {
+    if (syncPhase === "creating") return "🏠 部屋を作成中…";
+    if (syncPhase === "connecting") return "📱 部屋 " + (syncCode || "") + " に接続中…";
+    if (syncRole === "host") return "🏠 部屋 " + syncCode + "（" + syncOpenConns().length + "人接続中）";
+    if (syncRole === "guest") return "📱 部屋 " + syncCode + " 同期中（" + syncConnCount + "人接続中）";
+    if (syncPhase === "error") return "⚠️ 同期エラー";
+    if (syncPhase === "disconnected") return "⚠️ 同期が切れました";
+    return "";
+  }
+  function syncClaimButtonsHtml(forHost) {
+    var configs = syncConfigs();
+    var mine = syncMyIdx();
+    var html = "";
+    configs.forEach(function (c, idx) {
+      if (c.type !== "human") return;
+      var owner = syncAssignments[idx];
+      var isMine = mine === idx;
+      var taken = owner && !isMine;
+      html += '<div class="sync-claim-row"><span class="dot" style="background:' + c.color + '"></span>' +
+        "<span class=\"sync-claim-name\">" + escapeHtml(c.name) + "</span>" +
+        '<span class="sync-claim-owner">' + escapeHtml(syncAssignmentLabel(idx)) + "</span>" +
+        (isMine
+          ? '<button class="sub-btn sync-small-btn" data-sync-action="' + (forHost ? "hostSpectator" : "spectator") + '">観戦にする</button>'
+          : taken
+            ? '<button class="sub-btn sync-small-btn" disabled>担当中</button>'
+            : '<button class="sub-btn sync-small-btn" data-sync-action="' + (forHost ? "hostClaim" : "claim") + '" data-idx="' + idx + '">この人で遊ぶ</button>') +
+        "</div>";
+    });
+    if (!html) html = '<p class="sync-note">人間プレイヤーがいません。進行役が人間を1人以上設定してください。</p>';
+    return html;
+  }
+  function syncPanelHtml() {
+    var status = syncStatusMsg
+      ? '<div class="sync-status' + (syncPhase === "error" || syncPhase === "disconnected" ? " sync-status-error" : "") + '">' + escapeHtml(syncStatusMsg) + "</div>"
+      : "";
+    if (syncPhase === "creating" || syncPhase === "connecting") {
+      return '<h3 class="sync-title">📱 同期プレイ</h3>' + status +
+        '<button class="sub-btn sync-wide-btn" data-sync-action="cancel">キャンセル</button>';
+    }
+    if (syncRole === "host" && (syncPhase === "waiting" || syncPhase === "connected")) {
+      return '<h3 class="sync-title">📱 同期プレイ（進行役）</h3>' +
+        '<div class="sync-code-label">部屋コード</div><div class="sync-code">' + syncCode + "</div>" +
+        '<p class="sync-note">参加者にこのコードを伝えて、各自のスマホで入室してもらってください。現在 ' +
+        syncOpenConns().length + " 人が接続中です。プレイヤー設定は進行役が決めます。</p>" +
+        syncClaimButtonsHtml(true) + status +
+        '<button class="sub-btn sync-wide-btn" data-sync-action="end">同期を終了する</button>';
+    }
+    if (syncRole === "guest" && syncPhase === "connected") {
+      var mine = syncMyIdx();
+      return '<h3 class="sync-title">📱 同期プレイ（参加者）</h3>' +
+        '<p class="sync-note">部屋 ' + syncCode + " に入室できました（" + syncConnCount + "人接続中）。" +
+        (mine == null ? "遊ぶプレイヤーを選んでください（選ばないと観戦になります）。" : "あなたは「" + escapeHtml((syncConfigs()[mine] || {}).name || "") + "」を操作します。") +
+        "進行役がゲームを始めるまでお待ちください。</p>" +
+        syncClaimButtonsHtml(false) + status +
+        '<button class="sub-btn sync-wide-btn" data-sync-action="leave">部屋を出る</button>';
+    }
+    var retry = "";
+    if ((syncPhase === "error" || syncPhase === "disconnected") && syncCode && syncLastMode === "guest") {
+      retry = '<button class="sub-btn sync-wide-btn" data-sync-action="retryJoin">🔄 部屋 ' + syncCode + " に再入室を試す</button>";
+    }
+    return '<h3 class="sync-title">📱 同期プレイ（別々のスマホで一緒に遊ぶ）</h3>' +
+      '<p class="sync-note">進行役が部屋を作り、参加者は6桁コードで入室します。全員の画面が同じになり、相手の番は観戦表示になります。同期しなくても、この1台でそのまま遊べます。</p>' +
+      '<button class="sub-btn sync-wide-btn" data-sync-action="create">🏠 部屋を作る（進行役）</button>' +
+      '<div class="sync-join-row"><input type="text" id="syncRoomCode" inputmode="numeric" maxlength="6" placeholder="6桁コード" aria-label="部屋コード">' +
+      '<button class="sub-btn" data-sync-action="join">入室する</button></div>' + retry + status;
+  }
+  function syncRenderPanel(force) {
+    var panel = $("syncPanel");
+    if (panel) {
+      var sig = [syncPhase, syncRole, syncCode, syncStatusMsg, syncOpenConns().length, syncConnCount,
+        JSON.stringify(syncAssignments), JSON.stringify(syncConfigs())].join("|");
+      if (force || sig !== syncPanelSig) {
+        var codeInput = $("syncRoomCode");
+        var keepCode = codeInput ? codeInput.value : "";
+        panel.innerHTML = syncPanelHtml();
+        syncPanelSig = sig;
+        var newInput = $("syncRoomCode");
+        if (newInput && keepCode) newInput.value = keepCode;
+      }
+    }
+    var badge = $("syncBadge");
+    if (badge) {
+      var txt = syncBadgeText();
+      badge.textContent = txt;
+      badge.style.display = txt ? "block" : "none";
+    }
+  }
+  function syncSetStatus(msg, phase) {
+    if (phase) syncPhase = phase;
+    syncStatusMsg = msg || "";
+    syncRenderPanel();
+    if (G) render();
+  }
+  function syncApplySetupEnabled() {
+    var guest = syncRole === "guest" && syncPhase === "connected";
+    for (var i = 0; i < 4; i++) {
+      ["name", "type", "color"].forEach(function (k) {
+        var el = $(k + i);
+        if (el) el.disabled = guest;
+      });
+    }
+    var startBtn = $("startBtn");
+    if (startBtn) {
+      startBtn.disabled = guest;
+      startBtn.textContent = guest ? "⏳ 進行役の開始待ち…" : "▶ ゲームスタート";
+    }
+  }
+  function syncClearTimers() {
+    [syncTimeoutTimer, syncRequestTimer, syncReconnectTimer].forEach(function (t) { if (t) clearTimeout(t); });
+    syncTimeoutTimer = syncRequestTimer = syncReconnectTimer = null;
+    if (syncTickTimer) { clearInterval(syncTickTimer); syncTickTimer = null; }
+  }
+  function syncCleanup() {
+    syncAttempt++;
+    syncClearTimers();
+    clearTimeout(syncBroadcastTimer);
+    syncConns.forEach(function (c) { try { c.close(); } catch (e) {} });
+    syncConns = [];
+    if (syncPeer) { try { syncPeer.destroy(); } catch (e) {} syncPeer = null; }
+    syncRole = null;
+    syncAssignments = {};
+    syncLobbyConfigs = null;
+    syncGuestStarted = false;
+    syncApplySetupEnabled();
+  }
+  function syncCancelSync() {
+    syncCleanup();
+    syncGuestStateReceived = false; syncReconnectCount = 0;
+    syncSetStatus("同期を終了しました", "idle");
+  }
+  function syncFail(msg, mode) {
+    var code = syncCode;
+    syncCleanup();
+    syncCode = code; syncLastMode = mode || syncLastMode;
+    syncSetStatus("❌ " + msg, "error");
+  }
+  function syncSendTo(conn, obj) {
+    if (!conn || !conn.open) return false;
+    try { conn.send(typeof obj === "string" ? obj : JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+  function syncSendEvent(obj) {
+    if (syncRole !== "host") return;
+    var s = JSON.stringify(obj);
+    syncOpenConns().forEach(function (c) { syncSendTo(c, s); });
+  }
+  function syncSetupRows() {
+    var rows = [];
+    for (var i = 0; i < 4; i++) {
+      rows.push({ type: $("type" + i).value, name: $("name" + i).value, color: Number($("color" + i).value) });
+    }
+    return rows;
+  }
+  function syncSnapshot() {
+    syncEnsureHostClaim();
+    var started = !!G && $("gameView").style.display === "block";
+    var gCopy = null;
+    if (started) {
+      gCopy = JSON.parse(JSON.stringify(G));
+      gCopy.log = (gCopy.log || []).slice(0, 80);
+    }
+    var modalOpen = $("modalBg").classList.contains("open") && syncModalKind === "game";
+    var inputs = [];
+    if (modalOpen) {
+      $("modalBox").querySelectorAll("input").forEach(function (el) {
+        inputs.push({ id: el.id, value: el.value });
+      });
+    }
+    return {
+      type: "state",
+      started: started,
+      rows: syncSetupRows(),
+      configs: syncConfigs(),
+      assignments: syncAssignments,
+      connCount: syncOpenConns().length,
+      G: gCopy,
+      busy: busy,
+      banner: $("eventBanner").textContent,
+      wheelTransform: $("wheel").style.transform,
+      wheelCenter: $("wheelCenter").textContent,
+      actorIdx: syncEffectiveActor(),
+      fx: JSON.parse(JSON.stringify(fx)),
+      modal: { open: modalOpen, html: modalOpen ? $("modalBox").innerHTML : "", inputs: inputs }
+    };
+  }
+  function syncBroadcastNow() {
+    if (syncRole !== "host" || !syncConns.length) return;
+    var s = JSON.stringify(syncSnapshot());
+    syncOpenConns().forEach(function (c) { syncSendTo(c, s); });
+    syncRenderPanel();
+  }
+  function syncBroadcastSoon() {
+    if (syncRole !== "host" || !syncConns.length) return;
+    clearTimeout(syncBroadcastTimer);
+    syncBroadcastTimer = setTimeout(syncBroadcastNow, 80);
+  }
+  function syncStartTick() {
+    if (syncTickTimer) return;
+    syncTickCount = 0;
+    syncTickTimer = setInterval(function () {
+      if (syncRole !== "host") return;
+      // チャレンジのタイマー・ゲージ・ルーレット等を観戦画面にも映す
+      if (busy || ($("modalBg").classList.contains("open") && syncModalKind === "game")) syncBroadcastNow();
+      if (++syncTickCount % 20 === 0) syncSendEvent({ type: "ping" });
+    }, 250);
+  }
+  function syncElementFromDescriptor(d) {
+    if (!d) return null;
+    if (d.id) return document.getElementById(d.id);
+    if (!d.path) return null;
+    var node = document.body;
+    for (var i = 0; i < d.path.length; i++) {
+      if (!node || !node.childNodes[d.path[i]]) return null;
+      node = node.childNodes[d.path[i]];
+    }
+    return node;
+  }
+  function syncHostHandleData(conn, raw) {
+    try {
+      var m = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (!m) return;
+      if (m.type === "hello" || m.type === "stateRequest") {
+        if (m.type === "hello") {
+          syncPruneAssignments();
+          var configs = syncConfigs();
+          var claim = (typeof m.claimIdx === "number") ? m.claimIdx : null;
+          if (claim != null && configs[claim] && configs[claim].type === "human" &&
+              (!syncAssignments[claim] || syncAssignments[claim] === conn.peer)) {
+            syncAssignments[claim] = conn.peer;
+          } else if (G && $("gameView").style.display === "block") {
+            // ゲーム開始後の入室は、空いている人間プレイヤーを自動割り当て
+            for (var i = 0; i < configs.length; i++) {
+              if (configs[i].type === "human" && !syncAssignments[i]) { syncAssignments[i] = conn.peer; break; }
+            }
+          }
+        }
+        syncSendTo(conn, { type: "welcome", code: syncCode, count: syncOpenConns().length });
+        syncBroadcastNow();
+        return;
+      }
+      if (m.type === "claim") {
+        syncPruneAssignments();
+        var cfgs = syncConfigs();
+        Object.keys(syncAssignments).forEach(function (k) {
+          if (syncAssignments[k] === conn.peer) delete syncAssignments[k];
+        });
+        if (typeof m.playerIdx === "number" && cfgs[m.playerIdx] && cfgs[m.playerIdx].type === "human" &&
+            !syncAssignments[m.playerIdx]) {
+          syncAssignments[m.playerIdx] = conn.peer;
+          try { sessionStorage.setItem("jinseiSync", JSON.stringify({ code: syncCode, idx: m.playerIdx })); } catch (e) {}
+        }
+        syncBroadcastNow();
+        syncRenderPanel(true);
+        return;
+      }
+      // ここから先は、自分の担当プレイヤーの番・選択のときだけ受け付ける
+      var actor = syncEffectiveActor();
+      if (actor == null || actor < 0 || syncAssignments[actor] !== conn.peer) return;
+      if (m.type === "click") {
+        var el = syncElementFromDescriptor(m.target);
+        if (!el || el.disabled) return;
+        var inModal = $("modalBox").contains(el);
+        if (!inModal && el.id !== "spinBtn" && el.id !== "itemBtn") return;
+        if (inModal && syncModalKind !== "game") return;
+        el.click();
+        syncBroadcastSoon();
+        return;
+      }
+      if (m.type === "inputValue") {
+        var input = document.getElementById(m.id);
+        if (input && $("modalBox").contains(input)) {
+          input.value = String(m.value || "").slice(0, 20);
+          syncBroadcastSoon();
+        }
+        return;
+      }
+      if (m.type === "useItem") {
+        if (G && actor === G.turn && !busy && !G.over) {
+          useItemUI(currentPlayer(), String(m.itemId || ""));
+        }
+        return;
+      }
+    } catch (e) {}
+  }
+  function syncCreateRoom() {
+    if (typeof Peer === "undefined") {
+      syncLastMode = "host";
+      syncSetStatus("❌ 同期ライブラリを読み込めませんでした（オフラインの可能性があります）。1台プレイはそのまま遊べます。再読み込みして再試行してください", "error");
+      return;
+    }
+    syncCleanup();
+    syncLastMode = "host"; syncCreateRetries = 0; syncGuestStateReceived = false; syncReconnectCount = 0;
+    syncHostSpectator = false;
+    var attempt = syncAttempt;
+    function tryCreate() {
+      if (attempt !== syncAttempt) return;
+      syncCode = String(Math.floor(100000 + Math.random() * 900000));
+      syncSetStatus("部屋を作成中…（同期サーバーに登録しています）", "creating");
+      var peer;
+      try { peer = new Peer("jinsei-game-" + syncCode, syncPeerOptions()); }
+      catch (e) { syncFail("部屋を作成できませんでした：" + syncErrorText(e), "host"); return; }
+      syncPeer = peer;
+      clearTimeout(syncTimeoutTimer);
+      syncTimeoutTimer = setTimeout(function () {
+        if (attempt === syncAttempt && syncPhase === "creating") {
+          syncFail("部屋の作成がタイムアウトしました。通信環境を確認して再試行してください", "host");
+        }
+      }, 15000);
+      peer.on("open", function () {
+        if (attempt !== syncAttempt) return;
+        clearTimeout(syncTimeoutTimer);
+        syncRole = "host";
+        syncEnsureHostClaim();
+        syncSetStatus("✅ 部屋ができました！コードは " + syncCode + " です。参加者に伝えてください", "waiting");
+        syncStartTick();
+        syncRenderPanel(true);
+      });
+      peer.on("connection", function (conn) {
+        if (attempt !== syncAttempt) { try { conn.close(); } catch (e) {} return; }
+        if (syncConns.indexOf(conn) < 0) syncConns.push(conn);
+        conn.on("open", function () {
+          if (attempt !== syncAttempt) return;
+          syncSendTo(conn, { type: "welcome", code: syncCode, count: syncOpenConns().length });
+          syncBroadcastNow();
+          [300, 1000, 2500].forEach(function (ms) {
+            setTimeout(function () { if (attempt === syncAttempt) syncBroadcastNow(); }, ms);
+          });
+          syncSetStatus("👥 参加者が入室しました！（" + syncOpenConns().length + "人接続中）", "connected");
+          if (G) render();
+        });
+        conn.on("data", function (raw) { syncHostHandleData(conn, raw); });
+        function onGone() {
+          var was = syncConns.indexOf(conn) >= 0;
+          syncConns = syncConns.filter(function (c) { return c !== conn; });
+          if (!was || attempt !== syncAttempt || syncRole !== "host") return;
+          syncPruneAssignments();
+          var n = syncOpenConns().length;
+          syncSetStatus(n ? "参加者が退出しました（" + n + "人接続中）。担当プレイヤーは進行役が代わりに操作できます"
+                          : "参加者が退出しました。入室待ちです", n ? "connected" : "waiting");
+          syncBroadcastNow();
+          if (G) render();
+        }
+        conn.on("close", onGone);
+        conn.on("error", onGone);
+      });
+      peer.on("disconnected", function () {
+        if (attempt !== syncAttempt) return;
+        syncSetStatus("⚠️ 同期サーバーとの接続が切れました。再接続しています…", syncRole === "host" ? "waiting" : "creating");
+        try { peer.reconnect(); } catch (e) {}
+      });
+      peer.on("error", function (e) {
+        if (attempt !== syncAttempt) return;
+        if (e && e.type === "unavailable-id" && syncPhase === "creating" && syncCreateRetries < 5) {
+          syncCreateRetries++;
+          try { peer.destroy(); } catch (err) {}
+          if (syncPeer === peer) syncPeer = null;
+          syncSetStatus("コードが重なったため、別のコードで作り直しています…", "creating");
+          setTimeout(tryCreate, 400);
+          return;
+        }
+        if (syncPhase === "creating") syncFail("部屋を作成できませんでした：" + syncErrorText(e), "host");
+        else syncSetStatus("⚠️ " + syncErrorText(e), syncPhase);
+      });
+    }
+    tryCreate();
+  }
+  function syncJoinRoom(codeArg) {
+    var raw = codeArg != null ? codeArg : (($("syncRoomCode") || {}).value || "");
+    var code = syncNormalizeCode(raw);
+    if (!/^\d{6}$/.test(code)) {
+      syncLastMode = "guest";
+      syncSetStatus("❌ 6桁の部屋コードを入れてください（数字6桁）", "error");
+      return;
+    }
+    if (typeof Peer === "undefined") {
+      syncCode = code; syncLastMode = "guest";
+      syncSetStatus("❌ 同期ライブラリを読み込めませんでした（オフラインの可能性があります）。1台プレイはそのまま遊べます。再読み込みして再試行してください", "error");
+      return;
+    }
+    syncCleanup();
+    syncCode = code; syncLastMode = "guest"; syncGuestStateReceived = false; syncReconnectCount = 0;
+    syncGuestConnect(code, syncAttempt, false);
+  }
+  function syncGuestConnect(code, attempt, isReconnect) {
+    syncSetStatus(isReconnect ? "🔄 部屋 " + code + " に再接続中…（" + syncReconnectCount + "/3）"
+                              : "📱 部屋 " + code + " に接続中…", "connecting");
+    var peer;
+    try { peer = new Peer(syncPeerOptions()); }
+    catch (e) { syncFail("接続を開始できませんでした：" + syncErrorText(e), "guest"); return; }
+    syncPeer = peer;
+    var settled = false;
+    clearTimeout(syncTimeoutTimer);
+    syncTimeoutTimer = setTimeout(function () {
+      if (attempt === syncAttempt && !syncGuestStateReceived) {
+        syncFail("部屋 " + code + " に接続できませんでした。コードが合っているか、進行役の部屋ができているか確認して再試行してください", "guest");
+      }
+    }, 20000);
+    peer.on("open", function () {
+      if (attempt !== syncAttempt) return;
+      var conn;
+      try { conn = peer.connect("jinsei-game-" + code, { reliable: true }); }
+      catch (e) { syncFail("接続を開始できませんでした：" + syncErrorText(e), "guest"); return; }
+      syncConns = [conn];
+      conn.on("open", function () {
+        if (attempt !== syncAttempt) return;
+        settled = true;
+        syncRole = "guest"; syncReconnectCount = 0;
+        syncApplySetupEnabled();
+        syncSetStatus("✅ 部屋 " + code + " に入室できました！画面を同期しています…", "connected");
+        var savedIdx = null;
+        try {
+          var saved = JSON.parse(sessionStorage.getItem("jinseiSync") || "null");
+          if (saved && saved.code === code && typeof saved.idx === "number") savedIdx = saved.idx;
+        } catch (e) {}
+        function request() {
+          syncSendTo(conn, { type: "hello", claimIdx: savedIdx });
+          syncSendTo(conn, { type: "stateRequest" });
+        }
+        request();
+        var tries = 0;
+        clearTimeout(syncRequestTimer);
+        (function again() {
+          if (attempt !== syncAttempt || syncGuestStateReceived || tries >= 6) return;
+          tries++; request();
+          syncRequestTimer = setTimeout(again, 2000);
+        })();
+      });
+      conn.on("data", function (raw) {
+        if (attempt !== syncAttempt) return;
+        try {
+          var m = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (!m) return;
+          if (m.type === "welcome") {
+            syncRole = "guest";
+            syncConnCount = m.count || syncConnCount;
+            if (!syncGuestStateReceived) syncSetStatus("✅ 部屋 " + code + " に入室できました！画面を同期しています…", "connected");
+            return;
+          }
+          if (m.type === "ping") {
+            if (!syncGuestStateReceived) syncSendTo(conn, { type: "stateRequest" });
+            return;
+          }
+          if (m.type === "sound") { playSound(m.kind); return; }
+          if (m.type === "ended") {
+            syncFail("進行役が同期を終了しました。再入室するか、1台プレイで遊んでください", "guest");
+            return;
+          }
+          if (m.type === "state") {
+            var first = !syncGuestStateReceived;
+            syncGuestStateReceived = true;
+            clearTimeout(syncTimeoutTimer); clearTimeout(syncRequestTimer);
+            syncApplySnapshot(m);
+            if (first) syncSetStatus("✅ 部屋 " + code + " と同期できました！", "connected");
+            return;
+          }
+        } catch (e) {}
+      });
+      var dropped = false;
+      function onDrop() {
+        if (attempt !== syncAttempt || dropped || !settled) return;
+        dropped = true;
+        syncConns = [];
+        if (syncReconnectCount < 3) {
+          syncReconnectCount++;
+          var wait = syncReconnectCount * 2000;
+          syncRole = null; syncGuestStateReceived = false;
+          syncApplySetupEnabled();
+          syncSetStatus("⚠️ 接続が切れました。" + (wait / 1000) + "秒後に再接続します（" + syncReconnectCount + "/3）", "disconnected");
+          var oldPeer = syncPeer;
+          syncReconnectTimer = setTimeout(function () {
+            if (attempt !== syncAttempt) return;
+            if (oldPeer) { try { oldPeer.destroy(); } catch (e) {} }
+            syncGuestConnect(code, attempt, true);
+          }, wait);
+        } else {
+          syncFail("接続が切れました。再入室を試してください", "guest");
+        }
+      }
+      conn.on("close", onDrop);
+      conn.on("error", function () { if (settled) onDrop(); });
+    });
+    peer.on("disconnected", function () {
+      if (attempt !== syncAttempt) return;
+      try { peer.reconnect(); } catch (e) {}
+    });
+    peer.on("error", function (e) {
+      if (attempt !== syncAttempt) return;
+      if (syncGuestStateReceived && syncRole === "guest") {
+        syncSetStatus("⚠️ " + syncErrorText(e), "connected");
+        return;
+      }
+      syncFail("入室できませんでした：" + syncErrorText(e), "guest");
+    });
+  }
+  function syncModalSignature(html) {
+    try {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var st = doc.getElementById("miniStatus");
+      if (st) st.textContent = "";
+      var cur = doc.getElementById("gaugeCursor");
+      if (cur) cur.removeAttribute("style");
+      doc.querySelectorAll("button").forEach(function (b) {
+        b.classList.remove("done"); b.classList.remove("wrong"); b.removeAttribute("disabled");
+      });
+      doc.querySelectorAll("input").forEach(function (el) { el.removeAttribute("value"); });
+      return doc.body.innerHTML;
+    } catch (e) { return html; }
+  }
+  function syncPatchModal(html, inputs) {
+    // 同じモーダルのままタイマー・ゲージ・ボタンの状態だけ更新する
+    // （全体を差し替えると入力中の文字やタップが消えるため）
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    var newStatus = doc.getElementById("miniStatus"), oldStatus = $("miniStatus");
+    if (newStatus && oldStatus) oldStatus.textContent = newStatus.textContent;
+    var newCursor = doc.getElementById("gaugeCursor"), oldCursor = $("gaugeCursor");
+    if (newCursor && oldCursor) oldCursor.style.left = newCursor.style.left;
+    var newBtns = doc.querySelectorAll("button"), oldBtns = $("modalBox").querySelectorAll("button");
+    newBtns.forEach(function (b, i) {
+      var ob = oldBtns[i];
+      if (!ob) return;
+      ob.className = b.className;
+      ob.disabled = b.disabled;
+    });
+    (inputs || []).forEach(function (inp) {
+      var el = document.getElementById(inp.id);
+      if (el && document.activeElement !== el) el.value = inp.value;
+    });
+  }
+  function syncApplySnapshot(m) {
+    syncAssignments = m.assignments || {};
+    syncLobbyConfigs = m.configs || null;
+    syncConnCount = m.connCount || 0;
+    syncActorIdx = (typeof m.actorIdx === "number") ? m.actorIdx : null;
+    var mine = syncMyIdx();
+    if (mine != null) {
+      try { sessionStorage.setItem("jinseiSync", JSON.stringify({ code: syncCode, idx: mine })); } catch (e) {}
+    }
+    if (!m.started) {
+      syncGuestStarted = false;
+      $("gameView").style.display = "none";
+      $("setupView").style.display = "block";
+      (m.rows || []).forEach(function (row, i) {
+        if ($("name" + i)) $("name" + i).value = row.name;
+        if ($("type" + i)) $("type" + i).value = row.type;
+        if ($("color" + i)) $("color" + i).value = row.color;
+        if ($("dot" + i)) $("dot" + i).style.background = COLORS[row.color].value;
+      });
+      syncApplySetupEnabled();
+      if (!(syncLocalModal && $("modalBg").classList.contains("open"))) hideModal();
+      syncRenderPanel();
+      return;
+    }
+    var prevTurn = G ? G.turn : null;
+    var prevPos = G && G.players[G.turn] ? G.players[G.turn].pos : null;
+    G = m.G;
+    busy = !!m.busy;
+    if (m.fx) fx = m.fx;
+    syncGuestStarted = true;
+    $("setupView").style.display = "none";
+    $("gameView").style.display = "block";
+    render();
+    setBanner(m.banner || "");
+    $("wheel").style.transform = m.wheelTransform || "";
+    $("wheelCenter").textContent = m.wheelCenter || "?";
+    // モーダル同期（自分のローカル表示よりゲーム側を優先）
+    if (m.modal && m.modal.open) {
+      var currentHtml = $("modalBox").innerHTML;
+      var isGameModal = $("modalBg").classList.contains("open") && !syncLocalModal;
+      if (!isGameModal || syncModalSignature(currentHtml) !== syncModalSignature(m.modal.html)) {
+        var ae = document.activeElement;
+        var keep = (ae && ae.id && ae.tagName === "INPUT")
+          ? { id: ae.id, value: ae.value, ss: ae.selectionStart, se: ae.selectionEnd } : null;
+        $("modalBox").classList.toggle("card-flip", /運命カード|アイテム|ショップ|カード/.test(m.modal.html));
+        $("modalBox").innerHTML = m.modal.html;
+        $("modalBg").classList.add("open");
+        syncLocalModal = false;
+        (m.modal.inputs || []).forEach(function (inp) {
+          var el = document.getElementById(inp.id);
+          if (el) el.value = inp.value;
+        });
+        if (keep) {
+          var kel = document.getElementById(keep.id);
+          if (kel) {
+            kel.value = keep.value;
+            kel.focus({ preventScroll: true });
+            try { kel.setSelectionRange(keep.ss, keep.se); } catch (e) {}
+          }
+        }
+      } else {
+        syncPatchModal(m.modal.html, m.modal.inputs);
+      }
+      var actor = syncEffectiveActor();
+      $("modalBox").classList.toggle("spectate", actor !== mine);
+      $("modalBox").querySelectorAll("input").forEach(function (el) {
+        el.readOnly = actor !== mine;
+      });
+    } else if (!syncLocalModal) {
+      hideModal();
+      $("modalBox").classList.remove("spectate");
+    }
+    if (G && (prevTurn !== G.turn || prevPos !== G.players[G.turn].pos)) {
+      scrollToPlayer(currentPlayer());
+    }
+    syncRenderPanel();
+  }
+  function syncInfoModal() {
+    syncNextModalKind = "view";
+    var mine = syncMyIdx();
+    var html = "<h2>📱 同期プレイ</h2><p>部屋コード：" + (syncCode || "—") + "<br>" +
+      (syncRole === "host" ? "あなたは進行役です（" + syncOpenConns().length + "人接続中）。参加者の担当プレイヤーは、切断時に進行役が代わりに操作できます。"
+                           : "あなたは参加者です（" + syncConnCount + "人接続中）。" +
+                             (mine == null ? "現在は観戦中です。" : "「" + escapeHtml((syncConfigs()[mine] || {}).name || "") + "」を操作します。")) +
+      "</p>" + (syncRole === "host" ? syncClaimButtonsHtml(true) : syncClaimButtonsHtml(false)) +
+      '<button class="opt-btn" data-sync-action="' + (syncRole === "host" ? "end" : "leave") + '">' +
+      (syncRole === "host" ? "同期を終了する" : "部屋を出る") + "</button>" +
+      '<button class="opt-btn" id="okBtn">閉じる</button>';
+    showModal(html);
+    $("okBtn").addEventListener("click", hideModal);
+  }
+  function syncHandleAction(action, idx) {
+    if (action === "create") syncCreateRoom();
+    else if (action === "join") syncJoinRoom();
+    else if (action === "retryJoin") syncJoinRoom(syncCode);
+    else if (action === "cancel") syncCancelSync();
+    else if (action === "end") {
+      syncSendEvent({ type: "ended" });
+      syncCancelSync();
+    } else if (action === "leave") {
+      syncCancelSync();
+      backToSetup();
+    } else if (action === "claim" || action === "spectator") {
+      var conn = syncConns[0];
+      if (conn) syncSendTo(conn, { type: "claim", playerIdx: action === "claim" ? idx : null });
+      if (action === "spectator") {
+        try { sessionStorage.setItem("jinseiSync", JSON.stringify({ code: syncCode, idx: null })); } catch (e) {}
+      }
+    } else if (action === "hostClaim") {
+      syncHostSpectator = false;
+      Object.keys(syncAssignments).forEach(function (k) {
+        if (syncAssignments[k] === "host") delete syncAssignments[k];
+      });
+      if (!syncAssignments[idx]) syncAssignments[idx] = "host";
+      syncBroadcastNow(); syncRenderPanel(true);
+      if (G) render();
+    } else if (action === "hostSpectator") {
+      syncHostSpectator = true;
+      Object.keys(syncAssignments).forEach(function (k) {
+        if (syncAssignments[k] === "host") delete syncAssignments[k];
+      });
+      syncBroadcastNow(); syncRenderPanel(true);
+      if (G) render();
+    }
+  }
+  function syncDescriptor(el) {
+    if (el.id) return { id: el.id };
+    var path = [], node = el;
+    while (node && node !== document.body) {
+      var parent = node.parentNode;
+      if (!parent) break;
+      path.unshift(Array.prototype.indexOf.call(parent.childNodes, node));
+      node = parent;
+    }
+    return { path: path };
+  }
+  // ゲストの操作転送と観戦時の操作ブロック
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var actionBtn = t && t.closest ? t.closest("[data-sync-action]") : null;
+    if (actionBtn) {
+      e.preventDefault(); e.stopPropagation();
+      if (syncLocalModal && $("modalBox").contains(actionBtn)) hideModal();
+      syncHandleAction(actionBtn.getAttribute("data-sync-action"),
+        actionBtn.getAttribute("data-idx") != null ? Number(actionBtn.getAttribute("data-idx")) : null);
+      return;
+    }
+    if (t && t.closest && t.closest("#syncBadge")) {
+      if (syncRole) { e.preventDefault(); e.stopPropagation(); syncInfoModal(); }
+      return;
+    }
+    if (syncRole !== "guest") return;
+    var btn = t && t.closest ? t.closest("button") : null;
+    if (!btn) return;
+    // ローカル表示（ルール・図鑑・音・家族詳細・アイテム一覧・同期パネル）は自分の端末で完結
+    if (btn.closest("#syncPanel")) return;
+    if (["rulesBtn1", "rulesBtn2", "zukanBtn", "soundBtn1", "soundBtn2", "quitBtn", "viewFollowBtn", "viewOverviewBtn", "fxSpeedBtn"].indexOf(btn.id) >= 0) return;
+    if (btn.hasAttribute("data-family") || btn.hasAttribute("data-items")) return;
+    if (syncLocalModal && $("modalBox").contains(btn)) {
+      if (btn.hasAttribute("data-use")) {
+        e.preventDefault(); e.stopPropagation();
+        var actor0 = syncEffectiveActor();
+        if (actor0 === syncMyIdx() && G && actor0 === G.turn) {
+          hideModal();
+          var conn0 = syncConns[0];
+          if (conn0) syncSendTo(conn0, { type: "useItem", itemId: btn.getAttribute("data-use") });
+        } else {
+          setBanner("👀 観戦中です。アイテムは自分の番に使えます。");
+        }
+      }
+      return;
+    }
+    var inModal = $("modalBox").contains(btn);
+    if (!inModal && btn.id !== "spinBtn" && btn.id !== "itemBtn") return;
+    e.preventDefault(); e.stopPropagation();
+    var actor = syncEffectiveActor();
+    if (actor !== syncMyIdx()) {
+      var who = actor != null && actor >= 0 && G && G.players[actor] ? G.players[actor].name + "さん" : "進行役";
+      setBanner("👀 観戦中です。今は" + who + "の操作待ちです。");
+      return;
+    }
+    var conn = syncConns[0];
+    if (conn) syncSendTo(conn, { type: "click", target: syncDescriptor(btn) });
+  }, true);
+  var syncInputLast = 0;
+  document.addEventListener("input", function (e) {
+    if (syncRole === "host" && e.target.closest && e.target.closest("#setupRows")) {
+      syncPruneAssignments();
+      syncBroadcastSoon();
+      syncRenderPanel();
+      return;
+    }
+    if (syncRole !== "guest") return;
+    if (!e.target.id || !$("modalBox").contains(e.target)) return;
+    if (syncEffectiveActor() !== syncMyIdx()) return;
+    var now = Date.now();
+    if (now - syncInputLast < 250) return;
+    syncInputLast = now;
+    var conn = syncConns[0];
+    if (conn) syncSendTo(conn, { type: "inputValue", id: e.target.id, value: e.target.value });
+  }, true);
+  document.addEventListener("change", function (e) {
+    if (syncRole === "host" && e.target.closest && e.target.closest("#setupRows")) {
+      syncPruneAssignments();
+      syncEnsureHostClaim();
+      syncBroadcastSoon();
+      syncRenderPanel(true);
+      return;
+    }
+    if (syncRole !== "guest") return;
+    if (!e.target.id || !$("modalBox").contains(e.target)) return;
+    if (syncEffectiveActor() !== syncMyIdx()) return;
+    var conn = syncConns[0];
+    if (conn) syncSendTo(conn, { type: "inputValue", id: e.target.id, value: e.target.value });
+  }, true);
+
 
   $("players").addEventListener("click", function (e) {
     if (!G || !e.target.closest) return;
@@ -2816,11 +4034,28 @@ if (typeof document !== "undefined") {
     if (itemBtn2) showInventory(Number(itemBtn2.getAttribute("data-items")));
   });
   $("itemBtn").addEventListener("click", function () { if (G) showInventory(G.turn); });
+  function applyBoardView() {
+    var box = $("boardScroll");
+    box.classList.toggle("follow", boardViewMode === "follow");
+    box.classList.toggle("overview", boardViewMode === "overview");
+    $("viewFollowBtn").classList.toggle("active", boardViewMode === "follow");
+    $("viewOverviewBtn").classList.toggle("active", boardViewMode === "overview");
+    if (G && currentPlayer()) scrollToPlayer(currentPlayer());
+  }
+  $("viewFollowBtn").addEventListener("click", function () { boardViewMode = "follow"; applyBoardView(); });
+  $("viewOverviewBtn").addEventListener("click", function () { boardViewMode = "overview"; applyBoardView(); });
+  $("fxSpeedBtn").addEventListener("click", function () {
+    fxSpeedMode = (fxSpeedMode + 1) % 3;
+    $("fxSpeedBtn").textContent = "⏩ 演出：" + ["標準", "速い", "スキップ気味"][fxSpeedMode];
+  });
+  applyBoardView();
   $("zukanBtn").addEventListener("click", showZukan);
   buildSetup();
   buildBoardDom();
   syncSoundButtons();
+  syncRenderPanel(true);
   $("startBtn").addEventListener("click", function () {
+    if (syncRole === "guest") return;
     var configs = readConfig();
     if (configs.length === 0) { alert2("プレイヤーを1人以上選んでください。"); return; }
     startGame(configs);
@@ -2832,7 +4067,10 @@ if (typeof document !== "undefined") {
   $("rulesBtn2").addEventListener("click", function () { rulePage = 0; showRules(); });
   $("soundBtn1").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
   $("soundBtn2").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
-  $("quitBtn").addEventListener("click", backToSetup);
+  $("quitBtn").addEventListener("click", function () {
+    if (syncRole === "guest") { syncCancelSync(); }
+    backToSetup();
+  });
 }
 </script>
 </body>
