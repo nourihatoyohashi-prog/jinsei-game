@@ -348,10 +348,204 @@
   .spectate-banner { display: none; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; font-weight: 800; font-size: 15px;
     background: #ede7f6; border: 2px solid #b39ddb; color: #4527a0; text-align: center; }
   .modal.spectate .opt-btn, .modal.spectate .num-btn, .modal.spectate .big-btn { opacity: .72; }
+
+  /* ===== へんてこアスリート風：黒・黄・クリーム ===== */
+  :root{--cream:#fff6df;--ink:#191410;--yellow:#ffc400;--orange:#ff7a1a;--teal:#2a9d8f;--muted:#6f6250;--line:#e7d7b4}
+  body{background:#a99a7d;color:var(--ink)}
+  .wrap{max-width:540px;margin:0 auto;padding:0;background:#c9bda3;min-height:100dvh;box-shadow:0 0 40px rgba(0,0,0,.35);display:flex;flex-direction:column}
+  #hud{background:#111;color:#fff;display:flex;align-items:center;gap:5px;padding:4px 8px;flex:0 0 auto;z-index:30;position:sticky;top:0}
+  #hud .logo{font-weight:900;font-size:13.5px;line-height:1.1;margin-right:auto;white-space:nowrap}
+  #hud .logo small{font-size:10px;color:var(--yellow);letter-spacing:.14em;margin-left:4px}
+  .hudBtn{background:#222;color:#fff;border:1.5px solid #444;border-radius:8px;padding:3px 7px;font-size:11.5px;font-weight:700;min-height:30px;cursor:pointer;white-space:nowrap}
+  .hudBtn.on{background:var(--yellow);color:#111;border-color:var(--yellow)}
+  #setupView{padding:12px;overflow-y:auto}
+  .title{color:var(--ink);text-shadow:0 2px 0 var(--yellow)}
+  .subtitle{color:#4a3f2c;text-shadow:none}
+  .card{background:var(--cream);border:3px solid #111;border-radius:20px;box-shadow:0 5px 0 rgba(17,17,17,.85)}
+  .big-btn{background:var(--yellow);color:#111;border:2.5px solid #111;box-shadow:0 3px 0 #111;border-radius:14px}
+  .big-btn:disabled{background:#cfc4b2;box-shadow:0 3px 0 #a99c86}
+  .sub-btn{background:#fff;border:2.5px solid #111;color:var(--ink);box-shadow:0 3px 0 #111;border-radius:14px;font-weight:800}
+  .player-count-panel{background:#fff;border:2.5px solid #111}
+  .setup-heading{color:var(--ink)}
+  .count-btn{border:2.5px solid #111;background:#fff;color:var(--ink);box-shadow:0 3px 0 #111}
+  .count-btn.selected{background:var(--yellow);border-color:#111;color:#111;box-shadow:0 3px 0 #111,0 0 0 3px rgba(255,196,0,.4)}
+  .count-btn.selected small{color:#5d4a00}
+  .setup-summary{background:var(--cream);border:2px dashed #111;color:var(--ink)}
+  .sync-panel{border:2.5px dashed #111;background:#fff}
+  .sync-title{color:var(--ink)} .sync-note{color:var(--muted)} .sync-code{color:var(--ink)}
+  .howto{color:#4a3f2c}
+  /* ゲーム画面：盤面が画面の大部分（56%以上） */
+  #gameView{padding:0 0 calc(4px + env(safe-area-inset-bottom))}
+  .topbar{margin:4px 8px 2px;gap:5px;flex-wrap:nowrap}
+  .turn-banner{min-height:34px;min-width:0;padding:3px 10px;background:#fff;border:2px solid #111;border-radius:10px;font-size:13.5px;box-shadow:0 2px 0 rgba(17,17,17,.7);white-space:nowrap;overflow:hidden}
+  .turn-banner #turnText{overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{min-width:0;min-height:34px;padding:3px 8px;background:#fff;border:2px solid #111;border-radius:10px;font-size:12px;color:var(--ink);box-shadow:0 2px 0 rgba(17,17,17,.7);white-space:nowrap}
+  #stageChips{display:flex;gap:6px;padding:2px 8px 3px;overflow-x:auto;scrollbar-width:none}
+  #stageChips::-webkit-scrollbar{display:none}
+  .stage-chip{flex:0 0 auto;background:#fff;border:2px solid #111;border-radius:9px;padding:1px 9px;font-weight:900;font-size:13px;box-shadow:0 2px 0 #111;white-space:nowrap}
+  .stage-chip.gold{background:var(--yellow)}
+  .stage-chip small{font-size:10.5px;color:#555;margin-left:4px}
+  /* プレイヤーストリップ（常時表示・コンパクト） */
+  .players{display:flex;gap:6px;padding:0 8px 4px;overflow-x:auto;scrollbar-width:none}
+  .players::-webkit-scrollbar{display:none}
+  .pcard{flex:0 0 148px;background:#fff;border:2px solid #111;border-top:5px solid var(--pc,#999);border-radius:11px;padding:2px 7px 3px;font-size:11px;line-height:1.3;box-shadow:0 2px 0 rgba(17,17,17,.7);cursor:pointer;text-align:left}
+  .pcard.active{background:#fff3c4;outline:3px solid var(--yellow)}
+  .pcard.fxflash{animation:pcFlash .55s ease-in-out 3;background:#ffe1a8}
+  @keyframes pcFlash{0%,100%{transform:scale(1)}50%{transform:scale(1.05);outline:4px solid var(--orange)}}
+  .pcard .pname{font-size:12.5px}
+  .pcard .cash{font-size:13px;color:var(--ink)}
+  .pcard .pmeta{display:block;color:#555;font-weight:700;white-space:normal}
+  .pcard .pshort{display:block;font-weight:800;white-space:normal}
+  .spectate-banner{margin:0 8px 4px;padding:4px 10px;font-size:12.5px;background:#111;border:2px solid #111;color:var(--yellow);border-radius:10px}
+  .layout{display:block}
+  .board-box{height:56dvh;margin:0 4px;padding:4px;border:3px solid #111;outline:none;border-radius:16px;box-shadow:0 5px 0 rgba(17,17,17,.8);display:flex;flex-direction:column;background:#d8cbb0}
+  .board-tools{margin-bottom:3px;gap:5px;flex-wrap:nowrap}
+  .board-tool-btn{min-height:32px;padding:3px 10px;border:2px solid #111;background:#fff;color:var(--ink);border-radius:10px;font-size:12.5px;box-shadow:0 2px 0 #111}
+  .board-tool-btn.active{background:var(--yellow);color:#111;border-color:#111}
+  .stage-legend,.kind-legend{display:none}
+  .fx-hint{margin-bottom:3px;padding:3px 8px;font-size:12.5px}
+  .board-stage{flex:1 1 auto;min-height:0;position:relative}
+  #board3d{height:100%!important;min-height:0;border-radius:10px}
+  .board-scroll{height:100%!important;max-height:none!important;border-radius:10px;background:#e8dcc0}
+  .board{gap:0;padding:0;background:#e8dcc0}
+  .board-scroll.follow .board{gap:0;padding:0}
+  .cell{border-radius:6px;border-width:2px}
+  /* 大きなルーレット（前景）→ 出目チップに縮む */
+  .roulette-card{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(201,189,163,.55);border:none;box-shadow:none;border-radius:10px;padding:10px;transition:transform .45s ease,opacity .45s ease}
+  #gameView.screen-roulette .roulette-card{display:flex}
+  #gameView.screen-roulette .board-box{display:flex}
+  #gameView.screen-board .roulette-card{display:none}
+  .roulette-card{--wheel-size:min(72vw,40dvh,340px)}
+  .wheel-wrap{cursor:grab;touch-action:none;animation:dieBob 1.6s ease-in-out infinite}
+  .wheel-wrap:active{cursor:grabbing}
+  @keyframes dieBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .wheel{border-color:#111}
+  .wheel-center{border-color:#111;color:var(--ink)}
+  .event-banner{min-height:0;background:#fff;border:2.5px solid #111;border-radius:12px;font-size:15px;text-align:center;max-width:92%}
+  .roulette-hint{font-size:12px;font-weight:800;color:#3d3425;background:rgba(255,246,223,.92);border:2px dashed rgba(17,17,17,.4);border-radius:999px;padding:2px 12px;text-align:center}
+  #rollChip{position:absolute;top:8px;right:8px;z-index:11;background:#111;color:var(--yellow);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 13px;font-size:16px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;pointer-events:none}
+  #rollChip.show{opacity:1;transform:scale(1)}
+  /* 効果パネル（盤面の下・高さ固定） */
+  #fxPanel{position:relative;height:112px;margin:4px 8px 0;flex:0 0 auto}
+  #fxIdle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,246,223,.5);border:2.5px dashed rgba(17,17,17,.35);border-radius:16px;color:var(--muted);font-size:13px;font-weight:800;padding:8px 14px}
+  #fxCard{position:absolute;inset:0;background:rgba(255,255,255,.98);border:2.5px solid #111;border-radius:14px;padding:4px 10px;box-shadow:0 4px 0 rgba(17,17,17,.75);opacity:0;transform:translateY(6px) scale(.99);transition:opacity .22s,transform .22s;overflow-y:auto;text-align:center}
+  #fxCard.show{opacity:1;transform:none}
+  #fxCard .fxHead{font-size:11px;font-weight:800;color:#444;line-height:1.25}
+  #fxCard .fxCols{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;align-items:center;gap:6px}
+  #fxCard .fxLab{font-size:10px;font-weight:900;color:#8a6d1f;letter-spacing:.08em}
+  #fxCard .fxName{font-size:13px;font-weight:900;line-height:1.25}
+  #fxCard .fxResult{font-size:17px;font-weight:900;line-height:1.25}
+  #fxCard .fxSub{font-size:11px;font-weight:800;color:#555;line-height:1.3}
+  #fxWhy{margin-top:3px;background:var(--cream);border:2px dashed #d9b84a;border-radius:9px;padding:2px 8px;font-size:11.5px;font-weight:800;line-height:1.35;text-align:left}
+  #fxChain{display:inline-block;background:var(--orange);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+  /* 下アクションバー */
+  .phase-bar{position:static;margin:5px 8px 0;background:#111;color:#fff;border:none;border-radius:14px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  .phase-steps{margin-bottom:4px}
+  .phase-step{background:#222;border-color:#444;color:#cfc4ae;font-size:10px;padding:2px 0}
+  .phase-step.on{background:var(--yellow);border-color:var(--yellow);color:#111}
+  .phase-step.done{background:#3a3325;color:#e8dcc0}
+  .phase-title{font-size:15.5px;color:#fff;line-height:1.3}
+  .phase-detail{font-size:12px;color:#e8dcc0;line-height:1.4;max-height:3.9em;overflow-y:auto}
+  .phase-who{font-size:11.5px;color:var(--yellow)}
+  .bottom-actions{display:flex;gap:6px;align-items:stretch;flex:none}
+  .bottom-actions .big-btn{margin-top:0;min-height:52px;padding:6px 16px;font-size:18px;width:auto}
+  .bottom-actions .sub-btn{min-height:52px;padding:6px 10px;font-size:13px}
+  #phaseNextBtn{min-width:86px;min-height:52px;background:var(--teal);border:2.5px solid #111;box-shadow:0 3px 0 #000;border-radius:14px;font-size:16px}
+  #phaseNextBtn:disabled{background:#555;box-shadow:0 3px 0 #222}
+  /* ログドロワー・モーダル */
+  .drawer{position:fixed;inset:auto 0 0 0;max-width:540px;margin:0 auto;max-height:72dvh;background:var(--cream);border:3px solid #111;border-bottom:none;border-radius:22px 22px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.4);z-index:60;padding:14px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;transform:translateY(105%);transition:transform .25s}
+  .drawer.open{transform:none}
+  .log-card h3{display:flex;align-items:center;justify-content:space-between}
+  .log{max-height:none;font-size:14px}
+  .log div{border-bottom:1.5px dashed var(--line);padding:6px 4px}
+  .log div:first-child{font-weight:800;background:#fff0bd;border-radius:8px}
+  .modal{background:var(--cream);border:3.5px solid #111;border-radius:22px;box-shadow:0 8px 0 rgba(17,17,17,.85)}
+  .modal h2{color:var(--ink)}
+  .opt-btn{border:2.5px solid #111;background:#fff;color:var(--ink);box-shadow:0 3px 0 #111}
+  .opt-btn small{color:var(--muted)}
+  .landed-card{background:var(--cream);border:3.5px solid #111}
+  .sync-panel .sync-join-row input{border-color:#111}
+  @media (max-width:430px){.pcard{flex-basis:138px}.bottom-actions .big-btn{font-size:16px;padding:6px 12px}#phaseNextBtn{min-width:76px}}
+
+  /* 旧画面切替CSSの上書き：ストリップと盤面は常時表示 */
+  #gameView.screen-roulette .players,#gameView.screen-board .players{display:flex}
+  #gameView.screen-roulette .board-box,#gameView.screen-board .board-box{display:flex;height:56dvh;padding:4px;border-width:3px}
+  #gameView.screen-board #board3d{height:100%!important;min-height:0}
+  #gameView.screen-board .board-scroll{height:100%!important;max-height:none!important}
+  #gameView.screen-roulette #spinBtn{width:auto}
+  #gameView.screen-roulette #itemBtn{display:block}
+  #gameView.screen-board .turn-banner{min-height:32px;font-size:13px;padding:2px 10px}
+  #gameView.screen-board .icon-btn{min-width:0;min-height:32px;padding:2px 8px}
+  .topbar{margin-top:3px}.turn-banner{min-height:32px}.icon-btn{min-height:32px}
+  #stageChips{padding-top:1px;padding-bottom:2px}.stage-chip{font-size:12.5px;padding:0 8px}
+  .pcard{font-size:10.5px;line-height:1.28;padding:1px 7px 2px}
+  #fxPanel{height:98px}
+  #fxCard .fxResult{font-size:16px}
+  .phase-bar{padding:5px 10px 6px}
+  .phase-main{flex-direction:column;align-items:stretch;gap:4px}
+  .phase-text{min-width:0}
+  .phase-title{font-size:15px;white-space:normal}
+  .phase-detail{max-height:2.8em}
+  .bottom-actions{width:100%}
+  .bottom-actions .big-btn{flex:1.25;min-height:48px;font-size:17px}
+  .bottom-actions .sub-btn{flex:1;min-height:48px}
+  #phaseNextBtn{flex:1;min-width:0;min-height:48px}
+  .roulette-card{--wheel-size:min(70vw,36dvh,320px)}
+  .event-banner{font-size:14.5px;padding:6px 12px}
+
+  /* 390x844で1画面に収める圧縮 */
+  #hud{padding:2px 8px}.hudBtn{min-height:26px;padding:2px 7px}
+  .topbar{margin:2px 8px 0}.turn-banner{min-height:28px;font-size:12.5px}
+  #gameView.screen-board .turn-banner{min-height:28px}
+  .icon-btn{min-height:28px;font-size:11.5px;padding:2px 7px}
+  #gameView.screen-board .icon-btn{min-height:28px}
+  #stageChips{padding-bottom:1px}.stage-chip{font-size:12px}
+  .players{padding-bottom:2px}
+  .pcard{flex-basis:174px;font-size:10px;line-height:1.22}
+  .pcard .pname{font-size:11.5px}
+  #fxPanel{height:92px;margin-top:3px}
+  #fxWhy{font-size:11px}
+  .phase-bar{margin-top:4px;padding:4px 10px 5px}
+  .phase-steps{margin-bottom:2px}.phase-step{font-size:9.5px;padding:1px 0}
+  .phase-title{font-size:14px}
+  .phase-detail{font-size:11.5px;max-height:2.5em;line-height:1.3}
+  .phase-who{font-size:11px}
+  .bottom-actions .big-btn,.bottom-actions .sub-btn,#phaseNextBtn{min-height:44px}
+
+  .board-stage{overflow:hidden;border-radius:10px}
+  .roulette-card{--wheel-size:min(62vw,29dvh,300px);gap:5px;padding:6px}
+  .event-banner{font-size:13.5px;padding:4px 10px}
+  .roulette-hint{font-size:11px;padding:1px 10px}
+  #soundBtn2{display:none}
+  .pcard{flex-basis:196px;font-size:9.8px}
+  .phase-detail{max-height:2.2em}
+
+  #gameView .icon-btn{min-height:28px}
+  #gameView .turn-banner{min-height:28px}
+  .players{height:66px;overflow-y:hidden}
+  .pcard{max-height:64px;overflow-y:auto}
+  .phase-title{max-height:2.7em;overflow-y:auto}
+
+  .topbar{height:30px;align-items:center}
+  .players{height:60px}.pcard{max-height:58px}
+  #fxPanel{height:86px}
+  .bottom-actions .big-btn,.bottom-actions .sub-btn,#phaseNextBtn{min-height:42px}
+
+  .roulette-card{--wheel-size:min(60vw,26dvh,290px)}
+  #fxCard{padding:2px 10px}
+  #fxCard .fxHead{font-size:10px}
+  #fxCard .fxResult{font-size:15px}
+  #fxWhy{font-size:10.5px;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div id="hud">
+  <div class="logo">🎲 人生ゲーム<small>一生まるごと</small></div>
+  <button class="hudBtn" id="hudSoundBtn">♪ 音楽ON</button>
+  <button class="hudBtn" id="hudLogBtn">実況ログ</button>
+  <button class="hudBtn" id="fxSpeedBtn">🐢 ゆっくり</button>
+</div>
 
   <div id="setupView">
     <h1 class="title">🎲 人生ゲーム</h1>
@@ -386,27 +580,16 @@
       <button class="icon-btn" id="soundBtn2">🔊 音</button>
       <button class="icon-btn" id="quitBtn">↩ 設定</button>
     </div>
-    <div class="phase-bar" id="phaseBar">
-      <div class="phase-steps" id="phaseSteps"></div>
-      <div class="phase-main">
-        <div class="phase-text">
-          <div class="phase-title" id="phaseTitle">ゲーム開始</div>
-          <div class="phase-detail" id="phaseDetail"></div>
-          <div class="phase-who" id="phaseWho"></div>
-        </div>
-        <button id="phaseNextBtn" disabled>次へ ▶</button>
-      </div>
-    </div>
+    <div id="stageChips"></div>
+    <div class="players" id="players"></div>
     <div class="spectate-banner" id="spectateBanner"></div>
-    <div class="roll-big" id="rollBig"></div>
     <div class="layout">
       <div class="board-box" id="boardBox">
         <div class="board-tools">
           <span class="tool-label">🗺️ 盤面</span>
           <button class="board-tool-btn" id="view3dBtn">🎲 3D盤面</button>
-          <button class="board-tool-btn" id="viewFollowBtn">🔍 追従表示</button>
-          <button class="board-tool-btn" id="viewOverviewBtn">🗺️ 全体マップ</button>
-          <button class="board-tool-btn" id="fxSpeedBtn">⏩ 演出：標準</button>
+          <button class="board-tool-btn" id="viewFollowBtn">🔍 追う</button>
+          <button class="board-tool-btn" id="viewOverviewBtn">🗺️ 全体</button>
         </div>
         <div class="stage-legend" id="stageLegend"></div>
         <div class="kind-legend" id="kindLegend"></div>
@@ -420,33 +603,50 @@
             <button id="camResetBtn" aria-label="カメラを戻す">🧭</button>
           </div>
           <div class="board3d-hint" id="board3dHint">👆 ドラッグで回転 ・ ピンチで拡大縮小</div>
+          <div class="card roulette-card" id="rouletteCard">
+            <div class="wheel-wrap" id="wheelWrap" title="ドラッグして離すと回ります">
+              <div class="wheel-pointer" id="wheelPointer">▼</div>
+              <div class="wheel" id="wheel"></div>
+              <div class="wheel-center" id="wheelCenter">?</div>
+            </div>
+            <div class="event-banner" id="eventBanner">ルーレットを回して進もう！</div>
+            <div class="roulette-hint">👆 ルーレットをドラッグして離すか、下の「回す！」ボタンで回せます</div>
+          </div>
+          <div id="rollChip"></div>
         </div>
         <div class="dark-flash" id="darkFlash"></div>
         <div class="confetti-box" id="confettiBox"></div>
         <div class="fx-popup" id="fxPopup"></div>
         <div class="landed-card" id="landedCard"></div>
       </div>
-      <div class="panel">
-        <div class="card roulette-card" id="rouletteCard">
-          <div class="wheel-wrap">
-            <div class="wheel-pointer" id="wheelPointer">▼</div>
-            <div class="wheel" id="wheel"></div>
-            <div class="wheel-center" id="wheelCenter">?</div>
-          </div>
-          <div class="event-banner" id="eventBanner">ルーレットを回して進もう！</div>
-          <button class="big-btn" id="spinBtn">🎡 ルーレットを回す</button>
-          <button class="sub-btn" id="itemBtn" style="width:100%;margin-top:10px;">🎒 アイテムを使う・見る</button>
+    </div>
+    <div id="fxPanel">
+      <div id="fxIdle">🎡 ルーレットを回すと、ここに出来事の説明が出ます</div>
+      <div id="fxCard"></div>
+    </div>
+    <div class="phase-bar" id="phaseBar">
+      <div class="phase-steps" id="phaseSteps"></div>
+      <div class="phase-main">
+        <div class="phase-text">
+          <div class="phase-title" id="phaseTitle">ゲーム開始</div>
+          <div class="phase-detail" id="phaseDetail"></div>
+          <div class="phase-who" id="phaseWho"></div>
         </div>
-        <div class="players" id="players"></div>
-        <div class="card log-card">
-          <h3>📜 イベントログ</h3>
-          <div class="log" id="log"></div>
+        <div class="bottom-actions">
+          <button class="big-btn" id="spinBtn">🎡 回す！</button>
+          <button class="sub-btn" id="itemBtn">🎒 アイテム</button>
+          <button id="phaseNextBtn" disabled>次へ ▶</button>
         </div>
       </div>
     </div>
+    <div class="roll-big" id="rollBig"></div>
   </div>
 </div>
 
+<div class="card log-card drawer" id="logDrawer">
+  <h3>📜 実況ログ <button class="sub-btn" id="logCloseBtn">閉じる</button></h3>
+  <div class="log" id="log"></div>
+</div>
 <button id="syncBadge" style="display:none;" aria-label="同期プレイの状態"></button>
 <div class="modal-bg" id="modalBg">
   <div class="modal" id="modalBox"></div>
@@ -2468,14 +2668,15 @@ if (typeof document !== "undefined") {
   var fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false,
              popup: null, celebrate: null };
   var fxSeq = 0, fxLastPopupSeq = 0, fxLastCelebrateSeq = 0;
-  var boardViewMode = "follow", fxSpeedMode = 0; // 0標準 1速い 2スキップ気味
+  var boardViewMode = "follow", fxSpeedMode = 0; // 0ゆっくり(初期値) 1通常 2はやい
   /* ---- 進行段階（フェーズ）: 全画面で同じ段階・同じ内容を見せる ----
      turn=○○さんの番 / spin=ルーレット中 / roll=出目 / move=移動中 /
      landed=着地マス表示 / event=イベント・チャレンジ / result=結果確認（次へ待ち） */
   var PHASE_STEPS = ["① 番", "② ルーレット", "③ 移動", "④ 着地", "⑤ イベント", "⑥ 結果"];
-  var PHASE_STEP_OF = { turn: 0, spin: 1, roll: 1, move: 2, landed: 3, event: 4, result: 5, goal: 5, over: 5 };
+  var PHASE_STEP_OF = { turn: 0, spin: 1, roll: 1, effect: 2, move: 2, landed: 3, event: 4, result: 5, goal: 5, over: 5 };
   var phase = { id: "turn", screen: "normal", title: "", detail: "", actor: null, roll: null, rollSeq: 0,
-                remaining: null, landed: null, landedCard: false, waiting: false, nextIn: null, seq: 0 };
+                remaining: null, landed: null, landedCard: false, waiting: false, nextIn: null, seq: 0,
+                fx: null, chain: 0 };
   var phaseWait = null; // { resolve, timer, deadline }
   var phaseLastRollSeq = 0;
   var lastScreenView = "normal"; // この端末で最後に適用した画面（切り替え時だけスクロール／追従する）
@@ -2483,8 +2684,8 @@ if (typeof document !== "undefined") {
      出目が出て移動が始まったら全員マス目（盤面）画面へ自動で切り替わる。
      screen は同期スナップショットの phase に含まれるので全画面でそろう。 */
   function screenForPhase(id) {
-    if (id === "spin" || id === "roll") return "roulette";
-    if (id === "move" || id === "landed" || id === "event" || id === "result" || id === "goal") return "board";
+    if (id === "turn" || id === "spin" || id === "roll") return "roulette";
+    if (id === "effect" || id === "move" || id === "landed" || id === "event" || id === "result" || id === "goal") return "board";
     return "normal";
   }
   function applyScreenView() {
@@ -2564,7 +2765,7 @@ if (typeof document !== "undefined") {
     // 出目は、針が止まって phase が roll 以降になってから初めて表示する。
     // turn / spin では前回の数字も含め、中央には必ず「?」だけを出す。
     return (phase.roll != null &&
-      ["roll", "move", "landed", "event", "result", "goal"].indexOf(phase.id) >= 0)
+      ["roll", "effect", "move", "landed", "event", "result", "goal"].indexOf(phase.id) >= 0)
       ? phase.roll : null;
   }
   function clearRollBig() {
@@ -2577,9 +2778,51 @@ if (typeof document !== "undefined") {
     if (center) center.textContent = roll != null ? roll : "?";
     if (phase.id !== "roll") clearRollBig();
   }
+  function renderFxPanel() {
+    var panel = $("fxPanel"), card = $("fxCard"), idle = $("fxIdle"), chip = $("rollChip");
+    if (!panel || !card) return;
+    var roll = confirmedRoll();
+    if (chip) {
+      var showChip = roll != null && phase.screen === "board";
+      chip.textContent = showChip ? "🎡 " + roll : "";
+      chip.classList.toggle("show", !!showChip);
+    }
+    var fxData = phase.fx;
+    // 大きなルーレット表示中は効果パネルを出さない（同時表示で見づらくしない）
+    if (!fxData || phase.screen === "roulette") {
+      card.classList.remove("show"); card.innerHTML = "";
+      if (idle) idle.style.display = "";
+      return;
+    }
+    if (idle) idle.style.display = "none";
+    card.innerHTML =
+      '<div class="fxHead">📌 出来事の説明' +
+      (fxData.chain > 1 ? '<span id="fxChain">連鎖 ' + fxData.chain + '個目</span>' : "") + "</div>" +
+      '<div class="fxCols">' +
+        '<div><div class="fxLab">きっかけ</div><div class="fxName">' + escapeHtml(fxData.trigger || "—") + "</div></div>" +
+        '<div><div class="fxLab">結果</div><div class="fxResult">' + escapeHtml(fxData.result || "—") + "</div>" +
+        (fxData.delta ? '<div class="fxSub">' + escapeHtml(fxData.delta) + "</div>" : "") + "</div>" +
+        '<div><div class="fxLab">対象</div><div class="fxName">' + escapeHtml(fxData.target || "—") + "</div></div>" +
+      "</div>" +
+      (fxData.why ? '<div id="fxWhy">💡 なぜ？ ' + escapeHtml(fxData.why) + "</div>" : "");
+    card.classList.add("show");
+  }
+  function turnSpotlight(p) {
+    if (!p) return "";
+    ensureExtras(p);
+    var bits = [stageOf(p.pos).icon + " " + stageOf(p.pos).name + "・" + ageOf(p.pos) + "歳"];
+    if (p.married && p.spouse) bits.push("💒 " + p.spouse.name + "さんと結婚");
+    if (p.kids && p.kids.length) bits.push("👶 子ども" + p.kids.length + "人");
+    var fl = Object.keys(p.flags).filter(function (k) { return p.flags[k]; })
+      .map(function (k) { return FLAG_LABELS[k] || k; });
+    if (fl.length) bits.push("✨ " + fl.join("・"));
+    bits.push("⭐ 暫定" + fmt(provisionalPoints(p)));
+    return "注目：" + bits.join(" ／ ");
+  }
   function renderPhase() {
     applyScreenView();
     renderWheelCenter();
+    renderFxPanel();
     var bar = $("phaseBar"); if (!bar) return;
     var stepIdx = PHASE_STEP_OF[phase.id];
     if (stepIdx == null) stepIdx = 0;
@@ -2636,6 +2879,9 @@ if (typeof document !== "undefined") {
     if ("remaining" in opts) phase.remaining = opts.remaining;
     if ("landed" in opts) phase.landed = opts.landed;
     if ("landedCard" in opts) phase.landedCard = !!opts.landedCard;
+    if ("fx" in opts) phase.fx = opts.fx;
+    if (id === "turn") { phase.fx = null; phase.chain = 0; }
+    if (id === "spin") phase.fx = null;
     phase.seq++;
     renderPhase();
     // 画面が切り替わる瞬間（ルーレット開始／盤面へ移動）と出目確定は遅らせず全画面へ送る
@@ -2703,8 +2949,8 @@ if (typeof document !== "undefined") {
   function waitNext(standardSec) {
     return new Promise(function (resolve) {
       if (phaseWait) { clearInterval(phaseWait.timer); phaseWait.resolve(); }
-      var sec = fxSpeedMode === 1 ? Math.max(1.4, standardSec * 0.45)
-              : fxSpeedMode === 2 ? 0.8 : standardSec;
+      var sec = fxSpeedMode === 1 ? Math.max(2.2, standardSec * 0.65)
+              : fxSpeedMode === 2 ? 1.2 : standardSec;
       phase.waiting = true;
       phase.nextIn = sec;
       phase.seq++;
@@ -2732,9 +2978,15 @@ if (typeof document !== "undefined") {
   }
   async function showResultAndWait(p, title, msg, before, standardSec) {
     var delta = before ? moneyDeltaText(p, before) : "";
+    var prevTitle = phase.title, prevDetail = phase.detail;
+    phase.chain = (phase.chain || 0) + 1;
     setBanner(msg);
+    logMsg("📌 " + title + "：" + msg + (delta ? "（" + delta + "）" : ""));
     setPhase("result", title, msg + (delta ? "\n" + delta : ""),
-      { actor: G ? G.players.indexOf(p) : null, landedCard: false });
+      { actor: G ? G.players.indexOf(p) : null, landedCard: false,
+        fx: { trigger: prevTitle || title, result: msg, target: p.name + "さん",
+              why: prevDetail || "止まったマスや選んだ行動の結果です。",
+              delta: delta, chain: phase.chain, actor: G ? G.players.indexOf(p) : null } });
     render();
     await waitNext(standardSec || 7);
   }
@@ -2925,7 +3177,7 @@ if (typeof document !== "undefined") {
   }
   var KIND_BADGE = { good: "★", bad: "⚠️", challenge: "🎯", payday: "💴", shop: "🛒", life: "💗", stop: "STOP", neutral: "" };
   function fxDelay(ms) {
-    var f = fxSpeedMode === 1 ? 0.55 : fxSpeedMode === 2 ? 0.16 : 1;
+    var f = fxSpeedMode === 1 ? 0.7 : fxSpeedMode === 2 ? 0.32 : 1.35;
     return delay(Math.max(20, Math.round(ms * f)));
   }
   function fxPopup(text, bad) {
@@ -3040,9 +3292,18 @@ if (typeof document !== "undefined") {
       var curCell = $("cell" + cur.pos);
       if (curCell) curCell.classList.add("current");
       $("turnDot").style.background = cur.color;
-      $("turnText").textContent = cur.name + " の番" + (cur.type === "cpu" ? "（CPU）" : "") + " ・ " + ageOf(cur.pos) + "歳 " + stageOf(cur.pos).name + "（" + cur.pos + "マス目）";
+      $("turnText").textContent = cur.name + " の番" + (cur.type === "cpu" ? "（CPU）" : "");
     } else {
       $("turnText").textContent = "全員ゴール！結果発表";
+    }
+    var chipsEl = $("stageChips");
+    if (chipsEl && cur) {
+      chipsEl.innerHTML =
+        '<span class="stage-chip gold">' + stageOf(cur.pos).icon + " " + stageOf(cur.pos).name +
+          "<small>" + ageOf(cur.pos) + "歳・" + cur.pos + "マス目「" + escapeHtml(BOARD[cur.pos].label) + "」</small></span>" +
+        '<span class="stage-chip">⭐ 暫定ポイント ' + fmt(provisionalPoints(cur)) + "</span>" +
+        '<span class="stage-chip">' + (cur.pos < ADULT_START ? "🐷 貯金箱 " + cur.piggy + "万円" : "💰 " + fmt(cur.cash)) + "</span>" +
+        '<span class="stage-chip">😊 幸福度 ' + cur.happiness + "</span>";
     }
     $("players").innerHTML = G.players.map(function (p, idx) {
       var tags = "";
@@ -3068,7 +3329,7 @@ if (typeof document !== "undefined") {
       var status = p.finished
         ? "🎂 " + p.rank + "着で100歳ゴール！総資産 " + fmt(p.total) + "／称号「" + p.title + "」"
         : (p.pos < ADULT_START ? stageOf(p.pos).name : p.job ? p.job + "・給料 " + fmt(p.salary) : "職業なし") + " ／ " + p.pos + "マス目（" + stageOf(p.pos).name + "）";
-      return '<div class="pcard' + (!G.over && idx === G.turn ? " active" : "") + '">' +
+      playerDetailHtml[idx] = '<div class="pdetail">' +
         '<div class="pname"><span class="dot" style="background:' + p.color + '"></span>' + escapeHtml(p.name) +
         (p.type === "cpu" ? " 🤖" : "") + "</div>" +
         '<div class="cash">' + (p.pos < ADULT_START ? "🐷 貯金箱 " + p.piggy + "万円" : fmt(p.cash)) + "</div>" +
@@ -3094,6 +3355,25 @@ if (typeof document !== "undefined") {
         '<button class="family-btn" data-items="' + idx + '">🎒 アイテム</button>' +
         (itemLine || collectLine.length ? "<div>" + escapeHtml(itemLine) + (collectLine.length ? " " + collectLine.join(" ") : "") + "</div>" : "") +
         "</div>";
+      ensureExtras(p);
+      var flagLine = Object.keys(p.flags).filter(function (k) { return p.flags[k]; })
+        .map(function (k) { return FLAG_LABELS[k] || k; }).join("・");
+      var itemCount = Object.keys(p.items || {}).reduce(function (a, id) { return a + p.items[id]; }, 0);
+      var famLine = p.married && p.spouse ? "💒" + escapeHtml(p.spouse.name) : "独身";
+      if (p.kids && p.kids.length) famLine += " 👶" + p.kids.length + "人";
+      var fxOn = phase.fx && phase.fx.actor === idx && phase.screen === "board";
+      return '<button type="button" class="pcard' + (!G.over && idx === G.turn ? " active" : "") +
+        (fxOn ? " fxflash" : "") + '" data-pdetail="' + idx + '" style="--pc:' + p.color + '">' +
+        '<span class="pname"><span class="dot" style="background:' + p.color + '"></span>' +
+          escapeHtml(p.name) + (p.type === "cpu" ? " 🤖" : "") + "</span>" +
+        '<span class="pmeta">' + ageOf(p.pos) + "歳・" + stageOf(p.pos).name + " " + p.pos + "マス目「" +
+          escapeHtml(BOARD[p.pos].label) + "」</span>" +
+        '<span class="pshort">' + (p.pos < ADULT_START ? "🐷" + p.piggy + "万" : "💰" + fmt(p.cash)) +
+          " 😊" + p.happiness + " ⭐" + fmt(provisionalPoints(p)) + "</span>" +
+        '<span class="pmeta">学' + p.talent.study + " 体" + p.talent.body + " 魅" + p.talent.charm +
+          " 運" + p.talent.luck + " 🎒" + itemCount + " " + famLine + "</span>" +
+        (flagLine ? '<span class="pmeta">✨' + escapeHtml(flagLine) + "</span>" : "") +
+        "</button>";
     }).join("");
     $("log").innerHTML = G.log.slice(0, 60).map(function (s) { return "<div>" + escapeHtml(s) + "</div>"; }).join("");
     // 止まるかも範囲のドキドキ表示とステージの雰囲気
@@ -3152,17 +3432,17 @@ if (typeof document !== "undefined") {
     var curMine = !syncRole || (cur && mineIdx === G.turn);
     if (G.over) { btn.disabled = true; btn.textContent = "🏆 ゲーム終了"; }
     else if (busy) { btn.disabled = true; btn.textContent = "…"; }
-    else if (cur && cur.type === "cpu") { btn.disabled = true; btn.textContent = "🤖 " + cur.name + " の番…"; }
-    else if (syncRole === "guest" && !curMine) { btn.disabled = true; btn.textContent = "👀 " + cur.name + " さんの番（観戦中）"; }
+    else if (cur && cur.type === "cpu") { btn.disabled = true; btn.textContent = "🤖 CPUの番…"; btn.title = cur.name + "（CPU）の番です"; }
+    else if (syncRole === "guest" && !curMine) { btn.disabled = true; btn.textContent = "👀 観戦中"; btn.title = cur.name + "さんの番です（観戦中）"; }
     else if (syncRole === "host" && cur && syncAssignments[G.turn] && syncAssignments[G.turn] !== "host") {
-      btn.disabled = false; btn.textContent = "🎡 ルーレット（" + cur.name + "さんの操作待ち・代わり操作可）";
+      btn.disabled = false; btn.textContent = "🎡 回す！（代わり操作可）"; btn.title = cur.name + "さんの操作待ちです。進行役が代わりに回すこともできます";
     }
-    else { btn.disabled = false; btn.textContent = "🎡 ルーレットを回す"; }
+    else { btn.disabled = false; btn.textContent = "🎡 回す！"; }
     var itemBtn = $("itemBtn");
     if (itemBtn) itemBtn.disabled = busy || G.over || !cur || cur.type !== "human" || cur.pos < ADULT_START ||
       (syncRole === "guest" && !curMine);
-    if (itemBtn && cur && cur.pos < ADULT_START) itemBtn.textContent = "🎒 アイテム（大人になってから）";
-    else if (itemBtn) itemBtn.textContent = "🎒 アイテムを使う・見る";
+    if (itemBtn && cur && cur.pos < ADULT_START) { itemBtn.textContent = "🎒 アイテム"; itemBtn.title = "アイテムは大人になってから使えます"; }
+    else if (itemBtn) { itemBtn.textContent = "🎒 アイテム"; itemBtn.title = "アイテムを使う・見る"; }
     var sb = $("spectateBanner");
     if (sb) {
       if (!syncRole || G.over) { sb.style.display = "none"; }
@@ -3267,7 +3547,7 @@ if (typeof document !== "undefined") {
       }
       if (a.to !== p.pos) {
         var dist = Math.abs(p.pos - a.disp);
-        var base = fxSpeedMode === 1 ? 170 : fxSpeedMode === 2 ? 60 : 300;
+        var base = fxSpeedMode === 1 ? 300 : fxSpeedMode === 2 ? 130 : 430;
         a.from = a.disp; a.to = p.pos; a.start = performance.now();
         a.dur = dist <= 1.01 ? base : Math.min(900, base * (1 + dist * 0.35));
       }
@@ -3341,6 +3621,8 @@ if (typeof document !== "undefined") {
       poly([proj(-1.1, r1 - 0.62, -0.2), proj(10.1, r1 - 0.62, -0.2), proj(10.1, r2 + 0.62, -0.2), proj(-1.1, r2 + 0.62, -0.2)],
            mixHex(st.color, "#8bc98a", 0.45));
     });
+    // マスの土台（隙間から背景が透けないように盤面全体の下に敷く）
+    poly([proj(-0.5, -0.5, 0.02), proj(9.5, -0.5, 0.02), proj(9.5, 14.5, 0.02), proj(-0.5, 14.5, 0.02)], "#e8dcc0");
     var rangeSet = {};
     if (G && !busy && !G.over && currentPlayer() && !currentPlayer().finished) {
       var cp = currentPlayer();
@@ -3371,7 +3653,7 @@ if (typeof document !== "undefined") {
            center.y > -scale * 0.45 && center.y < H + scale * 0.45) ||
           fx.target === idx || !!rangeSet[idx];
         drawList.push({ depth: center.depth, fn: function () {
-          var half = 0.498;
+          var half = 0.5; // 隣のマスと辺を共有し、隙間から背景が透けない
           var corners = [[-half, -half], [half, -half], [half, half], [-half, half]];
           var top = corners.map(function (o) { return proj(c.x + o[0], c.z + o[1], hgt); });
           var bot = corners.map(function (o) { return proj(c.x + o[0], c.z + o[1], 0); });
@@ -3700,7 +3982,10 @@ if (typeof document !== "undefined") {
   function showChoice(p, choice) {
     if (G) syncActorIdx = G.players.indexOf(p);
     setPhase("event", "🤔 " + p.name + "さんの選択：" + choice.title, choice.text,
-      { actor: G ? G.players.indexOf(p) : null, landedCard: false });
+      { actor: G ? G.players.indexOf(p) : null, landedCard: false,
+        fx: { trigger: choice.title, result: "選んでください", target: p.name + "さん",
+              why: choice.text, delta: "", chain: (phase.chain || 0) + 1,
+              actor: G ? G.players.indexOf(p) : null } });
     if (syncRole === "host") syncBroadcastSoon();
     return new Promise(function (resolve) {
       var html = "<h2>" + escapeHtml(choice.title) + "</h2><p>" + escapeHtml(choice.text) + "</p>";
@@ -4351,13 +4636,13 @@ if (typeof document !== "undefined") {
     setBanner(next.type === "cpu" ? "🤖 " + next.name + "（CPU）の番です。"
                                   : "🎡 " + next.name + "さんの番。ルーレットを回して進もう！");
     setPhase("turn", "🎲 " + next.name + "さんの番" + (next.type === "cpu" ? "（CPU）" : ""),
-      ageOf(next.pos) + "歳・" + stageOf(next.pos).name + "（" + next.pos + "マス目「" + BOARD[next.pos].label + "」）" +
+      turnSpotlight(next) + "\n" + ageOf(next.pos) + "歳・" + stageOf(next.pos).name + "（" + next.pos + "マス目「" + BOARD[next.pos].label + "」）" +
       (G.turn === prevIdx ? "。もう一度自分の番です！" :
         next.type === "cpu" ? "。CPUがルーレットを回します。" : "。ルーレットを回して進もう。"),
       { actor: G.turn, landed: null, landedCard: false, roll: null, remaining: null });
     render();
     scrollToPlayer(next);
-    if (next.type === "cpu") setTimeout(takeTurn, fxSpeedMode === 2 ? 350 : 1100);
+    if (next.type === "cpu") setTimeout(takeTurn, fxSpeedMode === 2 ? 400 : fxSpeedMode === 1 ? 900 : 1500);
   }
 
   async function takeTurn() {
@@ -4369,7 +4654,7 @@ if (typeof document !== "undefined") {
     setBanner(p.type === "cpu" ? "🤖 " + p.name + "（CPU）の番です。"
                                : "🎡 " + p.name + "さんの番。ルーレットを回して進もう！");
     setPhase("turn", "🎲 " + p.name + "さんの番" + (p.type === "cpu" ? "（CPU）" : ""),
-      ageOf(p.pos) + "歳・" + stageOf(p.pos).name + "（" + p.pos + "マス目「" + BOARD[p.pos].label + "」）",
+      turnSpotlight(p) + "\n" + ageOf(p.pos) + "歳・" + stageOf(p.pos).name + "（" + p.pos + "マス目「" + BOARD[p.pos].label + "」）",
       { actor: myIdx, landedCard: false });
     render();
     if (p.skipNext) {
@@ -4428,7 +4713,7 @@ if (typeof document !== "undefined") {
     var desiredWheelAngle = -(roll - 1) * 36 - 18;
     var wheelDelta = ((desiredWheelAngle - wheelAngle) % 360 + 360) % 360;
     wheelAngle += 1440 + wheelDelta + randInt(-6, 6);
-    var spinMs = fxSpeedMode === 1 ? 950 : fxSpeedMode === 2 ? 280 : 1600;
+    var spinMs = fxSpeedMode === 1 ? 1600 : fxSpeedMode === 2 ? 800 : 2300;
     wheelSpinEndsAt = 0;
     $("wheelCenter").textContent = "?";
     clearRollBig();
@@ -4470,6 +4755,16 @@ if (typeof document !== "undefined") {
       { actor: myIdx, roll: roll, remaining: stepsToTarget, landed: targetPos, landedCard: false });
     render();
     await fxDelay(1600);
+    // ルーレットは隅の出目チップに縮み、盤面の下に効果・行き先の説明が出てから移動する
+    setPhase("effect", "📌 止まるマスの説明（" + p.name + "さん）",
+      stepsToTarget + "マス進んで「" + targetCell.icon + " " + targetCell.label + "」に止まります。" + cellDescText(targetCell),
+      { actor: myIdx, remaining: stepsToTarget, landed: targetPos, landedCard: false,
+        fx: { trigger: "🎡 ルーレット " + roll, result: stepsToTarget + "マス進む",
+              target: p.name + "さん",
+              why: "止まるのは「" + targetCell.icon + " " + targetCell.label + "」（" + cellKindLabel(targetCell) + "）。" + cellDescText(targetCell),
+              delta: "", chain: 0, actor: myIdx } });
+    render(); scrollToPlayer(p);
+    await fxDelay(1400);
     for (var s2 = 0; s2 < roll; s2++) {
       var before = p.cash;
       var stageBefore = stageOf(p.pos);
@@ -4503,7 +4798,9 @@ if (typeof document !== "undefined") {
         fx.remaining > 0 ? "👣 移動中…あと" + fx.remaining + "マス（" + p.name + "さん）"
                          : "👣 到着！（" + p.name + "さん）",
         moveDetail,
-        { actor: myIdx, remaining: fx.remaining, landed: targetPos, landedCard: false });
+        { actor: myIdx, remaining: fx.remaining, landed: targetPos, landedCard: false,
+          fx: { trigger: "🎡 ルーレット " + roll, result: fx.remaining > 0 ? "あと" + fx.remaining + "マス" : "到着！",
+                target: p.name + "さん", why: moveDetail, delta: "", chain: 0, actor: myIdx } });
       render(); scrollToPlayer(p);
       await fxDelay(470);
       fx.moving = false;
@@ -4525,7 +4822,10 @@ if (typeof document !== "undefined") {
       else if (landKind === "challenge") { fxPopup("🎯 チャレンジ！"); }
       setPhase("landed", "🎯 " + p.name + "さんは「" + landCell.icon + " " + landCell.label + "」に止まった",
         cellKindLabel(landCell) + "です。" + cellDescText(landCell),
-        { actor: myIdx, remaining: 0, landed: p.pos, landedCard: true });
+        { actor: myIdx, remaining: 0, landed: p.pos, landedCard: true,
+          fx: { trigger: landCell.icon + " " + landCell.label + "マス",
+                result: cellKindLabel(landCell), target: p.name + "さん",
+                why: cellDescText(landCell), delta: "", chain: 0, actor: myIdx } });
       setBanner("🎯 " + p.name + " は「" + landCell.label + "」に止まった。");
       render(); scrollToPlayer(p);
       await fxDelay(1800);
@@ -4542,8 +4842,12 @@ if (typeof document !== "undefined") {
     } else {
       setPhase("event", "📌 「" + landCell.icon + " " + landCell.label + "」で起きること",
         p.name + "さんに何が起きるかな？",
-        { actor: myIdx, landed: p.pos, landedCard: false });
+        { actor: myIdx, landed: p.pos, landedCard: false,
+          fx: { trigger: landCell.icon + " " + landCell.label + "マス",
+                result: "何が起きるかな？", target: p.name + "さん",
+                why: cellDescText(landCell), delta: "", chain: 0, actor: myIdx } });
       render();
+      await fxDelay(1100);
       await resolveUi(p);
       render(); scrollToPlayer(p);
     }
@@ -4612,13 +4916,13 @@ if (typeof document !== "undefined") {
   var RULE_PAGES = [
     { title: "📖 ルール（1/9）目的と進み方", body:
       "・開始画面で「何人で遊ぶ？」から合計人数（1〜4人）を選び、次に人間とCPUの内訳（例：人間2人＋CPU2人）を選びます。1人のときは「人間1人だけ」と「人間1人＋CPU3人で対戦」が選べます。名前と色も変更できます。\n" +
-      "・自分の番にルーレット（1〜10）を回し、出た数だけコマを進めます。\n" +
+      "・自分の番に、大きなルーレットをドラッグして離すか「回す！」ボタンで回し（1〜10）、出た数だけコマを進めます。回転中は出目が「?」で、針が止まってから出目が出ます。\n" +
       "・盤面は全144マス。赤ちゃん→幼稚園→小学校→中学校・高校→大学／専門→社会人→結婚・家庭→中年→老後→100歳ゴールと一生が進みます。\n" +
       "・全員が100歳ゴールしたら精算し、総合人生ポイントが一番多い人の優勝です。\n" +
       "・「必ず止まる」と書かれたマス（進路選択・結婚・家の購入・ゴール）は、出目が余っても必ず止まります。\n" +
       "・マスの見方：★金色＝良いマス、⚠️赤＝危ないマス、🎯青＝チャレンジマス、💴緑＝給料日（通過でも給料）、🛒紫＝ショップ、💗ピンク＝結婚・子ども等の人生イベント、STOP＝必ず止まるマス。盤面の上にも凡例があります。\n" +
-      "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追従表示／全体マップ」と演出速度は盤面の上のボタンで切り替えられます。\n" +
-      "・進行は画面上部の段階表示（①番→②ルーレット→③移動→④着地→⑤イベント→⑥結果）で1つずつ進みます。ルーレットを回し始めると全員の画面が大きなルーレット画面に切り替わり、出目が出たらマス目（盤面）画面へ自動で戻ってコマが進む様子が見えます。出目は大きく表示され、止まったマスの名前と説明、起きたこととお金の増減（所持金がいくらになったかまで）が表示されます。結果は「次へ」ボタンか、カウントダウンで自動で進みます。\n" +
+      "・ルーレットを回す前は、止まる可能性のある範囲（1〜10マス先）がうっすら光ります。出目が決まると止まる予定のマスが光り、コマが跳ねながら進みます。「追う／全体」は盤面の上のボタン、速さは上の黒いバーの「🐢 ゆっくり／🚶 通常／🐇 はやい」で切り替えられます（初期値はゆっくり、同期プレイでも全員同じ速さ）。\n" +
+      "・進行は下のバーの段階表示（①番→②ルーレット→③移動→④着地→⑤イベント→⑥結果）で1つずつ進みます。大きなルーレットで出目が決まると、ルーレットは隅の小さな出目チップに縮み、盤面の下の説明パネル（きっかけ／結果／対象・なぜ起きたか・お金や幸福度の変化前→変化後）が出てから、コマが1マスずつ進みます。着地してひと息置き、イベント・チャレンジ・結果を1つずつ確認します。結果は「次へ」ボタンか、カウントダウンで自動で進みます。全員のプレイヤーカードが常時表示され（番の人は黄色く光ります）、タップで省略なしの詳細が見られます。出来事は上の「実況ログ」にも残ります。\n" +
       "・盤面は3D表示です。指でドラッグすると回転、ピンチ（2本指）や＋／－ボタンで拡大縮小、🧭でカメラが戻ります。「🎲 3D盤面」ボタンで従来の2D盤面にも切り替えられます。結婚すると配偶者、子どもが増えると小さいコマが後ろについて一緒に移動します。" },
     { title: "📖 ルール（2/9）進路・職業・給料", body:
       "・大人になる進路選択で「大学へ進む」「専門学校へ進む」「すぐ就職」かを選びます。\n" +
@@ -4699,6 +5003,7 @@ if (typeof document !== "undefined") {
     clearRollBig();
     $("setupView").style.display = "none";
     $("gameView").style.display = "block";
+    try { window.scrollTo(0, 0); } catch (e) {}
     syncActorIdx = G.turn;
     fx = { trail: [], target: null, remaining: null, moving: false, hint: "", hintDanger: false, popup: null, celebrate: null };
     if (phaseWait) { clearInterval(phaseWait.timer); phaseWait = null; }
@@ -4734,6 +5039,8 @@ if (typeof document !== "undefined") {
   }
   function syncSoundButtons() {
     $("soundBtn1").textContent = soundOn ? "🔊 効果音 ON" : "🔇 効果音 OFF";
+    var hb = $("hudSoundBtn");
+    if (hb) { hb.textContent = soundOn ? "♪ 音楽ON" : "♪ 音楽OFF"; hb.classList.toggle("on", soundOn); }
     $("soundBtn2").textContent = soundOn ? "🔊 音" : "🔇 音";
   }
   function alert2(msg) {
@@ -5027,6 +5334,7 @@ if (typeof document !== "undefined") {
       actorIdx: syncEffectiveActor(),
       phase: JSON.parse(JSON.stringify(phase)),
       fx: JSON.parse(JSON.stringify(fx)),
+      fxSpeedMode: fxSpeedMode,
       modal: { open: modalOpen, html: modalOpen ? $("modalBox").innerHTML : "", inputs: inputs }
     };
   }
@@ -5128,6 +5436,12 @@ if (typeof document !== "undefined") {
           input.value = String(m.value || "").slice(0, 20);
           syncBroadcastSoon();
         }
+        return;
+      }
+      if (m.type === "speed") {
+        fxSpeedMode = (fxSpeedMode + 1) % 3;
+        if (typeof renderSpeedBtn === "function") renderSpeedBtn();
+        syncBroadcastNow();
         return;
       }
       if (m.type === "useItem") {
@@ -5383,6 +5697,10 @@ if (typeof document !== "undefined") {
     });
   }
   function syncApplySnapshot(m) {
+    if (typeof m.fxSpeedMode === "number" && m.fxSpeedMode !== fxSpeedMode) {
+      fxSpeedMode = m.fxSpeedMode;
+      if (typeof renderSpeedBtn === "function") renderSpeedBtn();
+    }
     syncAssignments = m.assignments || {};
     syncLobbyConfigs = m.configs || null;
     syncConnCount = m.connCount || 0;
@@ -5413,6 +5731,10 @@ if (typeof document !== "undefined") {
     busy = !!m.busy;
     if (m.phase) phase = m.phase;
     if (m.fx) fx = m.fx;
+    if (typeof m.fxSpeedMode === "number" && m.fxSpeedMode !== fxSpeedMode) {
+      fxSpeedMode = m.fxSpeedMode;
+      if (typeof renderSpeedBtn === "function") renderSpeedBtn();
+    }
     syncGuestStarted = true;
     $("setupView").style.display = "none";
     $("gameView").style.display = "block";
@@ -5574,8 +5896,14 @@ if (typeof document !== "undefined") {
     if (!btn) return;
     // ローカル表示（ルール・図鑑・音・家族詳細・アイテム一覧・同期パネル）は自分の端末で完結
     if (btn.closest("#syncPanel")) return;
-    if (["rulesBtn1", "rulesBtn2", "zukanBtn", "soundBtn1", "soundBtn2", "quitBtn", "viewFollowBtn", "viewOverviewBtn", "fxSpeedBtn", "view3dBtn", "camZoomInBtn", "camZoomOutBtn", "camResetBtn"].indexOf(btn.id) >= 0) return;
-    if (btn.hasAttribute("data-family") || btn.hasAttribute("data-items")) return;
+    if (btn.id === "fxSpeedBtn") {
+      e.preventDefault(); e.stopPropagation();
+      var sconn = syncConns[0];
+      if (sconn) syncSendTo(sconn, { type: "speed" });
+      return;
+    }
+    if (["rulesBtn1", "rulesBtn2", "zukanBtn", "soundBtn1", "soundBtn2", "hudSoundBtn", "hudLogBtn", "logCloseBtn", "quitBtn", "viewFollowBtn", "viewOverviewBtn", "view3dBtn", "camZoomInBtn", "camZoomOutBtn", "camResetBtn"].indexOf(btn.id) >= 0) return;
+    if (btn.hasAttribute("data-family") || btn.hasAttribute("data-items") || btn.hasAttribute("data-pdetail")) return;
     if (syncLocalModal && $("modalBox").contains(btn)) {
       if (btn.hasAttribute("data-use")) {
         e.preventDefault(); e.stopPropagation();
@@ -5641,7 +5969,26 @@ if (typeof document !== "undefined") {
   }, true);
 
 
+  var playerDetailHtml = [];
+  function showPlayerDetail(idx) {
+    if (!G || !G.players[idx]) return;
+    syncNextModalKind = "view";
+    showModal("<h2>👤 " + escapeHtml(G.players[idx].name) + "さんの状態</h2>" +
+      (playerDetailHtml[idx] || "<p>情報がありません</p>") +
+      '<button class="big-btn" id="detailCloseBtn">閉じる</button>');
+    var b = $("detailCloseBtn");
+    if (b) b.addEventListener("click", hideModal);
+    // 詳細内の家族・アイテムボタン
+    $("modalBox").querySelectorAll("[data-family]").forEach(function (btn) {
+      btn.addEventListener("click", function () { showFamilyDetail(Number(btn.getAttribute("data-family"))); });
+    });
+    $("modalBox").querySelectorAll("[data-items]").forEach(function (btn) {
+      btn.addEventListener("click", function () { showInventory(Number(btn.getAttribute("data-items"))); });
+    });
+  }
   $("players").addEventListener("click", function (e) {
+    var cardBtn = e.target.closest ? e.target.closest("[data-pdetail]") : null;
+    if (cardBtn) { showPlayerDetail(Number(cardBtn.getAttribute("data-pdetail"))); return; }
     if (!G || !e.target.closest) return;
     var famBtn = e.target.closest("[data-family]");
     if (famBtn) { showFamilyDetail(Number(famBtn.getAttribute("data-family"))); return; }
@@ -5660,10 +6007,17 @@ if (typeof document !== "undefined") {
   }
   $("viewFollowBtn").addEventListener("click", function () { boardViewMode = "follow"; applyBoardView(); });
   $("viewOverviewBtn").addEventListener("click", function () { boardViewMode = "overview"; applyBoardView(); });
+  function renderSpeedBtn() {
+    var b = $("fxSpeedBtn"); if (!b) return;
+    b.textContent = ["🐢 ゆっくり", "🚶 通常", "🐇 はやい"][fxSpeedMode];
+    b.classList.toggle("on", fxSpeedMode === 2);
+  }
   $("fxSpeedBtn").addEventListener("click", function () {
     fxSpeedMode = (fxSpeedMode + 1) % 3;
-    $("fxSpeedBtn").textContent = "⏩ 演出：" + ["標準", "速い", "スキップ気味"][fxSpeedMode];
+    renderSpeedBtn();
+    if (syncRole === "host") syncBroadcastNow();
   });
+  renderSpeedBtn();
   board3dInitControls();
   applyBoardView();
   $("zukanBtn").addEventListener("click", showZukan);
@@ -5708,6 +6062,24 @@ if (typeof document !== "undefined") {
   $("rulesBtn1").addEventListener("click", function () { rulePage = 0; showRules(); });
   $("rulesBtn2").addEventListener("click", function () { rulePage = 0; showRules(); });
   $("soundBtn1").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
+  $("hudSoundBtn").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
+  $("hudLogBtn").addEventListener("click", function () { $("logDrawer").classList.toggle("open"); });
+  $("logCloseBtn").addEventListener("click", function () { $("logDrawer").classList.remove("open"); });
+  (function () {
+    var wrapEl = $("wheelWrap"), dragStart = null;
+    if (!wrapEl) return;
+    wrapEl.addEventListener("pointerdown", function (e) {
+      dragStart = { x: e.clientX, y: e.clientY };
+      try { wrapEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    wrapEl.addEventListener("pointerup", function (e) {
+      if (!dragStart) return;
+      var d = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+      dragStart = null;
+      if (d >= 24 && !$("spinBtn").disabled) $("spinBtn").click();
+    });
+    wrapEl.addEventListener("pointercancel", function () { dragStart = null; });
+  })();
   $("soundBtn2").addEventListener("click", function () { soundOn = !soundOn; syncSoundButtons(); if (soundOn) playSound("money"); });
   $("quitBtn").addEventListener("click", function () {
     if (syncRole === "guest") { syncCancelSync(); }
